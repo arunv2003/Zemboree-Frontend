@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import FixedListing from "@/services/premium-listing/fixedListing.service"
 import dayjs from 'dayjs'
 import { toast } from "react-toastify";
+import companyData from "@/services/premium-listing/banner.service"
 import ProposalGenerateBanner from "@/services/premium-listing/banner.service";
 import CustomTextField from "@/@core/components/mui/TextField";
 const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
@@ -17,18 +18,66 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
         setBannerData(banner)
     }, [banner])
     const [discount, setDiscount] = useState(0);
-    const [clientNote, setClientNote] = useState("");
+    // const [clientNote, setClientNote] = useState();
+    const [clientNote, setClientNote] = useState(""); // for TextField
+    const [condition, setCondition] = useState("")
     const [discountType, setDiscountType] = useState("%");
-    const [terms, setTerms] = useState("");
+    const [terms, setTerms] = useState([]);
+    const [clientNoteArray, setClientNoteArray] = useState([]);
+    const [company, setCompany] = useState([])
+    const handleClientNoteChange = (e) => {
+        const value = e.target.value;
+        setClientNote(value);
+        const linesArray = value
+            .split("\n")
+            .map(line => line.trim())
+            .filter(line => line !== "");
+
+        setClientNoteArray(linesArray);
+    };
+    const handleCondition = (e) => {
+        const value = e.target.value;
+        const linesArray = value
+            .split("\n")
+            .map(line => line.trim())
+            .filter(line => line !== "");
+
+        if (linesArray.length > terms.length) {
+            const newLines = linesArray.slice(terms.length);
+            setTerms([...terms, ...newLines]);
+        } else {
+            setTerms(linesArray);
+        }
+        setCondition(value);
+    };
+
     const getSingleBanner = async (id) => {
         const result = await BannerListing.getSingleBanner(id)
-        console.log(result, "resultresult");
         setDiscountType(result?.data?.discountType || "%")
         setDiscount(result?.data?.descount || "")
-        setTerms(result?.data?.termsAndConditions || "")
-        setClientNote(result?.data?.clientNote || "")
+        setCondition(
+            (result?.data?.termsAndConditions || [])
+                .map((item, index) => `${index + 1}. ${item}`)
+                .join('\n')
+        );
+        setClientNote(
+            (result?.data?.clientNote || [])
+                .map((item, index) => `${index + 1}. ${item}`)
+                .join('\n')
+        );
         setBannerData(result?.data || [])
+        if (!result?.data?.termsAndConditions.length > 0) {
+            OurCopmanyDeta()
+        }
     }
+    useEffect(() => {
+        const termsArray = Array.isArray(company?.proposal_terms)
+            ? company.proposal_terms
+            : [];
+        setTerms(termsArray);
+        setCondition(termsArray.join("\n"));
+    }, [company]);
+
     const getPaidListing = async (id) => {
         const result = await PaidListing.getSinglePaidListing(id)
         setBannerData(result?.data || [])
@@ -36,6 +85,10 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
     const getFixedListing = async (id) => {
         const result = await FixedListing.getSingleFixedListing(id)
         setBannerData(result?.data || [])
+    }
+    const OurCopmanyDeta = async () => {
+        const result = await companyData.CompanyDetails()
+        setCompany(result?.data[0])
     }
 
 
@@ -63,17 +116,17 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
     }
 
 
-    const handleInvoice = async () => {
+    const handleProposal = async () => {
         const data = {
             status: "PROPOSAL",
             proposalDate: new Date().toISOString(),
             descount: discount,
-            clientNote: clientNote,
+            clientNote: clientNoteArray,
             termsAndConditions: terms,
             discountType: discountType,
             totalwithDescount: totalWithDiscount.toFixed(2)
         };
-        console.log(data, "datadata");
+       
 
         const result = await ProposalGenerateBanner.proposalGenerate(banner, data);
         toast.success(result.message)
@@ -386,7 +439,7 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
                                 </Typography>
                             </CardContent>
                         </Box>
-    <Divider />
+                        <Divider />
                         <Grid container spacing={2}>
                             <Grid size={{ xs: 12, md: 6 }}>
                                 <CustomTextField
@@ -437,7 +490,7 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
                                     }}
                                 />
                             </Grid>
-                        
+
                             <Grid size={{ xs: 12, md: 6 }}>
                                 <Typography className="mt-3">
                                     New total Price : ₹ {totalWithDiscount.toFixed(2)}
@@ -453,7 +506,7 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
                                     label="Client Note"
                                     variant="outlined"
                                     value={clientNote}
-                                    onChange={(e) => setClientNote(e.target.value)}
+                                    onChange={handleClientNoteChange}
                                 />
                             </Grid>
 
@@ -465,8 +518,8 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
                                     disabled={bannerData?.status !== "PENDING"}
                                     label="Terms & Conditions"
                                     variant="outlined"
-                                    value={terms}
-                                    onChange={(e) => setTerms(e.target.value)}
+                                    value={condition}
+                                    onChange={handleCondition}
                                 />
                             </Grid>
                         </Grid>
@@ -476,7 +529,7 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
                                 <Button
                                     variant="contained"
                                     color="primary"
-                                    onClick={handleInvoice}
+                                    onClick={handleProposal}
                                 >
                                     Convert To Proposal
                                 </Button>

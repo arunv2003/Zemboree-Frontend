@@ -104,7 +104,7 @@ const AwardTable = () => {
   const columns = useMemo(() => {
     const columnHelper = createColumnHelper()
     return [
-      columnHelper.accessor('employee name', {
+      columnHelper.accessor('employee.name', {
         header: 'Employee Name',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -112,7 +112,7 @@ const AwardTable = () => {
           </Typography>
         )
       }),
-      columnHelper.accessor('award Name', {
+      columnHelper.accessor('awardType.name', {
         header: 'Award Name',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -121,7 +121,7 @@ const AwardTable = () => {
         ),
 
       }),
-      columnHelper.accessor('gift Name', {
+      columnHelper.accessor('giftItem', {
         header: 'Gift Name',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
