@@ -10,7 +10,8 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import BannerInvoice from "@/services/premium-listing/banner.service"
-
+import PaidInvoice from "@/services/premium-listing/paidListing.service"
+import FixedInvoice from "@/services/premium-listing/fixedListing.service"
 import AddPaymentDrawer from '@views/apps/invoice/shared/AddPaymentDrawer'
 import SendInvoiceDrawer from '@views/apps/invoice/shared/SendInvoiceDrawer'
 
@@ -19,12 +20,14 @@ import { Dialog, DialogTitle } from '@mui/material'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import EstimatePage from '@/components/dialogs/premium-listing/InvoiceGanerate/InvoiceGenerate.dialogs'
 
-const PreviewActions = ({ id, onButtonClick, componentRef, invoiceData ,Getdatabyid}) => {
+const PreviewActions = ({ id, onButtonClick, componentRef, invoiceData, Getdatabyid }) => {
+  console.log(invoiceData, "invoiceDatainvoiceDatagggggggGGG");
+
   const [invoiceId, setInvoiceId] = useState('')
   const [paymentDrawerOpen, setPaymentDrawerOpen] = useState(false)
   const [EditModalOpen, setEditModalOpen] = useState(false)
   const [sendDrawerOpen, setSendDrawerOpen] = useState(false)
-  
+
   // Hooks
   const { lang: locale } = useParams()
 
@@ -49,9 +52,19 @@ const PreviewActions = ({ id, onButtonClick, componentRef, invoiceData ,Getdatab
 
   const handleInvoice = async () => {
     setEditModalOpen(true)
-    const InvoiceId = await BannerInvoice.getInvoiceId()
-    setInvoiceId(InvoiceId?.data)
-    
+    if (invoiceData.type == "Banner") {
+      const InvoiceId = await BannerInvoice.getInvoiceId()
+      setInvoiceId(InvoiceId?.data)
+    }
+    else if(invoiceData.type=="PaidListing"){
+       const InvoiceId = await PaidInvoice.generateInvoicedId()
+      setInvoiceId(InvoiceId?.data)
+    }
+    else{
+      const InvoiceId = await FixedInvoice.getInvoiceId()
+      setInvoiceId(InvoiceId?.data)
+    }
+
   }
 
   return (
@@ -103,7 +116,7 @@ const PreviewActions = ({ id, onButtonClick, componentRef, invoiceData ,Getdatab
           <i className='tabler-x' />
         </DialogCloseButton>
         <DialogTitle variant='h4' className='flex gap-2 flex-col text-center   '>
-          <EstimatePage invoiceData={invoiceData} invoiceId={invoiceId} setEditModalOpen={setEditModalOpen} Getdatabyid={Getdatabyid}/>
+          <EstimatePage invoiceData={invoiceData} invoiceId={invoiceId} setEditModalOpen={setEditModalOpen} Getdatabyid={Getdatabyid} />
         </DialogTitle>
       </Dialog>
     </>

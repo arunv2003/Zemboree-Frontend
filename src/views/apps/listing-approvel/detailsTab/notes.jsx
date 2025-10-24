@@ -18,7 +18,7 @@ import PaidListing from "@/services/premium-listing/paidListing.service";
 import FixedListing from "@/services/premium-listing/fixedListing.service";
 import { toast } from "react-toastify";
 
-const Notes = ({ selectedInvoice,getAllInvoiced }) => {
+const Notes = ({ selectedInvoice }) => {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const [data, setData] = useState([]);

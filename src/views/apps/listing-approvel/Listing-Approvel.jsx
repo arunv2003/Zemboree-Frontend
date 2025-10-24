@@ -37,10 +37,10 @@ import tableStyles from '@core/styles/table.module.css'
 
 import InvoicePage from './detailsTab/listingsPayement'
 import ActiveLogs from './detailsTab/ActiveLogs'
-import Tasks from './detailsTab/notes'
 import Reminders from './detailsTab/Reminder'
 import ApprovalForm from './detailsTab/MakeApprove'
 import Notes from './detailsTab/notes'
+import TaskForm from './detailsTab/Tasks'
 
 // ---------- Helpers ----------
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -371,7 +371,7 @@ const ApprovelListTable = () => {
                 {tabValue === 2 && <Notes selectedInvoice={selectedInvoice} getAllInvoiced={getAllInvoiced} />}
                 {tabValue === 3 && <ActiveLogs />}
                 {tabValue === 4 && <Reminders />}
-                {tabValue === 5 && <Tasks />}
+                {tabValue === 5 && <TaskForm />}
             </Drawer>
         </>
     )
