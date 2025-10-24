@@ -16,7 +16,7 @@ export default function PaymentForm({ setEditModalOpen, invoiceData }) {
     const [chequeId, setChequeId] = useState("");
     const [chequeIssueDate, setChequeIssueDate] = useState("");
     const [transactionId, setTransactionId] = useState("");
-    const [note, setNote] = useState("");
+
 
     // Error state
     const [errors, setErrors] = useState({});
@@ -52,7 +52,6 @@ export default function PaymentForm({ setEditModalOpen, invoiceData }) {
             paymentMode,
             paymentDate: today,
             amountReceived: amountDue,
-            note,
             ...(paymentMode === "CHEQUE" && { chequeId, chequeIssueDate }),
             ...(paymentMode === "UPI" && { transactionId }),
         };
@@ -78,7 +77,6 @@ export default function PaymentForm({ setEditModalOpen, invoiceData }) {
         setChequeId("");
         setChequeIssueDate("");
         setTransactionId("");
-        setNote("");
         setErrors({});
     };
 
@@ -190,21 +188,6 @@ export default function PaymentForm({ setEditModalOpen, invoiceData }) {
                         className="mb-3"
                     />
                 </Grid>
-
-                {/* Note Field */}
-                <Grid item xs={12}>
-                    <TextField
-                        label="Leave a note"
-                        fullWidth
-                        variant="outlined"
-                        multiline
-                        minRows={3}
-                        value={note}
-                        onChange={(e) => setNote(e.target.value)}
-                        className="mb-3"
-                    />
-                </Grid>
-
                 {/* Action Buttons */}
                 <Grid item xs={12} className="flex justify-end gap-3 mt-4">
                     <Button

@@ -57,15 +57,15 @@ const PaidListing = {
     approvePaidListing: async (PaidListingId, data) => {
         try {
             const response = await axios.put(`${BASE_URL}/admin/paid-listing/approve/${PaidListingId}`, data, { headers })
-            console.log(response,'asamnjhjw swnhswnswkywhwmshws')
+            console.log(response, 'asamnjhjw swnhswnswkywhwmshws')
             return response.data
         } catch (error) {
             toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
     },
-    generateproposal:async(PaidListingId,data)=>{
-         try {
+    generateproposal: async (PaidListingId, data) => {
+        try {
             const response = await axios.put(`${BASE_URL}/admin/paid-listing/send-propose/${PaidListingId}`, data, { headers })
             return response.data
         } catch (error) {
@@ -82,12 +82,32 @@ const PaidListing = {
             throw error;
         }
     },
-    generateInvoiced:async(PaidListingId,data)=>{
-         try {
+    generateInvoiced: async (PaidListingId, data) => {
+        try {
             const response = await axios.put(`${BASE_URL}/admin/paid-listing/invoiced-generate/${PaidListingId}`, data, { headers })
             return response.data
         } catch (error) {
             toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    addNotes: async (_id, data) => {
+
+        try {
+            const response = await axios.put(`${BASE_URL}/admin/paid-listing/add-notes/${_id}`, data, { headers })
+            return response.data
+        } catch (error) {
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    getNotes: async (_id) => {
+
+        try {
+            const response = await axios.get(`${BASE_URL}/admin/paid-listing/get-notes/${_id}`, { headers })
+            return response.data
+        } catch (error) {
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
     }
