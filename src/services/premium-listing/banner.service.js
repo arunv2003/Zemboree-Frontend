@@ -112,7 +112,6 @@ const bannerService = {
             const response = await axios.get(`${BASE_URL}/admin/banner/get-invoice`, { headers })
             return response.data
         } catch (error) {
-            // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
     },

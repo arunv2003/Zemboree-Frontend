@@ -7,9 +7,9 @@ import PaidListing from "@/services/premium-listing/paidListing.service"
 import FixedListing from "@/services/premium-listing/fixedListing.service"
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/navigation';
-export default function EstimatePage({ invoiceData, invoiceId,setEditModalOpen ,Getdatabyid}) {
- const router =useRouter()
-console.log(invoiceData,"invoiceDatainvoiceData");
+export default function EstimatePage({ invoiceData, invoiceId, setEditModalOpen, Getdatabyid }) {
+    const router = useRouter()
+ 
 
     const [BusinessInfo, setBusinessInfo] = useState({
         invoiceId: '',
@@ -315,7 +315,7 @@ console.log(invoiceData,"invoiceDatainvoiceData");
 
                 {/* Save/Close Buttons */}
                 <Grid size={{ xs: 12, md: 12 }} className="flex justify-end gap-3">
-                    <Button variant="outlined" onClick={()=> setEditModalOpen(false)}>Close</Button>
+                    <Button variant="outlined" onClick={() => setEditModalOpen(false)}>Close</Button>
                     <Button disabled={invoiceData?.status === "INVOICED"} variant="contained" color="primary" onClick={handleInvoiceGanrate}>Save</Button>
                 </Grid>
             </Grid>

@@ -132,6 +132,16 @@ const fixedListing = {
             // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
+    },
+    getInvoiceId: async () => {
+        
+        try {
+            const response = await axios.get(`${BASE_URL}/admin/fixed-listing/get-invoice-fixed`, { headers })
+            return response.data
+        } catch (error) {
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
     }
 }
 export default fixedListing

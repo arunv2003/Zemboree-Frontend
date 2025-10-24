@@ -91,6 +91,15 @@ const PaidListing = {
             throw error;
         }
     },
+    generateInvoicedId: async () => {
+        try {
+            const response = await axios.get(`${BASE_URL}/admin/paid-listing/get-invoice-id`, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
     addNotes: async (_id, data) => {
 
         try {
