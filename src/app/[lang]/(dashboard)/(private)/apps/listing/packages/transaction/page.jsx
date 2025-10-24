@@ -5,7 +5,7 @@ import React from 'react'
 function page() {
     return (
 
-        <ProtectedRoute permission={'listing_packages_transaction:view'}>
+        <ProtectedRoute permission={'partner_packages_transaction:view'}>
 
             <ListingTransactionTable />
         </ProtectedRoute>

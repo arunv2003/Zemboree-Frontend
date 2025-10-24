@@ -128,6 +128,7 @@
     "recharts": "2.15.0",
     "server-only": "0.0.1",
     "socket.io-client": "^4.8.1",
+    "tabler-icons-react": "^1.56.0",
     "uuid": "^11.1.0",
     "valibot": "0.42.1",
     "xlsx": "^0.18.5",
