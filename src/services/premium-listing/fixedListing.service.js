@@ -112,6 +112,36 @@ const fixedListing = {
             // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
+    },
+    addNotes: async (_id, data) => {
+        
+        try {
+            const response = await axios.put(`${BASE_URL}/admin/fixed-listing/add-notes/${_id}`, data, { headers })
+            return response.data
+        } catch (error) {
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    getNotes: async (_id) => {
+        
+        try {
+            const response = await axios.get(`${BASE_URL}/admin/fixed-listing/get-notes/${_id}`, { headers })
+            return response.data
+        } catch (error) {
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    getInvoiceId: async () => {
+        
+        try {
+            const response = await axios.get(`${BASE_URL}/admin/fixed-listing/get-invoice-fixed`, { headers })
+            return response.data
+        } catch (error) {
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
     }
 }
 export default fixedListing

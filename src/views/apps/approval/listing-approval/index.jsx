@@ -106,6 +106,8 @@ const ListingApprovalTable = () => {
         APPROVED: { title: 'APPROVED', color: 'success' },
         PENDING: { title: 'PENDING', color: 'warning' },
         REJECTED: { title: 'REJECTED', color: 'error' },
+        COMPLETED: { title: 'COMPLETED', color: 'primary' },
+        FAILED: { title: 'FAILED', color: 'error' },
     }
 
     const getAllBusiness = async (req, res) => {
@@ -228,6 +230,20 @@ const ListingApprovalTable = () => {
                         label={productStatusObj[row.original.status].title}
                         variant='tonal'
                         color={productStatusObj[row.original.status].color}
+                        size='small'
+                    />
+                )
+            }),
+            columnHelper.accessor('status', {
+                header: 'Razorpay',
+                cell: ({ row }) =>
+                    //  console.log(row.original?.RazorpaymentStatus),
+                
+                    (
+                    <Chip
+                        label={productStatusObj[row.original.RazorpaymentStatus].title}
+                        variant='tonal'
+                        color={productStatusObj[row.original.RazorpaymentStatus].color}
                         size='small'
                     />
                 )
