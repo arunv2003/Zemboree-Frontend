@@ -78,33 +78,33 @@ const AttendanceTable = () => {
     fetchData()
   }, [])
 
- const handleFilter = async () => {
-  try {
-    const id = employee || user?.userId?._id
+  const handleFilter = async () => {
+    try {
+      const id = employee || user?.userId?._id
 
-    const params = {
-      employee_id: id,
-      fromDate,
-      toDate
+      const params = {
+        employee_id: id,
+        fromDate,
+        toDate
+      }
+
+      const result = await punchService.getEntry(params)
+      const rows = result?.data || []
+
+      setData(rows)
+
+      // Build summary on frontend
+      const totalDays = rows.length
+      const presentDays = rows.filter(r => r.status === 'Present').length
+      const absentDays = rows.filter(r => r.status === 'Absent').length
+      const lateDays = rows.filter(r => r.isLate).length
+      const totalHours = rows.reduce((sum, r) => sum + (r.totalMinutes || 0) / 60, 0)
+
+      setSummary({ totalDays, presentDays, absentDays, lateDays, totalHours })
+    } catch (err) {
+      toast.error('Failed to filter attendance')
     }
-
-    const result = await punchService.getEntry(params)
-    const rows = result?.data || []
-
-    setData(rows)
-
-    // Build summary on frontend
-    const totalDays = rows.length
-    const presentDays = rows.filter(r => r.status === 'Present').length
-    const absentDays = rows.filter(r => r.status === 'Absent').length
-    const lateDays = rows.filter(r => r.isLate).length
-    const totalHours = rows.reduce((sum, r) => sum + (r.totalMinutes || 0) / 60, 0)
-
-    setSummary({ totalDays, presentDays, absentDays, lateDays, totalHours })
-  } catch (err) {
-    toast.error('Failed to filter attendance')
   }
-}
 
   const handleEdit = rowData => {
     setSelectedAttendance(rowData)
@@ -240,7 +240,7 @@ const AttendanceTable = () => {
             </Grid>
 
             <Grid marginTop={5}>
-              <Button  variant='contained' onClick={handleFilter}>
+              <Button variant='contained' onClick={handleFilter}>
                 Filter
               </Button>
             </Grid>

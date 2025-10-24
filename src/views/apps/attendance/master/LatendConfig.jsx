@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Button, Typography, Box, TextField, Card, MenuItem, Stack, Grid, InputAdornment } from '@mui/material'
 import configService from '@/services/attendance/configration.service'
 import { useAuth } from '@/contexts/AuthContext'
+import { toast } from 'react-toastify'
 
 const WorkConfigurationForm = () => {
   const [formData, setFormData] = useState({
@@ -57,13 +58,8 @@ const WorkConfigurationForm = () => {
         slNo: 1,
         halfDayRecord: '1 Day Record is Half Day'
       }
-
-      const ress = configExists
-        ? await configService.updateConfig(payload)
-        : await configService.addConfig(payload)
-
+      const ress = configExists ? await configService.updateConfig(payload) : await configService.addConfig(payload)
       const savedConfig = ress.data
-
       setFormData({
         latesForHalfDay: savedConfig.latesForHalfDay || '',
         lateStatus: savedConfig.lateStatus || 'Active',
@@ -74,12 +70,11 @@ const WorkConfigurationForm = () => {
       })
 
       setConfigExists(true)
+    
+    toast.success('Configuration updated successfully!')
     } catch (error) {
-      console.error(error)
     }
   }
-
-  if (loading) return <Typography>Loading...</Typography>
 
   return (
     <Card sx={{ p: 4 }}>
@@ -90,7 +85,7 @@ const WorkConfigurationForm = () => {
       <Stack spacing={3} sx={{ mb: 2 }}>
         {/* Late Config Card */}
         <Card sx={{ p: 3 }}>
-          <Typography variant='h4' gutterBottom>
+          <Typography variant='h5' gutterBottom>
             Late Config
           </Typography>
 
@@ -102,17 +97,26 @@ const WorkConfigurationForm = () => {
             <Grid item xs={6} sm={3}>
               <TextField
                 fullWidth
-                label="Buffer Day Limit"
+                label='Buffer Day Limit'
                 value={formData.latesForHalfDay}
                 onChange={e => handleChange('latesForHalfDay', e.target.value)}
                 InputProps={{
                   endAdornment: (
-                    <InputAdornment position="end" sx={{ height: '100%', m: 0, alignItems: 'stretch' }}>
-                      <Box sx={{ borderLeft: '1px solid #ccc', px: 1, display: 'flex', alignItems: 'center', height: '100%', color: 'text.secondary' }}>
+                    <InputAdornment position='end' sx={{ height: '100%', m: 0, alignItems: 'stretch' }}>
+                      <Box
+                        sx={{
+                          borderLeft: '1px solid #ccc',
+                          px: 1,
+                          display: 'flex',
+                          alignItems: 'center',
+                          height: '100%',
+                          color: 'text.secondary'
+                        }}
+                      >
                         Day
                       </Box>
                     </InputAdornment>
-                  ),
+                  )
                 }}
               />
             </Grid>
@@ -120,17 +124,26 @@ const WorkConfigurationForm = () => {
             <Grid item xs={6} sm={3}>
               <TextField
                 fullWidth
-                label="Buffer Time Limit"
+                label='Buffer Time Limit'
                 value={formData.BufferTimeLimit}
                 onChange={e => handleChange('BufferTimeLimit', e.target.value)}
                 InputProps={{
                   endAdornment: (
-                    <InputAdornment position="end" sx={{ height: '100%', m: 0, alignItems: 'stretch' }}>
-                      <Box sx={{ borderLeft: '2px solid #ccc', px: 1, display: 'flex', alignItems: 'center', height: '100%', color: 'text.secondary' }}>
+                    <InputAdornment position='end' sx={{ height: '100%', m: 0, alignItems: 'stretch' }}>
+                      <Box
+                        sx={{
+                          borderLeft: '2px solid #ccc',
+                          px: 1,
+                          display: 'flex',
+                          alignItems: 'center',
+                          height: '100%',
+                          color: 'text.secondary'
+                        }}
+                      >
                         Minutes
                       </Box>
                     </InputAdornment>
-                  ),
+                  )
                 }}
               />
             </Grid>
@@ -152,7 +165,7 @@ const WorkConfigurationForm = () => {
 
         {/* Half Day Card */}
         <Card sx={{ p: 3 }}>
-          <Typography variant='h4' gutterBottom>
+          <Typography variant='h5' gutterBottom>
             Half Day Config
           </Typography>
 
@@ -183,7 +196,7 @@ const WorkConfigurationForm = () => {
 
         {/* Sunday Card */}
         <Card sx={{ p: 3 }}>
-          <Typography variant='h4' gutterBottom>
+          <Typography variant='h5' gutterBottom>
             Sandwich Config
           </Typography>
 

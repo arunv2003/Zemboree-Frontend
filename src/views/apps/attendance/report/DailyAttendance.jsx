@@ -283,7 +283,7 @@ const DailyAttendance = () => {
               </CustomTextField>
             </Grid>
 
-            <Grid item xs={12} mt={5}  md={6}>
+            <Grid item xs={12} mt={5} md={6}>
               <Box display='flex' alignItems='center' gap={1}>
                 <DatePicker
                   label='Select Date'
@@ -333,8 +333,6 @@ const DailyAttendance = () => {
             </Grid>
           </Grid>
         </Box>
-
-        
 
         {/* Only this section will print */}
         <div className='overflow-x-auto' id='report-table-only'>

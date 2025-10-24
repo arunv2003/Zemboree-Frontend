@@ -1,18 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import {
-  Card,
-  Button,
-  Typography,
-  Box,
-  Grid,
-  MenuItem,
-  IconButton,
-  Menu,
-  Tooltip,
-  CardContent
-} from '@mui/material'
+import { Card, Button, Typography, Box, Grid, MenuItem, IconButton, Menu, Tooltip, CardContent } from '@mui/material'
 import TuneIcon from '@mui/icons-material/Tune'
 import {
   useReactTable,
@@ -81,7 +70,6 @@ const AttendanceReport = () => {
   const handleMenuOpen = event => setAnchorEl(event.currentTarget)
   const handleMenuClose = () => setAnchorEl(null)
   const { hasPermission } = useAuth()
-
 
   // fetch shifts (if required)
   useEffect(() => {
@@ -224,7 +212,7 @@ const AttendanceReport = () => {
         header: 'Early Leaving',
         cell: ({ row }) => <Typography>{row.original.notes ? 'Yes' : 'No'}</Typography>
       }),
-      columnHelper.accessor('totalMinutes', { 
+      columnHelper.accessor('totalMinutes', {
         header: 'Working Time',
         cell: ({ row }) => {
           const total = row.original.totalMinutes
@@ -272,7 +260,7 @@ const AttendanceReport = () => {
     XLSX.writeFile(workbook, 'Attendance_Report.xlsx')
   }
 
- const handlePrint = () => {
+  const handlePrint = () => {
     const printContents = document.getElementById('attendance-report')?.innerHTML
     if (!printContents) return
     const originalContents = document.body.innerHTML
@@ -363,35 +351,33 @@ const AttendanceReport = () => {
           </Grid>
 
           <Grid item xs={12} sm={2} mt={5}>
-  <Box display='flex' alignItems='center' gap={1}>
-    {hasPermission('attendance_my_Attendance:add') && (
-      <Button variant='contained' onClick={handleFilter}>
-        Filter
-      </Button>
-    )}
+            <Box display='flex' alignItems='center' gap={1}>
+              {hasPermission('attendance_my_Attendance:add') && (
+                <Button variant='contained' onClick={handleFilter}>
+                  Filter
+                </Button>
+              )}
 
-    {/* Export / Print Icons right after Filter */}
-    <Tooltip title='Download PDF'>
-      <IconButton size='small' onClick={handleDownloadPDF}>
-        <i className='tabler-file-type-pdf' />
-      </IconButton>
-    </Tooltip>
+              {/* Export / Print Icons right after Filter */}
+              <Tooltip title='Download PDF'>
+                <IconButton size='small' onClick={handleDownloadPDF}>
+                  <i className='tabler-file-type-pdf' />
+                </IconButton>
+              </Tooltip>
 
-    <Tooltip title='Download Excel'>
-      <IconButton size='small' onClick={handleDownloadExcel}>
-        <i className='tabler-file-type-xls' />
-      </IconButton>
-    </Tooltip>
+              <Tooltip title='Download Excel'>
+                <IconButton size='small' onClick={handleDownloadExcel}>
+                  <i className='tabler-file-type-xls' />
+                </IconButton>
+              </Tooltip>
 
-    <Tooltip title='Print Report'>
-      <IconButton size='small' onClick={handlePrint}>
-        <i className='tabler-printer' />
-      </IconButton>
-    </Tooltip>
-
-  </Box>
-</Grid>
-
+              <Tooltip title='Print Report'>
+                <IconButton size='small' onClick={handlePrint}>
+                  <i className='tabler-printer' />
+                </IconButton>
+              </Tooltip>
+            </Box>
+          </Grid>
         </Grid>
 
         {/* Export Menu */}

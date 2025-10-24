@@ -73,9 +73,7 @@ const OfficePolicy = () => {
     try {
       const res = await officePolicyService.getPolicy()
       if (res.data) setData(res.data)
-    } catch (err) {
-     
-    }
+    } catch (err) {}
     setIsLoading(false)
   }
 
@@ -118,7 +116,6 @@ const OfficePolicy = () => {
     }
   }
 
- 
   const resetForm = () => {
     setGroup('')
     setWeeklyOff([])
@@ -204,7 +201,7 @@ const OfficePolicy = () => {
         id: 'actions',
         header: 'Actions',
         cell: ({ row }) => (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
             <Button size='small' onClick={() => handleEditClick(row.original)}>
               <i className='tabler-edit' />
             </Button>
@@ -235,22 +232,62 @@ const OfficePolicy = () => {
 
   return (
     <Card sx={{ overflowX: 'auto' }}>
-      <CardHeader
-        title={<Typography variant='h4'>Office Policy</Typography>}
-        action={
-          <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder='Search all columns...'
-              sx={{ width: { xs: '70%', sm: 200 } }}
-            />
-            <Button variant='contained' onClick={handleAddOpen}>
-              Add Policy
-            </Button>
-          </Box>
-        }
+     <CardHeader
+  title={
+    <Typography
+      variant='h4'
+      sx={{
+        fontSize: { xs: '1.2rem', sm: '1.5rem' },
+        textAlign: { xs: 'center', sm: 'left' },
+        mb: { xs: 2, sm: 0 },
+      }}
+    >
+      Office Policy
+    </Typography>
+  }
+  action={
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: { xs: 'column', sm: 'row' },
+        alignItems: { xs: 'stretch', sm: 'center' },
+        justifyContent: { xs: 'center', sm: 'flex-end' },
+        gap: 2,
+        width: '100%',
+        flexWrap: 'wrap',
+      }}
+    >
+      <DebouncedInput
+        value={globalFilter ?? ''}
+        onChange={value => setGlobalFilter(String(value))}
+        placeholder='Search all columns...'
+        sx={{
+          width: { xs: '80%', sm: 250, md: 200 },
+        }}
       />
+
+      <Button
+        variant='contained'
+        onClick={handleAddOpen}
+        sx={{
+          width: { xs: '80%', sm: 'auto' },
+          minWidth: { sm: 120 },
+          fontSize: { xs: '0.9rem', sm: '1rem' },
+        }}
+      >
+        Add Policy
+      </Button>
+    </Box>
+  }
+  sx={{
+    flexDirection: { xs: 'column', sm: 'row' },
+    alignItems: { xs: 'stretch', sm: 'center' },
+    gap: { xs: 2, sm: 0 },
+    px: { xs: 2, sm: 4 },
+    py: { xs: 2, sm: 3 },
+  }}
+/>
+
 
       {/* Table */}
       <Box sx={{ width: '100%', overflowX: 'auto' }}>
@@ -315,7 +352,7 @@ const OfficePolicy = () => {
                   flexDirection={{ xs: 'column', sm: 'row' }}
                   alignItems={{ xs: 'flex-start', sm: 'center' }}
                   justifyContent='space-between'
-                  sx={{ border: '1px solid #e0e0e0', borderRadius: 1, p: 1.5 }}
+                  sx={{ border: '1px solid #e0e0e0', borderRadius: 1, p: 1.5, flexWrap: 'wrap' }}
                 >
                   <Typography sx={{ width: { sm: '30%', xs: '100%' } }}>{day}</Typography>
 
@@ -337,7 +374,7 @@ const OfficePolicy = () => {
                     select
                     label='Pattern'
                     size='small'
-                    sx={{ width: { sm: '30%', xs: '100%' } }}
+                    sx={{ width: { sm: '30%', xs: '100%' }, mt: { xs: 1, sm: 0 } }}
                     value={dayOptions[day] || `All ${day}`}
                     onChange={e => setDayOptions({ ...dayOptions, [day]: e.target.value })}
                     disabled={!weeklyOff.includes(day)}
@@ -351,8 +388,8 @@ const OfficePolicy = () => {
             </Box>
           </FormControl>
 
-          <Box display='flex' justifyContent='flex-end' marginTop={2}>
-            <Button variant='contained' onClick={createPolicy}>
+          <Box display='flex' justifyContent='flex-end' marginTop={2} flexWrap='wrap'>
+            <Button variant='contained' onClick={createPolicy} sx={{ mt: { xs: 1, sm: 0 } }}>
               Save
             </Button>
           </Box>
@@ -373,7 +410,9 @@ const OfficePolicy = () => {
         onSave={handleUpdatePolicy}
       />
 
-      <TablePaginationComponent table={table} />
+      <Box sx={{ overflowX: 'auto', mt: 2 }}>
+        <TablePaginationComponent table={table} />
+      </Box>
     </Card>
   )
 }
