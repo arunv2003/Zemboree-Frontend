@@ -1488,34 +1488,25 @@
                     {
                         "type": "item",
                         "label": "Proposal List",
-                        "href": "/apps/listingInvoice/list"
+                        "href": "/apps/listingInvoice/list",
+                        "permissions": [
+                            "premium_proposal:view"
+                        ]
                     },
                     {
                         "type": "item",
                         "label": "Invoice List",
-                        "href": "/apps/listingInvoice/invoice-list"
-                    },
-                    {
-                        "type": "item",
-                        "label": "Preview",
-                        "href": "/apps/listingInvoice/preview"
-                    },
-                    {
-                        "type": "item",
-                        "label": "Edit",
-                        "href": "/apps/listingInvoice/edit"
-                    },
-                    {
-                        "type": "item",
-                        "label": "add",
-                        "href": "/apps/listingInvoice/add"
+                        "href": "/apps/listingInvoice/invoice-list",
+                        "permissions": [
+                            "premium_invoice:view"
+                        ]
                     }
                 ]
             },
-            {
+            { 
                 "type": "item",
                 "label": "Approvel",
-                "href": "/apps/premium-listing/banner-listing/banner-approvel",
+                "href": "/apps/premium-listing/approvel",
                 "permissions": [
                     "premium_approval:view"
                 ]
