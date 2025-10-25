@@ -90,8 +90,6 @@ const generateColumns = (year, month) => {
               default:
                 return '#9ca3af'
             }
-
-
           }
           return (
             <span style={{ color: getStatusColor(value), fontWeight: 'bold', fontSize: '12px' }}>{value || '-'}</span>
@@ -290,7 +288,7 @@ const MonthlyAttendanceInfo = () => {
         }
         const res = await EmployeeService.getSearchEmployee(query)
         setEmployeeList(res?.data || [])
-      } catch { }
+      } catch {}
     } else {
       setEmployeeList([])
     }
@@ -389,14 +387,7 @@ const MonthlyAttendanceInfo = () => {
 
           {/* Branch */}
           <Grid item xs={12} sm={3}>
-            <CustomTextField
-              select
-              fullWidth
-              label='Branch'
-              name='branch'
-              value={form.branch}
-              onChange={handleChange}
-            >
+            <CustomTextField select fullWidth label='Branch' name='branch' value={form.branch} onChange={handleChange}>
               <MenuItem value=''>Select Branch</MenuItem>
               {branchList.map(branch => (
                 <MenuItem key={branch._id} value={branch._id}>
@@ -435,13 +426,13 @@ const MonthlyAttendanceInfo = () => {
       {/* Legend */}
       <Typography variant='body2' sx={{ mb: 2, p: 2 }}>
         <strong>Legend:</strong>
-        Present = <span style={{ color: '#4caf50', fontWeight: 'bold' }}>P</span>,
-        Absent = <span style={{ color: '#f44336', fontWeight: 'bold' }}>A</span>,
-        Leave = <span style={{ color: '#ff9800', fontWeight: 'bold' }}>L</span>,
-        Holiday = <span style={{ color: '#2196f3', fontWeight: 'bold' }}>H</span>,
-        Off Day = <span style={{ color: '#ae002f', fontWeight: 'bold' }}>Sunday</span>,
-        Half Day = <span style={{ color: '#ffeb3b', fontWeight: 'bold' }}>HD</span>,
-        Late Day = <span style={{ color: '#95c4b2', fontWeight: 'bold' }}>LT</span>
+        Present = <span style={{ color: '#4caf50', fontWeight: 'bold' }}>P</span>, Absent ={' '}
+        <span style={{ color: '#f44336', fontWeight: 'bold' }}>A</span>, Leave ={' '}
+        <span style={{ color: '#ff9800', fontWeight: 'bold' }}>L</span>, Holiday ={' '}
+        <span style={{ color: '#2196f3', fontWeight: 'bold' }}>H</span>, Off Day ={' '}
+        <span style={{ color: '#ae002f', fontWeight: 'bold' }}>Sunday</span>, Half Day ={' '}
+        <span style={{ color: '#ffeb3b', fontWeight: 'bold' }}>HD</span>, Late Day ={' '}
+        <span style={{ color: '#95c4b2', fontWeight: 'bold' }}>LT</span>
       </Typography>
 
       {/* Table */}
@@ -487,7 +478,6 @@ const MonthlyAttendanceInfo = () => {
     `}
       </style>
     </Card>
-
   )
 }
 
