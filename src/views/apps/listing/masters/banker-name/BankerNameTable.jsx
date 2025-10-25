@@ -156,11 +156,11 @@ const BankerNameTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            {hasPermission("listing_master:edit") &&
+            {hasPermission("partner_master:edit") &&
               <IconButton onClick={() => handleEditBank(row.original)}>
                 <i className='tabler-edit text-blue-500' />
               </IconButton>}
-            {hasPermission("listing_master:delete") &&
+            {hasPermission("partner_master:delete") &&
               <DeleteConfirmationDialog
                 itemName="banker name"
                 onConfirm={() => handleDeleteBank(row.original._id)}
@@ -226,7 +226,7 @@ const BankerNameTable = () => {
               <MenuItem value='15'>15</MenuItem>
               <MenuItem value='25'>25</MenuItem>
             </CustomTextField>
-            {hasPermission("listing_master:add") &&
+            {hasPermission("partner_master:add") &&
               <Button
                 variant='contained'
                 onClick={() => {

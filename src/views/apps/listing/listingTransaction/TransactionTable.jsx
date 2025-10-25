@@ -9,6 +9,7 @@ import PaginationRounded from '@views/apps/announce/list/pagination'
 import { Eye, Trash2 } from 'lucide-react'
 import ListingPackage from '@/services/listingPackage/PackageService'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
@@ -19,6 +20,7 @@ const statusColors = {
 }
 
 export default function ListingTransactionTable() {
+    const { hasPermission } = useAuth();
 
     const [transactions, setTransactions] = useState([])
     const getTransFun = async () => {
@@ -85,7 +87,7 @@ export default function ListingTransactionTable() {
     return (
         <TableContainer className="shadow p-6">
             <div className="flex justify-between items-center mb-4">
-                <h3 className="mb-4">Listing Package Transactions</h3>
+                <h3 className="mb-4">Partner Package Transactions</h3>
                 <div className="flex items-center gap-2 mx-4">
                     <Typography variant="body2">Rows per page:</Typography>
                     <FormControl size="small" variant="standard">
@@ -177,7 +179,9 @@ export default function ListingTransactionTable() {
 
                             <TableCell>
                                 {/* <Eye className="text-blue-500 cursor-pointer hover:scale-110 transition" /> */}
-                                <Trash2 className="text-red-500 cursor-pointer hover:scale-110 transition" onClick={() => handleDelete(row._id)} />
+                                {hasPermission('partner_packages_transaction:delete') && (
+                                    <Trash2 className="text-red-500 cursor-pointer hover:scale-110 transition" onClick={() => handleDelete(row._id)} />
+                                )}
                             </TableCell>
                         </TableRow>
                     ))}

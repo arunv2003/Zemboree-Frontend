@@ -113,7 +113,7 @@ const CategoryTreeItem = ({
                 level={level}
                 secondaryAction={
                     <Box sx={{ display: 'flex', gap: 1 }}>
-                        {hasPermission("listing_master:add") &&
+                        {hasPermission("partner_master:add") &&
                             <IconButton
                                 size="small"
                                 onClick={() => onAddSubcategory(category)}
@@ -122,7 +122,7 @@ const CategoryTreeItem = ({
                             >
                                 <AddIcon fontSize="small" />
                             </IconButton>}
-                        {hasPermission("listing_master:edit") &&
+                        {hasPermission("partner_master:edit") &&
                             <IconButton
                                 size="small"
                                 onClick={() => onEditCategory(category)}
@@ -130,7 +130,7 @@ const CategoryTreeItem = ({
                             >
                                 <i className='tabler-edit text-blue-500' />
                             </IconButton>}
-                        {hasPermission("listing_master:delete") &&
+                        {hasPermission("partner_master:delete") &&
                             <DeleteConfirmationDialog
                                 itemName="category"
                                 onConfirm={() => handleDelete(category._id)}
@@ -307,7 +307,7 @@ const ServiceCategoryTable = () => {
                                 size="small"
                                 sx={{ maxWidth: '300px' }}
                             />
-                            {hasPermission("listing_master:add") &&
+                            {hasPermission("partner_master:add") &&
                                 <Button variant='contained' onClick={handleAddCategoryClick}>
                                     Add Category
                                 </Button>}

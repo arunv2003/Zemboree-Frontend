@@ -232,15 +232,15 @@ function Redeemhistory() {
                     />
 
 
-                    <div className='mx-2'>
+                    {/* <div className='mx-2'>
                         <Button variant="contained" onClick={GetClaims} disabled={!sendCode.customerId}>Claim Coupon</Button>
-                    </div>
+                    </div> */}
 
 
 
                     {/* Generate Coupon Code */}
                     <div className="flex m-2">
-                        <Button variant="contained" onClick={postRedeem} disabled={!loading}>
+                        <Button variant="contained" onClick={postRedeem} >
                             Generate Code
                         </Button>
                         <div className="mx-2">

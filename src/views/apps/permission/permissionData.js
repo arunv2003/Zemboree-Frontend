@@ -15,12 +15,14 @@ export const MODULES = [
     ]
   },
   {
-    name: 'listing',
+    name: 'partner',
     submodules: [
-      { name: 'all_listing', permissions: ['view', 'add', 'delete', 'edit'] },
-      { name: 'update_listing', permissions: ['view', 'edit', 'delete'] },
+      { name: 'all_partner', permissions: ['view', 'add', 'delete', 'edit'] },
+      { name: 'update_partner', permissions: ['view', 'edit', 'delete'] },
       // { name: 'add_listing', permissions: ['view', 'add'] },
-      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'packages', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "packages_transactions", permissions: ['view', 'delete'] },
     ]
   },
 
@@ -223,7 +225,7 @@ export const MODULES = [
   // Payroll
   {
     name: 'payroll', submodules: [
-      
+
       { name: 'earning', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'deduction', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'reimbursement', permissions: ['view', 'add', 'edit', 'delete'] },

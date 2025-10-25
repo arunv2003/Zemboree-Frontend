@@ -150,11 +150,11 @@ const AreasListTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            {hasPermission("listing_master:edit") &&
+            {hasPermission("partner_master:edit") &&
               <IconButton onClick={() => handleEditArea(row.original._id)}>
                 <i className='tabler-edit text-blue-500' />
               </IconButton>}
-            {hasPermission("listing_master:delete") &&
+            {hasPermission("partner_master:delete") &&
               <DeleteConfirmationDialog
                 itemName="area"
                 onConfirm={() => handleDelete(row.original._id)}
@@ -236,7 +236,7 @@ const AreasListTable = () => {
             >
               Export
             </Button>
-            {hasPermission("listing_master:edit") &&
+            {hasPermission("partner_master:edit") &&
               <OpenDialogOnElementClick
                 element={Button}
                 elementProps={buttonProps}

@@ -159,11 +159,11 @@ const DocumentTypeTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            {hasPermission("listing_master:edit") &&
+            {hasPermission("partner_master:edit") &&
               <IconButton onClick={() => handleEditNature(row.original)}>
                 <i className='tabler-edit text-blue-500' />
               </IconButton>}
-            {hasPermission("listing_master:edit") &&
+            {hasPermission("partner_master:edit") &&
               <DeleteConfirmationDialog
                 itemName="document type"
                 onConfirm={() => handleDeleteDocType(row.original._id)}
@@ -228,7 +228,7 @@ const DocumentTypeTable = () => {
               <MenuItem value='15'>15</MenuItem>
               <MenuItem value='25'>25</MenuItem>
             </CustomTextField>
-            {hasPermission("listing_master:add") &&
+            {hasPermission("partner_master:add") &&
               <Button
                 variant='contained'
                 onClick={() => {
