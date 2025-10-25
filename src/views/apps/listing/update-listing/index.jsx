@@ -470,7 +470,7 @@ const UpdateListingTable = ({ reviewsData }) => {
         cell: ({ row }) => (
 
           <div className='flex items-center'>
-            {hasPermission("listing_update_listing:edit") &&
+            {hasPermission("partner_update_partner:edit") &&
               <Button fullWidth variant='contained' color='primary' onClick={() => handleEditListing(row.original._id)}>
                 Manage Listing
               </Button>

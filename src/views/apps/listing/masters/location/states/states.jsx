@@ -161,11 +161,11 @@ const StateListTable = ({ productData }) => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            {hasPermission("listing_master:edit") &&
+            {hasPermission("partner_master:edit") &&
               <IconButton onClick={() => handleEditState(row.original._id)}>
                 <i className='tabler-edit text-blue-500' />
               </IconButton>}
-            {hasPermission("listing_master:delete") &&
+            {hasPermission("partner_master:delete") &&
               <DeleteConfirmationDialog
                 itemName="state"
                 onConfirm={() => handleDelete(row.original._id)}
@@ -253,7 +253,7 @@ const StateListTable = ({ productData }) => {
             >
               Export
             </Button>
-            {hasPermission("listing_master:add") &&
+            {hasPermission("partner_master:add") &&
               <OpenDialogOnElementClick
                 element={Button}
                 elementProps={buttonProps}

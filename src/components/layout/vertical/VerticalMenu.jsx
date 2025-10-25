@@ -58,6 +58,7 @@ import {
   Settings,
   Trophy
 } from 'lucide-react'
+import { FcShop } from "react-icons/fc"
 
 const RenderExpandIcon = ({ open, transitionDuration }) => (
   <StyledVerticalNavExpandIcon open={open} transitionDuration={transitionDuration}>
@@ -102,7 +103,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         Puzzle: <Puzzle size={20} />,
         CheckCircle: <CheckCircle size={20} />,
         BarChart2: <BarChart2 size={20} />,
-        SettingsIcon: <Settings size={20} />
+        SettingsIcon: <Settings size={20} />,
+        FcShop: <FcShop size={20} />
+
       }
       return map[item.iconComponent] || undefined
     }

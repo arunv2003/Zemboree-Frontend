@@ -175,11 +175,11 @@ const CountryListTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            {hasPermission("listing_master:edit") &&
+            {hasPermission("partner_master:edit") &&
               <IconButton onClick={() => handleEditCountry(row.original)}>
                 <i className='tabler-edit text-blue-500' />
               </IconButton>}
-            {hasPermission("listing_master:delete") && (
+            {hasPermission("partner_master:delete") && (
               <DeleteConfirmationDialog
                 itemName="country"
                 onConfirm={() => handleDelete(row.original._id)}
@@ -267,7 +267,7 @@ const CountryListTable = () => {
             >
               Export
             </Button>
-            {hasPermission("listing_master:add") &&
+            {hasPermission("partner_master:add") &&
               <OpenDialogOnElementClick
                 element={Button}
                 elementProps={buttonProps}

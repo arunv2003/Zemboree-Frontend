@@ -152,12 +152,12 @@ const AttributeListTable = () => {
                 return (
                     <div className='flex items-center gap-2'>
                         <>
-                            {hasPermission("listing_master:edit") && (
+                            {hasPermission("partner_master:edit") && (
                                 <IconButton onClick={() => router.push(`/en/apps/listing/service/attribute/update/${row.original._id}`)}>
                                     <i className='tabler-edit text-blue-500' />
                                 </IconButton>
                             )}
-                            {hasPermission("listing_master:delete") && (
+                            {hasPermission("partner_master:delete") && (
                                 <DeleteConfirmationDialog
                                     itemName="Attribute"
                                     onConfirm={() => handleDelete(row.original._id)}
@@ -212,7 +212,7 @@ const AttributeListTable = () => {
                     </CustomTextField>
                 </div>
 
-                {hasPermission("listing_master:add") &&
+                {hasPermission("partner_master:add") &&
                     <div className='ml-auto'>
                         <Button variant='contained' onClick={() => router.push('/en/apps/listing/service/attribute/create')}>
                             Add Attribute

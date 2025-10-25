@@ -313,12 +313,12 @@ const ListingApprovalTable = () => {
 
           return (
             <div className='flex items-center gap-1'>
-              {hasPermission("listing_all_listing:edit") &&
+              {hasPermission("partner_all_partner:edit") &&
                 <IconButton onClick={() => handleViewBusiness(row.original)}>
                   <i className='tabler-eye text-blue-500' />
                 </IconButton>}
 
-              {hasPermission("listing_all_listing:delete") &&
+              {hasPermission("partner_all_partner:delete") &&
                 <DeleteConfirmationDialog
                   itemName="business"
                   onConfirm={deleteBusiness}
