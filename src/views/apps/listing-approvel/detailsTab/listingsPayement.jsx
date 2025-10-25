@@ -66,7 +66,7 @@ const InvoicePage = ({ selectedInvoice }) => {
                 </Typography>
               )}
               <Typography
-                className={`px-2 py-1 rounded ${payment.status === "Faild" ? "bg-red-100 text-red-600" : "bg-green-100 text-green-600"
+                className={`px-2 py-1 rounded ${payment.status === "failed" ? "bg-red-100 text-red-600" : "bg-green-100 text-green-600"
                   }`}
               >
                 <strong>Status:</strong> {payment.status || "N/A"}

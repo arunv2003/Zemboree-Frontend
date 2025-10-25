@@ -9,7 +9,7 @@ const ApprovalForm = ({ selectedInvoice ,getAllInvoiced}) => {
 
     const handleStatusChange = (event) => {
         setStatus(event.target.value);
-        if (event.target.value !== "Faild") setReason("");
+        if (event.target.value !== "failed") setReason("");
     };
     console.log(selectedInvoice);
 
@@ -52,13 +52,13 @@ const ApprovalForm = ({ selectedInvoice ,getAllInvoiced}) => {
                             onChange={handleStatusChange}
                         >
                             <MenuItem value="APPROVED">Approve</MenuItem>
-                            <MenuItem value="Faild">Reject</MenuItem>
+                            <MenuItem value="failed">Reject</MenuItem>
                         </Select>
                     </FormControl>
                 </Grid>
 
                 {/* Reason field (only visible if Reject is selected) */}
-                {status === "Faild" && (
+                {status === "failed" && (
                     <Grid item xs={12}>
                         <TextField
                             fullWidth
