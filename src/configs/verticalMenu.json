@@ -215,6 +215,12 @@
         ]
     },
     {
+        "type": "item",
+        "label": "Category Banner",
+        "icon": "tabler-flag-3",
+        "href": "/apps/category-banner"
+    },
+    {
         "type": "submenu",
         "label": "Partner Products",
         "icon": "tabler-box",
@@ -1505,7 +1511,7 @@
                     }
                 ]
             },
-            { 
+            {
                 "type": "item",
                 "label": "Approvel",
                 "href": "/apps/premium-listing/approvel",
