@@ -74,22 +74,24 @@ const generateColumns = (year, month) => {
           const getStatusColor = status => {
             switch (status) {
               case 'P':
-                return '#4caf50'
+                return '#16a34a'
               case 'A':
-                return '#f44336'
+                return '#dc2626'
               case 'L':
-                return '#ff9800'
+                return '#f59e0b'
               case 'H':
-                return '#2196f3'
+                return '#0ea5e9'
               case 'O':
-                return '#9e9e9e'
+                return '#6b7280'
               case 'HD':
-                return '#ffeb3b'
+                return '#eab308'
               case 'LT':
-                return '#ff5722'
+                return '#a855f7'
               default:
-                return '#9e9e9e'
+                return '#9ca3af'
             }
+
+
           }
           return (
             <span style={{ color: getStatusColor(value), fontWeight: 'bold', fontSize: '12px' }}>{value || '-'}</span>
@@ -318,30 +320,31 @@ const MonthlyAttendanceInfo = () => {
   return (
     <Card>
       {/* Header */}
-      <CardContent>
-        <Typography variant='h4'>Monthly Attendance</Typography>
-      </CardContent>
 
-      {/* Top Row: Export Icons */}
-      <Box display='flex' justifyContent='flex-end'>
-        <Tooltip title='Print Report'>
-          <IconButton size='small' onClick={handlePrint}>
-            <i className='tabler-printer' />
-          </IconButton>
-        </Tooltip>
+      <CardHeader
+        title={<Typography variant='h4'>Monthly Attendance</Typography>}
+        action={
+          <Box>
+            <Tooltip title='Print Report'>
+              <IconButton size='small' onClick={handlePrint}>
+                <i className='tabler-printer' />
+              </IconButton>
+            </Tooltip>
 
-        <Tooltip title='Export to PDF'>
-          <IconButton size='small' onClick={handleExportPDF}>
-            <i className='tabler-file-type-pdf' />
-          </IconButton>
-        </Tooltip>
+            <Tooltip title='Export to PDF'>
+              <IconButton size='small' onClick={handleExportPDF}>
+                <i className='tabler-file-type-pdf' />
+              </IconButton>
+            </Tooltip>
 
-        <Tooltip title='Export to Excel'>
-          <IconButton size='small' onClick={handleExportExcel}>
-            <i className='tabler-file-type-xls' />
-          </IconButton>
-        </Tooltip>
-      </Box>
+            <Tooltip title='Export to Excel'>
+              <IconButton size='small' onClick={handleExportExcel}>
+                <i className='tabler-file-type-xls' />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        }
+      />
 
       {/* Filters Row */}
       <Box p={2}>
@@ -436,9 +439,9 @@ const MonthlyAttendanceInfo = () => {
         Absent = <span style={{ color: '#f44336', fontWeight: 'bold' }}>A</span>,
         Leave = <span style={{ color: '#ff9800', fontWeight: 'bold' }}>L</span>,
         Holiday = <span style={{ color: '#2196f3', fontWeight: 'bold' }}>H</span>,
-        Off Day =<span style={{ color: '#9e9e9e', fontWeight: 'bold' }}>O</span>,
-        Half Day =<span style={{ color: '#ffeb3b', fontWeight: 'bold' }}>HD</span>,
-        Late Day =<span style={{ color: '#9e9eb6c', fontWeight: 'bold' }}>LT</span>
+        Off Day = <span style={{ color: '#ae002f', fontWeight: 'bold' }}>Sunday</span>,
+        Half Day = <span style={{ color: '#ffeb3b', fontWeight: 'bold' }}>HD</span>,
+        Late Day = <span style={{ color: '#95c4b2', fontWeight: 'bold' }}>LT</span>
       </Typography>
 
       {/* Table */}

@@ -226,10 +226,33 @@ const DailyAttendance = () => {
       `}</style>
 
       <Card>
-        <CardHeader title={<Typography variant='h4'>Daily Attendance</Typography>} />
+        <CardHeader
+          title={<Typography variant='h4'>Daily Attendance</Typography>}
+          action={
+            <Box>
+              <Tooltip title='Print Report'>
+                <IconButton size='small' onClick={handlePrint}>
+                  <i className='tabler-printer' />
+                </IconButton>
+              </Tooltip>
+
+              <Tooltip title='Export to PDF'>
+                <IconButton size='small' onClick={handleExportPDF}>
+                  <i className='tabler-file-type-pdf' />
+                </IconButton>
+              </Tooltip>
+
+              <Tooltip title='Export to Excel'>
+                <IconButton size='small' onClick={handleExportExcel}>
+                  <i className='tabler-file-type-xls' />
+                </IconButton>
+              </Tooltip>
+            </Box>
+          }
+        />
         <Box sx={{ p: 3 }}>
           <Grid container spacing={2} alignItems='center'>
-            <Grid item xs={6} sm={2}>
+            <Grid item xs={12} sm={3}>
               <CustomTextField
                 select
                 fullWidth
@@ -247,7 +270,7 @@ const DailyAttendance = () => {
               </CustomTextField>
             </Grid>
 
-            <Grid item xs={6} sm={2}>
+            <Grid item xs={12} sm={3}>
               <CustomTextField
                 select
                 fullWidth
@@ -265,7 +288,7 @@ const DailyAttendance = () => {
               </CustomTextField>
             </Grid>
 
-            <Grid item xs={6} sm={2}>
+            <Grid item xs={12} sm={3}>
               <CustomTextField
                 select
                 fullWidth
@@ -283,8 +306,8 @@ const DailyAttendance = () => {
               </CustomTextField>
             </Grid>
 
-            <Grid item xs={12} mt={5} md={6}>
-              <Box display='flex' alignItems='center' gap={1}>
+            <Grid item xs={12} sm={3}>
+              <Box display='flex' alignItems='center' gap={1} marginTop={5}>
                 <DatePicker
                   label='Select Date'
                   value={selectedDate}
@@ -302,7 +325,7 @@ const DailyAttendance = () => {
                       height: 36,
                       minWidth: 110,
                       textTransform: 'none',
-                      fontWeight: 400,
+                   
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center'
@@ -312,23 +335,7 @@ const DailyAttendance = () => {
                   </Button>
                 )}
 
-                <Tooltip title='Print Report'>
-                  <IconButton size='small' onClick={handlePrint}>
-                    <i className='tabler-printer' />
-                  </IconButton>
-                </Tooltip>
-
-                <Tooltip title='Export to PDF'>
-                  <IconButton size='small' onClick={handleExportPDF}>
-                    <i className='tabler-file-type-pdf' />
-                  </IconButton>
-                </Tooltip>
-
-                <Tooltip title='Export to Excel'>
-                  <IconButton size='small' onClick={handleExportExcel}>
-                    <i className='tabler-file-type-xls' />
-                  </IconButton>
-                </Tooltip>
+               
               </Box>
             </Grid>
           </Grid>

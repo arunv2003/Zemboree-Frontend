@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Card, Button, Typography, Box, Grid, MenuItem, IconButton, Menu, Tooltip, CardContent } from '@mui/material'
+import { Card, Button, Typography, Box, Grid, MenuItem, IconButton, Menu, Tooltip, CardContent, CardHeader } from '@mui/material'
 import TuneIcon from '@mui/icons-material/Tune'
 import {
   useReactTable,
@@ -272,9 +272,32 @@ const AttendanceReport = () => {
 
   return (
     <Card>
-      <CardContent>
-        <Typography variant='h4'>My Attendance Report</Typography>
-      </CardContent>
+    <CardHeader
+          title={<Typography variant='h4'>My Attendance</Typography>}
+          action={
+            <Box>
+              <Tooltip title='Print Report'>
+                <IconButton size='small' onClick={handlePrint}>
+                  <i className='tabler-printer' />
+                  
+                </IconButton>
+              </Tooltip>
+
+              <Tooltip title='Export to PDF'>
+                <IconButton size='small' onClick={handleDownloadPDF}>
+                  <i className='tabler-file-type-pdf' />
+                </IconButton>
+              </Tooltip>
+
+              <Tooltip title='Export to Excel'>
+               
+                <IconButton size='small' onClick={handleDownloadExcel}>
+                  <i className='tabler-file-type-xls' />
+                </IconButton>
+              </Tooltip>
+            </Box>
+          }
+        />
 
       <Box p={2}>
         <Grid container spacing={2} alignItems='center'>
@@ -351,31 +374,12 @@ const AttendanceReport = () => {
           </Grid>
 
           <Grid item xs={12} sm={2} mt={5}>
-            <Box display='flex' alignItems='center' gap={1}>
+            <Box display='flex' alignItems='center' >
               {hasPermission('attendance_my_Attendance:add') && (
                 <Button variant='contained' onClick={handleFilter}>
                   Filter
                 </Button>
               )}
-
-              {/* Export / Print Icons right after Filter */}
-              <Tooltip title='Download PDF'>
-                <IconButton size='small' onClick={handleDownloadPDF}>
-                  <i className='tabler-file-type-pdf' />
-                </IconButton>
-              </Tooltip>
-
-              <Tooltip title='Download Excel'>
-                <IconButton size='small' onClick={handleDownloadExcel}>
-                  <i className='tabler-file-type-xls' />
-                </IconButton>
-              </Tooltip>
-
-              <Tooltip title='Print Report'>
-                <IconButton size='small' onClick={handlePrint}>
-                  <i className='tabler-printer' />
-                </IconButton>
-              </Tooltip>
             </Box>
           </Grid>
         </Grid>
