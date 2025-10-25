@@ -86,7 +86,7 @@ const generateColumns = (year, month) => {
               case 'HD':
                 return '#eab308'
               case 'LT':
-                return '#a855f7'
+                return '#95c4b2'
               default:
                 return '#9ca3af'
             }
