@@ -29,17 +29,17 @@ function Tab3({ categorydata, statusStyles, getcategorydata, itemsPerPage, setIt
 
   // const [currentWebThumbnail, setCurrentWebThumbnail] = useState('');
   // const [currentMobThumbnail, setCurrentMobThumbnail] = useState('');
-  // const [currentLogo, setCurrentLogo] = useState('');
+  // const [currenticon, setCurrenticon] = useState('');
 
 
   // const [selectedWebFile, setSelectedWebFile] = useState(null);
   // const [selectedMobFile, setSelectedMobFile] = useState(null);
-  // const [selectedlogo, setSelectedLogo] = useState(null);
+  // const [selectedicon, setSelectedicon] = useState(null);
 
   const [imageData, setImageData] = useState({
     webthumbnail: { url: '', loading: false },
     mobthumbnail: { url: '', loading: false },
-    logo: { url: '', loading: false }
+    icon: { url: '', loading: false }
   });
 
 
@@ -63,8 +63,8 @@ function Tab3({ categorydata, statusStyles, getcategorydata, itemsPerPage, setIt
     if (!imageData.mobthumbnail.url)
       errors.mobthumbnail = 'Mobile thumbnail is required';
 
-    if (!imageData.logo.url)
-      errors.logo = 'Logo is required';
+    if (!imageData.icon.url)
+      errors.icon = 'icon is required';
 
     return errors;
   };
@@ -117,13 +117,13 @@ function Tab3({ categorydata, statusStyles, getcategorydata, itemsPerPage, setIt
         ...prev,
         webthumbnail: { url: response.data.webthumbnail, loading: false },
         mobthumbnail: { url: response.data.mobthumbnail, loading: false },
-        logo: { url: response.data.logo, loading: false }
+        icon: { url: response.data.icon, loading: false }
       }))
       // setCurrentWebThumbnail(response.data.webthumbnail);
       // setCurrentMobThumbnail(response.data.mobthumbnail);
-      // setCurrentLogo(response.data.logo);
+      // setCurrenticon(response.data.icon);
       // setSelectedWebFile(null);
-      // setSelectedLogo(null);
+      // setSelectedicon(null);
       // setSelectedMobFile(null);
       handleCategoryOpen();
     } catch (error) {
@@ -139,7 +139,7 @@ function Tab3({ categorydata, statusStyles, getcategorydata, itemsPerPage, setIt
 
     if (imageData.webthumbnail.url) formData.append("webthumbnail", imageData.webthumbnail.url);
     if (imageData.mobthumbnail.url) formData.append("mobthumbnail", imageData.mobthumbnail.url);
-    if (imageData.logo.url) formData.append("logo", imageData.logo.url);
+    if (imageData.icon.url) formData.append("icon", imageData.icon.url);
 
 
     const errors = validateFields(Categoryupdate);
@@ -301,18 +301,18 @@ function Tab3({ categorydata, statusStyles, getcategorydata, itemsPerPage, setIt
           </div>
 
           <div className='flex flex-col m-2'>
-            <label htmlFor='logo' className='mx-2'>Logo</label>
+            <label htmlFor='icon' className='mx-2'>icon</label>
             <div className='m-2'>
               <Button variant='outlined' component='label' fullWidth>
                 Upload File
-                <input type='file' name='logo' hidden onChange={onchangeimage} id='logo' accept='image/*' />
+                <input type='file' name='icon' hidden onChange={onchangeimage} id='icon' accept='image/*' />
               </Button>
               <Typography variant="body2" className="mt-1 text-green-600 truncate inline-block w-96">
-                {imageData.logo.loading
+                {imageData.icon.loading
                   ? (<CircularProgress size={20} />)
-                  : <Avatar src={imageData.logo.url} />} {imageData.logo.url || "No file selected"}
+                  : <Avatar src={imageData.icon.url} />} {imageData.icon.url || "No file selected"}
               </Typography>
-              {formErrors.logo && <FormHelperText error>{formErrors.logo}</FormHelperText>}
+              {formErrors.icon && <FormHelperText error>{formErrors.icon}</FormHelperText>}
 
             </div>
           </div>
@@ -386,6 +386,7 @@ function Tab3({ categorydata, statusStyles, getcategorydata, itemsPerPage, setIt
                         Category Name
                       </TableSortLabel>
                     </TableCell>
+                    <TableCell>icon</TableCell>
                     <TableCell>Web thumbnail</TableCell>
                     <TableCell>Mobile thumbnail</TableCell>
                     <TableCell>
@@ -422,7 +423,7 @@ function Tab3({ categorydata, statusStyles, getcategorydata, itemsPerPage, setIt
                             {item.categoryname}
                           </TableCell>
                           <TableCell className='p-2'>
-                            <Avatar src={item.logo || '/images/default-thumbnail.png'} />
+                            <Avatar src={item.icon || '/images/default-thumbnail.png'} />
                           </TableCell>
                           <TableCell className='p-2'>
                             <Avatar src={item.webthumbnail || '/images/default-thumbnail.png'} />
