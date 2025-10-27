@@ -276,96 +276,138 @@ const OfficeShift = () => {
       <TablePaginationComponent table={table} />
 
       {/* Add Shift Dialog */}
-      <Dialog open={addOpen} onClose={() => setAddOpen(false)} fullWidth maxWidth='sm'>
-        <DialogCloseButton onClick={() => setAddOpen(false)}>
-          <i className='tabler-x' />
-        </DialogCloseButton>
-        <Box p={{ xs: 3, sm: 4 }} display='flex' flexDirection='column' gap={3}>
-          <Typography variant='h4'>Add New Shift</Typography>
-          <TextField
-            label='Shift Name'
-            value={newShift.shiftName}
-            onChange={e => setNewShift({ ...newShift, shiftName: e.target.value })}
-            fullWidth
-          />
-          <Box display='flex' flexDirection={{ xs: 'column', sm: 'row' }} gap={2}>
-            <TextField
-              label='Start Time'
-              type='time'
-              value={newShift.startTime}
-              onChange={e => setNewShift({ ...newShift, startTime: e.target.value })}
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-            />
-            <TextField
-              label='End Time'
-              type='time'
-              value={newShift.endTime}
-              onChange={e => setNewShift({ ...newShift, endTime: e.target.value })}
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-            />
-          </Box>
-          <Box display='flex' justifyContent='flex-end'>
-            <Button variant='contained' onClick={handleAddSave}>
-              Save
-            </Button>
-          </Box>
-        </Box>
-      </Dialog>
+     <Dialog
+  open={addOpen}
+  onClose={() => setAddOpen(false)}
+  fullWidth
+  maxWidth='sm'
+  PaperProps={{
+    sx: {
+      overflow: 'hidden', // Prevents internal scrollbar
+     
+    },
+  }}
+  scroll='body' // Ensures dialog content uses page scroll if ever needed
+>
+  <DialogCloseButton onClick={() => setAddOpen(false)}>
+    <i className='tabler-x' />
+  </DialogCloseButton>
+
+  <Box
+    p={{ xs: 3, sm: 4 }}
+    display='flex'
+    flexDirection='column'
+    gap={3}
+    sx={{
+      overflow: 'hidden', // also ensure no Box scroll
+    }}
+  >
+    <Typography variant='h4'>Add New Shift</Typography>
+
+    <TextField
+      label='Shift Name'
+      value={newShift.shiftName}
+      onChange={e => setNewShift({ ...newShift, shiftName: e.target.value })}
+      fullWidth
+    />
+
+    <Box display='flex' flexDirection={{ xs: 'column', sm: 'row' }} gap={2}>
+      <TextField
+        label='Start Time'
+        type='time'
+        value={newShift.startTime}
+        onChange={e => setNewShift({ ...newShift, startTime: e.target.value })}
+        fullWidth
+        InputLabelProps={{ shrink: true }}
+      />
+      <TextField
+        label='End Time'
+        type='time'
+        value={newShift.endTime}
+        onChange={e => setNewShift({ ...newShift, endTime: e.target.value })}
+        fullWidth
+        InputLabelProps={{ shrink: true }}
+      />
+    </Box>
+
+    <Box display='flex' justifyContent='flex-end'>
+      <Button variant='contained' onClick={handleAddSave}>
+        Save
+      </Button>
+    </Box>
+  </Box>
+</Dialog>
+
 
       {/* Edit Shift Dialog */}
-      <Dialog open={editOpen} onClose={() => setEditOpen(false)} fullWidth maxWidth='sm'>
-        <DialogCloseButton onClick={() => setEditOpen(false)}>
-          <i className='tabler-x' />
-        </DialogCloseButton>
-        <Box p={{ xs: 3, sm: 4 }} display='flex' flexDirection='column' gap={3}>
-          <Typography variant='h4'>Edit Shift</Typography>
-          <TextField
-            label='Shift Name'
-            value={selectedShift?.shiftName || ''}
-            onChange={e => setSelectedShift({ ...selectedShift, shiftName: e.target.value })}
-            fullWidth
-          />
-          <Box display='flex' flexDirection={{ xs: 'column', sm: 'row' }} gap={2}>
-            <TextField
-              label='Start Time'
-              type='time'
-              value={selectedShift?.startTime || ''}
-              onChange={e => setSelectedShift({ ...selectedShift, startTime: e.target.value })}
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-            />
-            <TextField
-              label='End Time'
-              type='time'
-              value={selectedShift?.endTime || ''}
-              onChange={e => setSelectedShift({ ...selectedShift, endTime: e.target.value })}
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-            />
-          </Box>
-          <Box display='flex' justifyContent='flex-end'>
-            <Button
-              variant='contained'
-              onClick={async () => {
-                if (!selectedShift.shiftName || !selectedShift.startTime || !selectedShift.endTime)
-                  return toast.error('All fields are required')
-                try {
-                  const res = await workShiftService.updateShift(selectedShift._id, selectedShift)
-                  setData(prev => prev.map(item => (item._id === selectedShift._id ? res.data || res : item)))
-                  setEditOpen(false)
-                  toast.success('Shift updated successfully')
-                } catch (err) {
-                  toast.error(err?.message || 'Failed to update shift')
-                }
-              }}
-            >
-              Save Changes
-            </Button>
-          </Box>
-        </Box>
-      </Dialog>
+      <Dialog
+  open={editOpen}
+  onClose={() => setEditOpen(false)}
+  fullWidth
+  maxWidth="sm"
+  sx={{
+    '& .MuiDialog-paper': {
+      overflow: 'hidden', 
+    },
+  }}
+>
+  <DialogCloseButton onClick={() => setEditOpen(false)}>
+    <i className='tabler-x' />
+  </DialogCloseButton>
+  <Box
+    p={{ xs: 3, sm: 4 }}
+    display='flex'
+    flexDirection='column'
+    gap={3}
+    sx={{ overflow: 'hidden' }} // ensures no scrollbars in content
+  >
+    <Typography variant='h4'>Edit Shift</Typography>
+    <TextField
+      label='Shift Name'
+      value={selectedShift?.shiftName || ''}
+      onChange={e => setSelectedShift({ ...selectedShift, shiftName: e.target.value })}
+      fullWidth
+    />
+    <Box display='flex' flexDirection={{ xs: 'column', sm: 'row' }} gap={2}>
+      <TextField
+        label='Start Time'
+        type='time'
+        value={selectedShift?.startTime || ''}
+        onChange={e => setSelectedShift({ ...selectedShift, startTime: e.target.value })}
+        fullWidth
+        InputLabelProps={{ shrink: true }}
+      />
+      <TextField
+        label='End Time'
+        type='time'
+        value={selectedShift?.endTime || ''}
+        onChange={e => setSelectedShift({ ...selectedShift, endTime: e.target.value })}
+        fullWidth
+        InputLabelProps={{ shrink: true }}
+      />
+    </Box>
+    <Box display='flex' justifyContent='flex-end'>
+      <Button
+        variant='contained'
+        onClick={async () => {
+          if (!selectedShift.shiftName || !selectedShift.startTime || !selectedShift.endTime)
+            return toast.error('All fields are required')
+          try {
+            const res = await workShiftService.updateShift(selectedShift._id, selectedShift)
+            setData(prev => prev.map(item => (item._id === selectedShift._id ? res.data || res : item)))
+            setEditOpen(false)
+            toast.success('Shift updated successfully')
+          } catch (err) {
+            toast.error(err?.message || 'Failed to update shift')
+          }
+        }}
+      >
+        Save Changes
+      </Button>
+    </Box>
+  </Box>
+</Dialog>
+
     </Card>
   )
 }
