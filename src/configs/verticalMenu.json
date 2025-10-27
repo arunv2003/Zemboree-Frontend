@@ -2224,11 +2224,6 @@
                 "href": "/apps/setting"
             },
             {
-                "type": "item",
-                "label": "Invoice Setting",
-                "href": "/apps/invoice/setting"
-            },
-            {
                 "type": "submenu",
                 "label": "Settings Master",
                 "children": [
