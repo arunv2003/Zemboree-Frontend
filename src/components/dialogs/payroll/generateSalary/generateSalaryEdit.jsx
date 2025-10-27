@@ -31,6 +31,8 @@ export default function GenerateSalaryView({ salaryData, getAllGenerateSalary, s
   const earningsList = snapshot.earnings || []
   const deductionsList = snapshot.deductions || []
 
+  console.log(salaryData, "salaryDatadscscsdc")
+
   // Initialize editable earnings & deductions
   const [earningValues, setEarningValues] = useState(() =>
     Object.fromEntries(
@@ -114,27 +116,31 @@ export default function GenerateSalaryView({ salaryData, getAllGenerateSalary, s
 
   //  Save updated salary details
   const handleSaveChanges = async () => {
-    try {
-      const updatedPayload = {
-        earnings: earningsList.map(e => ({
-          earningId: e.earning._id,
-          value: earningValues[e.earning._id],
-        })),
-        deductions: deductionsList.map(d => ({
-          deductionId: d.deduction._id,
-          value: deductionValues[d.deduction._id],
-        })),
-        netSalary: Number(netSalary),
-      }
-
-      await generateSalaryServices.updateGenerateSalary(salaryData._id, updatedPayload)
-      await getAllGenerateSalary?.()
-      setEditModalOpen(false)
-    } catch (error) {
-      console.error('Update error:', error)
-      toast.error('Failed to update salary details')
+  try {
+    const updatedPayload = {
+      earnings: earningsList.map(e => ({
+        earningId: e.earning._id,
+        value: Number(earningValues[e.earning._id] || 0)
+      })),
+      deductions: deductionsList.map(d => ({
+        deductionId: d.deduction._id,
+        value: Number(deductionValues[d.deduction._id] || 0)
+      })),
+      totalEarnings: Number(totalEarnings),
+      totalDeductions: Number(totalDeductions),
+      netSalary: Number(netSalary)
     }
+
+    console.log(" Sending payload to backend:", updatedPayload)
+
+    await generateSalaryServices.updateGenerateSalary(salaryData._id, updatedPayload)
+    await getAllGenerateSalary?.()
+    setEditModalOpen(false)
+  } catch (error) {
+    console.error("Update error:", error)
   }
+}
+
 
   return (
     <Container maxWidth='md'>
@@ -326,7 +332,7 @@ export default function GenerateSalaryView({ salaryData, getAllGenerateSalary, s
           Save
         </Button>
         <Button onClick={() => setEditModalOpen(false)} variant='outlined'>
-          Close
+          Cancel
         </Button>
       </DialogActions>
     </Container>
