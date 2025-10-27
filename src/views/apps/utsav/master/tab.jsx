@@ -390,7 +390,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
   const [image, setImage] = useState({
     webthumbnail: null,
     mobthumbnail: null,
-    logo: null
+    icon: null
   });
 
 
@@ -402,7 +402,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
   const [isloading, setIsloading] = useState({
     webthumbnail: false,
     mobthumbnail: false,
-    logo: false
+    icon: false
   })
 
   // onchange image
@@ -488,8 +488,8 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
     if (image?.mobthumbnail) {
       formData.append("mobthumbnail", image.mobthumbnail);
     }
-    if (image?.logo) {
-      formData.append("logo", image.logo);
+    if (image?.icon) {
+      formData.append("icon", image.icon);
     }
 
     setFormErrors2({});
@@ -510,7 +510,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
 
   useEffect(() => {
     if (Categoryopen) {
-      setcategorydata([]);
+      setCategory([]);
       setImage({ webthumbnail: null, mobthumbnail: null });
     }
   }, [Categoryopen]);
@@ -759,27 +759,27 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
           </div>
 
           <div className='flex flex-col m-2'>
-            <label htmlFor='logo' className='mx-2'>
-              Logo
+            <label htmlFor='icon' className='mx-2'>
+              icon
             </label>
             <div className='m-2'>
               <Button variant='outlined' component='label' fullWidth>
                 Upload File
                 <input
                   type='file'
-                  name='logo'
+                  name='icon'
                   hidden
                   onChange={onchangeimage}
-                  id='logo'
+                  id='icon'
                 />
               </Button>
-              {isloading.logo && (
+              {isloading.icon && (
                 <CircularProgress className='m-2' size={20} />
               )}
               {/* ✅ Show selected file name */}
-              {image.logo && (
+              {image.icon && (
                 <Typography variant='body2' className='mt-2 text-green-700'>
-                  Selected: <Avatar src={image?.logo} />
+                  Selected: <Avatar src={image?.icon} />
                 </Typography>
               )}
             </div>
