@@ -13,6 +13,8 @@ import bankService from '@/services/business/bank.service'
 import serviceCategoryService from '@/services/business/service/serviceCategory.service'
 import Image from '@/services/imageService'
 import gstTurnoverService from '@/services/business/gstTurnover.service'
+import EmployeeSugestedCat from "@/services/business/service/serviceCategory.service"
+import { useSession } from 'next-auth/react'
 // Add these constants at the top of your useAddListingForm.js file
 const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
@@ -37,7 +39,7 @@ const initTimingFormData = {
 // Initial form data structures
 const initialFormData = {
   companyName: '',
-  gstNumber:"",
+  gstNumber: "",
   establishYear: '',
   companyCeo: '',
   businessNature: '',
@@ -111,7 +113,7 @@ const initialFormData = {
 
 const initCompanyFormData = {
   companyName: '',
-  gstNumber:'',
+  gstNumber: '',
   establishYear: '',
   companyCeo: '',
   businessNature: '',
@@ -263,8 +265,8 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     attributes: companyFormData.attributes
   }
 
-  console.log(allData, "allDataallDataallData");
-  console.log(urlFormData, "keywordsFormDatakeywordsFormDatakeywordsFormData");
+  // console.log(allData, "allDataallDataallData");
+  // console.log(urlFormData, "keywordsFormDatakeywordsFormDatakeywordsFormData");
 
   useEffect(() => {
     getBusinessNature()
@@ -303,16 +305,32 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   }
 
   const getBusinessCategory = async () => {
-    const res = await categoryService.getCategories()
+    // const res = await EmployeeSugestedCat.getCategories()
 
-    setCategory(res.data)
+    // setCategory(res.data)
   }
+  const { data: sessionData, status } = useSession()
 
   // service category
   const getServiceCategory = async () => {
-    const res = await serviceCategoryService.getAllServiceCategory()
-    setCategoryTree(res.data)
+  
+
+    const payload = {
+      categories: sessionData?.user?.categories
+    }
+
+    console.log(sessionData, 'payload (categories from session)')
+
+    try {
+      const res = await serviceCategoryService.getEmploryeeSagestedCat(payload)
+      console.log(res, 'response from getEmploryeeSagestedCat')
+
+      setCategoryTree(res.data)
+    } catch (err) {
+      console.error('Error fetching service categories:', err)
+    }
   }
+
 
   const getBusinessSubCategory = async () => {
     const res = await businessNatureService.getBusinessNatures()
@@ -392,7 +410,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
 
 
   const setContactVerified = (field, value) => {
-    
+
     setContactFormData(prev => ({
       ...prev,
       [field]: value
@@ -727,8 +745,8 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     const value = e.target.value
 
 
-    console.log(value,"valuevaluevalue");
-    
+    console.log(value, "valuevaluevalue");
+
 
     setContactFormData(prev => {
       // Start with a copy of the previous state
@@ -873,7 +891,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     const googleMapValid = validateGoogleMap()
 
     if (!companyValid || !urlValid || !locationValid || !timingValid || !keywordValid || !googleMapValid) return
-  
+
 
     // console.log('image data:', imageData)
     console.log('google data:', googleMapData)
