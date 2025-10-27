@@ -117,7 +117,9 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
     const [designationList, setDesignationList] = useState([])
     const [departmentList, setDepartmentList] = useState([])
     const [branchList, setBranchList] = useState([])
+    const [officePolicy, setOfficePolicy] = useState([])
     const [workingShiftList, setWorkingShiftList] = useState([]) // Added working shift list
+  
     const [reportingToList, setReportingToList] = useState([]) // Added reporting to list
 
     const [roleList, setRoleList] = useState([])
@@ -520,6 +522,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
             reportingto: data.reportingto[0]?._id || '', // Added reportingto field
             branch: data.branch?._id || '',
             working_shift: data.working_shift?._id || '',
+            officePolicy:data.weeklyOff
             categories:data?.categories||''
         })
         setSecurityFormData({
@@ -678,6 +681,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
 
     // --- Context Value ---
     const value = {
+        officePolicy,
         formData,
         errors,
         handleChange,

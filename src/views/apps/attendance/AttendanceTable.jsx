@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Box, Button, Tooltip } from '@mui/material'
+import { Box, Button, Card, CardHeader, Typography } from '@mui/material'
 import {
   useReactTable,
   getCoreRowModel,
@@ -21,6 +21,12 @@ import punchService from '@/services/attendance/punchInOut.service'
 import { toast } from 'react-toastify'
 import EditAttendanceDialog from '@/components/dialogs/attendance/attendance-update'
 
+import { useAuth } from '@/contexts/AuthContext'
+import AddAttendanceDialog from './AddAttendanceDialog'
+
+import CustomTextField from '@/@core/components/mui/TextField'
+import { Grid } from '@mui/system'
+
 const columnHelper = createColumnHelper()
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -30,30 +36,75 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
 }
 
 const AddressCell = ({ value }) => (
-  <Tooltip title={value || ''}>
-    <span
-      style={{
-        display: 'inline-block',
-        maxWidth: '150px',
-        whiteSpace: 'nowrap',
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-        verticalAlign: 'bottom',
-        cursor: 'pointer'
-      }}
-    >
-      {value}
-    </span>
-  </Tooltip>
+  <span
+    title={value || ''}
+    style={{
+      display: 'inline-block',
+      maxWidth: '150px',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      verticalAlign: 'bottom',
+      cursor: 'pointer'
+    }}
+  >
+    {value}
+  </span>
 )
 
-const AttendanceTable = ({data, setData}) => {
-  // const [data, setData] = useState([])
+const AttendanceTable = () => {
+  const [data, setData] = useState([])
   const [editOpen, setEditOpen] = useState(false)
+  const [addOpen, setAddOpen] = useState(false)
   const [selectedAttendance, setSelectedAttendance] = useState(null)
+  const [fromDate, setFromDate] = useState('')
+  const [toDate, setToDate] = useState('')
+  const { hasPermission } = useAuth()
+  const [employee, setEmployee] = useState('')
+  const { user } = useAuth()
+  const [summary, setSummary] = useState({})
 
+  // ✅ Fetch attendance list
+  const fetchData = async () => {
+    try {
+      const res = await punchService.getEntry()
+      if (Array.isArray(res?.data)) setData(res.data)
+    } catch (error) {
+      toast.error('Failed to load attendance data')
+    }
+  }
 
+  useEffect(() => {
+    fetchData()
+  }, [])
 
+  const handleFilter = async () => {
+    try {
+      const id = employee || user?.userId?._id
+
+      const params = {
+        employee_id: id,
+        fromDate,
+        toDate
+      }
+
+      const result = await punchService.getEntry(params)
+      const rows = result?.data || []
+
+      setData(rows)
+
+      // Build summary on frontend
+      const totalDays = rows.length
+      const presentDays = rows.filter(r => r.status === 'Present').length
+      const absentDays = rows.filter(r => r.status === 'Absent').length
+      const lateDays = rows.filter(r => r.isLate).length
+      const totalHours = rows.reduce((sum, r) => sum + (r.totalMinutes || 0) / 60, 0)
+
+      setSummary({ totalDays, presentDays, absentDays, lateDays, totalHours })
+    } catch (err) {
+      toast.error('Failed to filter attendance')
+    }
+  }
 
   const handleEdit = rowData => {
     setSelectedAttendance(rowData)
@@ -71,12 +122,25 @@ const AttendanceTable = ({data, setData}) => {
     }
   }
 
-  const handleEditSave = updatedRecord => {
-    setData(prev => prev.map(item => (item._id === updatedRecord._id ? updatedRecord : item)))
+  const handleEditSave = () => {
+    fetchData()
+  }
+
+  const handleAddSave = () => {
+    fetchData()
   }
 
   const columns = [
-    columnHelper.accessor(row => new Date(row.date).toLocaleDateString(), { header: 'Date' }),
+    columnHelper.accessor(
+      row => {
+        const d = new Date(row.date)
+        const day = String(d.getDate()).padStart(2, '0')
+        const month = String(d.getMonth() + 1).padStart(2, '0')
+        const year = String(d.getFullYear()).slice(-2)
+        return `${day}/${month}/${year}`
+      },
+      { header: 'Date' }
+    ),
     columnHelper.accessor(
       row =>
         row.punchIn?.time
@@ -110,14 +174,18 @@ const AttendanceTable = ({data, setData}) => {
       header: 'Actions',
       cell: ({ row }) => (
         <div className='flex items-center gap-2'>
-          <Button size='small' onClick={() => handleEdit(row.original)}>
-            <i className='tabler-edit' />
-          </Button>
-          <DeleteConfirmationDialog
-            itemName='Attendance Record'
-            onConfirm={() => handleDelete(row.original._id)}
-            icon={<i className='tabler-trash text-2xl text-error' />}
-          />
+          {hasPermission('attendance_attendance_filter:edit') && (
+            <Button size='small' onClick={() => handleEdit(row.original)}>
+              <i className='tabler-edit' />
+            </Button>
+          )}
+          {hasPermission('attendance_attendance_filter:delete') && (
+            <DeleteConfirmationDialog
+              itemName='Attendance Record'
+              onConfirm={() => handleDelete(row.original._id)}
+              icon={<i className='tabler-trash text-2xl text-error' />}
+            />
+          )}
         </div>
       )
     })
@@ -136,7 +204,55 @@ const AttendanceTable = ({data, setData}) => {
   })
 
   return (
-    <Box>
+    <Card>
+      <CardHeader
+        title={<Typography variant='h4'>Attendances</Typography>}
+        action={
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            {/* From Date */}
+            <Grid item xs={12} sm={3}>
+              <CustomTextField
+                type='date'
+                label='From Date'
+                InputLabelProps={{ shrink: true }}
+                value={fromDate}
+                onChange={e => setFromDate(e.target.value)}
+                inputProps={{
+                  max: new Date().toISOString().split('T')[0]
+                }}
+                fullWidth
+              />
+            </Grid>
+
+            {/* To Date */}
+            <Grid item xs={12} sm={3}>
+              <CustomTextField
+                type='date'
+                label='To Date'
+                InputLabelProps={{ shrink: true }}
+                value={toDate}
+                onChange={e => setToDate(e.target.value)}
+                inputProps={{
+                  max: new Date().toISOString().split('T')[0]
+                }}
+                fullWidth
+              />
+            </Grid>
+
+            <Grid marginTop={5}>
+              <Button variant='contained' onClick={handleFilter}>
+                Filter
+              </Button>
+            </Grid>
+            <Grid marginTop={5}>
+              <Button variant='contained' onClick={() => setAddOpen(true)}>
+                Add Attendance
+              </Button>
+            </Grid>
+          </Box>
+        }
+      />
+
       <div className='overflow-x-auto'>
         <table className={styles.table}>
           <thead>
@@ -162,6 +278,7 @@ const AttendanceTable = ({data, setData}) => {
               </tr>
             ))}
           </thead>
+
           <tbody>
             {table.getFilteredRowModel().rows.length === 0 ? (
               <tr>
@@ -182,8 +299,12 @@ const AttendanceTable = ({data, setData}) => {
         </table>
       </div>
 
-        <TablePaginationComponent table={table} />
+      <TablePaginationComponent table={table} />
 
+      {/* ✅ Add Dialog */}
+      <AddAttendanceDialog open={addOpen} onClose={() => setAddOpen(false)} onSave={handleAddSave} />
+
+      {/* ✅ Edit Dialog */}
       {selectedAttendance && (
         <EditAttendanceDialog
           open={editOpen}
@@ -191,11 +312,8 @@ const AttendanceTable = ({data, setData}) => {
           onSave={handleEditSave}
           editData={selectedAttendance}
         />
-
-        
       )}
-      
-    </Box>
+    </Card>
   )
 }
 

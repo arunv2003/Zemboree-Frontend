@@ -1,18 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import {
-  Card,
-  Button,
-  Typography,
-  Box,
-  Grid,
-  MenuItem,
-  IconButton,
-  Menu,
-  Tooltip,
-  CardContent
-} from '@mui/material'
+import { Card, Button, Typography, Box, Grid, MenuItem, IconButton, Menu, Tooltip, CardContent, CardHeader } from '@mui/material'
 import TuneIcon from '@mui/icons-material/Tune'
 import {
   useReactTable,
@@ -80,6 +69,7 @@ const AttendanceReport = () => {
   const openMenu = Boolean(anchorEl)
   const handleMenuOpen = event => setAnchorEl(event.currentTarget)
   const handleMenuClose = () => setAnchorEl(null)
+  const { hasPermission } = useAuth()
 
   // fetch shifts (if required)
   useEffect(() => {
@@ -270,25 +260,44 @@ const AttendanceReport = () => {
     XLSX.writeFile(workbook, 'Attendance_Report.xlsx')
   }
 
-  const handlePrint = async () => {
-    handleMenuClose()
-    const element = document.getElementById('attendance-report')
-    if (!element) return
-    const canvas = await html2canvas(element)
-    const imgData = canvas.toDataURL('image/png')
-    const pdf = new jsPDF('p', 'mm', 'a4')
-    const pdfWidth = pdf.internal.pageSize.getWidth()
-    const pdfHeight = (canvas.height * pdfWidth) / canvas.width
-    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight)
-    pdf.autoPrint()
-    pdf.output('dataurlnewwindow')
+  const handlePrint = () => {
+    const printContents = document.getElementById('attendance-report')?.innerHTML
+    if (!printContents) return
+    const originalContents = document.body.innerHTML
+    document.body.innerHTML = printContents
+    window.print()
+    document.body.innerHTML = originalContents
+    window.location.reload()
   }
 
   return (
     <Card>
-      <CardContent>
-        <Typography variant='h4'>My Attendance Report</Typography>
-      </CardContent>
+    <CardHeader
+          title={<Typography variant='h4'>My Attendance</Typography>}
+          action={
+            <Box>
+              <Tooltip title='Print Report'>
+                <IconButton size='small' onClick={handlePrint}>
+                  <i className='tabler-printer' />
+                  
+                </IconButton>
+              </Tooltip>
+
+              <Tooltip title='Export to PDF'>
+                <IconButton size='small' onClick={handleDownloadPDF}>
+                  <i className='tabler-file-type-pdf' />
+                </IconButton>
+              </Tooltip>
+
+              <Tooltip title='Export to Excel'>
+               
+                <IconButton size='small' onClick={handleDownloadExcel}>
+                  <i className='tabler-file-type-xls' />
+                </IconButton>
+              </Tooltip>
+            </Box>
+          }
+        />
 
       <Box p={2}>
         <Grid container spacing={2} alignItems='center'>
@@ -364,15 +373,13 @@ const AttendanceReport = () => {
             />
           </Grid>
 
-          {/* Filter + Tune Icon */}
           <Grid item xs={12} sm={2} mt={5}>
-            <Box display='flex' alignItems='center' gap={1}>
-              <Button variant='contained' onClick={handleFilter}>
-                Filter
-              </Button>
-              <IconButton onClick={handleMenuOpen}>
-                <TuneIcon />
-              </IconButton>
+            <Box display='flex' alignItems='center' >
+              {hasPermission('attendance_my_Attendance:add') && (
+                <Button variant='contained' onClick={handleFilter}>
+                  Filter
+                </Button>
+              )}
             </Box>
           </Grid>
         </Grid>

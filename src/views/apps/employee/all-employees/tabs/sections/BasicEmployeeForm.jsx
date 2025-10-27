@@ -1,10 +1,13 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState }, { useEffect, useState } from 'react'
 import { Button, Card, Box, Typography, Grid, MenuItem, CircularProgress, TextField, Autocomplete, ListItemText, Paper, Checkbox } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
+import officePolicyService from '@/services/attendance/officePolicy.service'
 import ServiceCategory from "@/services/business/service/serviceCategory.service"
 
 const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
+
+    const [data, setDate] = useState([])
     const {
         formData,
         errors,
@@ -28,10 +31,33 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
         reportingToList,
         setTabManagement,
         workingShiftList,
+        officePolicy
         setSearchQuery,
         loadingCategories
     } = useEmployeeFormContext();
-    console.log(formData, "categoriescategoriescategories");
+
+    
+
+
+    const officePolicys = async () => {
+        const res = await officePolicyService.policysGet()
+        console.log(res.data, 'ressssssssssssssssss');
+        setDate(res.data)
+    }
+    useEffect(() => {
+        officePolicys()
+    }, [])
+
+
+
+ 
+    
+    
+
+
+ 
+    
+    
 
     const handleNextButtonClick = (e) => {
 
@@ -487,6 +513,49 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                                 ))}
                         </CustomTextField>
                     </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            select
+                            required
+                            fullWidth
+                            label="Office Policy"
+                            value={formData.officePolicy || ''}
+                            onChange={e => handleChange('officePolicy')(e)}
+                            error={!!errors.officePolicy}
+                            helperText={errors.officePolicy}
+                            slotProps={{
+                                select: {
+                                    displayEmpty: true,
+                                    renderValue: (selected) => {
+                                        if (!selected) return <p>Select Office Policy</p>
+
+                                        const selectedItem = data?.find(item => item._id === selected)
+                                        if (!selectedItem) return <p>Select Office Policy</p>
+
+                                        // 👇 Show nicely formatted selected text only
+                                        return (
+                                            <span>
+                                                {selectedItem.group}
+                                                {selectedItem.description ? ` — ${selectedItem.description}` : ''}
+                                            </span>
+                                        )
+                                    },
+                                },
+                            }}
+                        >
+                            {/* 👇 simple dropdown list */}
+                            {Array.isArray(data) && data.length > 0 ? (
+                                data.map(item => (
+                                    <MenuItem key={item._id} value={String(item._id)}>
+                                        {item.group}
+                                    </MenuItem>
+                                ))
+                            ) : (
+                                <MenuItem disabled>No office policies found</MenuItem>
+                            )}
+                        </CustomTextField>
+                    </Grid>
+
                     <Grid item xs={12} sm={4}>
                         <CustomTextField
                             fullWidth

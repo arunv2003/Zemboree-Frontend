@@ -1,17 +1,22 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Button, Typography, Box, TextField, Card, MenuItem, Grid } from '@mui/material'
+import { Button, Typography, Box, TextField, Card, MenuItem, Stack, Grid, InputAdornment } from '@mui/material'
 import configService from '@/services/attendance/configration.service'
+import { useAuth } from '@/contexts/AuthContext'
+import { toast } from 'react-toastify'
 
-export default function WorkConfigurationForm() {
+const WorkConfigurationForm = () => {
   const [formData, setFormData] = useState({
     latesForHalfDay: '',
     lateStatus: 'Active',
+    BufferTimeLimit: '',
     minWorkingHoursForHalfDay: '',
     halfDayStatus: 'Active',
     sundayAbsent: 'Yes'
   })
+
+  const { hasPermission } = useAuth()
   const [configExists, setConfigExists] = useState(false)
   const [loading, setLoading] = useState(true)
 
@@ -19,7 +24,7 @@ export default function WorkConfigurationForm() {
     setFormData(prev => ({ ...prev, [field]: value }))
   }
 
-  // Fetch existing config on mount
+  // Fetch existing configuration
   useEffect(() => {
     const fetchConfig = async () => {
       try {
@@ -29,6 +34,7 @@ export default function WorkConfigurationForm() {
           setFormData({
             latesForHalfDay: existingConfig.latesForHalfDay || '',
             lateStatus: existingConfig.lateStatus || 'Active',
+            BufferTimeLimit: existingConfig.BufferTimeLimit || '', // <-- fixed
             minWorkingHoursForHalfDay: existingConfig.minWorkingHoursForHalfDay || '',
             halfDayStatus: existingConfig.halfDayStatus || 'Active',
             sundayAbsent: existingConfig.sundayAbsent || 'Yes'
@@ -36,7 +42,7 @@ export default function WorkConfigurationForm() {
           setConfigExists(true)
         }
       } catch (error) {
-        
+        console.error(error)
       } finally {
         setLoading(false)
       }
@@ -44,35 +50,7 @@ export default function WorkConfigurationForm() {
     fetchConfig()
   }, [])
 
-  // Update only Late Config
-  const handleLateUpdate = async () => {
-    try {
-      const payload = {
-        slNo: 1,
-        latesForHalfDay: formData.latesForHalfDay,
-        lateStatus: formData.lateStatus
-      }
-
-      const ress = configExists
-        ? await configService.updateConfig(payload)
-        : await configService.addConfig(payload)
-
-      const updatedConfig = ress.data // ✅ fix
-
-      setFormData(prev => ({
-        ...prev,
-        latesForHalfDay: updatedConfig.latesForHalfDay || prev.latesForHalfDay,
-        lateStatus: updatedConfig.lateStatus || prev.lateStatus
-      }))
-
-      setConfigExists(true)
-   
-    } catch (error) {
-      
-    }
-  }
-
-  // Save all configs
+  // Save or update configuration
   const handleSaveAll = async () => {
     try {
       const payload = {
@@ -80,16 +58,12 @@ export default function WorkConfigurationForm() {
         slNo: 1,
         halfDayRecord: '1 Day Record is Half Day'
       }
-
-      const ress = configExists
-        ? await configService.updateConfig(payload)
-        : await configService.addConfig(payload)
-
-      const savedConfig = ress.data // ✅ fix
-
+      const ress = configExists ? await configService.updateConfig(payload) : await configService.addConfig(payload)
+      const savedConfig = ress.data
       setFormData({
         latesForHalfDay: savedConfig.latesForHalfDay || '',
         lateStatus: savedConfig.lateStatus || 'Active',
+        BufferTimeLimit: savedConfig.BufferTimeLimit || '', // <-- fixed
         minWorkingHoursForHalfDay: savedConfig.minWorkingHoursForHalfDay || '',
         halfDayStatus: savedConfig.halfDayStatus || 'Active',
         sundayAbsent: savedConfig.sundayAbsent || 'Yes'
@@ -97,119 +71,162 @@ export default function WorkConfigurationForm() {
 
       setConfigExists(true)
     
+    toast.success('Configuration updated successfully!')
     } catch (error) {
-      
     }
   }
 
-  if (loading) {
-    return (
-      <Box sx={{ p: 4, display: 'flex', justifyContent: 'center' }}>
-        <Typography>Loading...</Typography>
-      </Box>
-    )
-  }
-
   return (
-    <Box>
-      <Card sx={{ p: 4 }}>
-        <Typography variant='h4' fontWeight={600} gutterBottom>
-          Work Configuration
-        </Typography>
+    <Card sx={{ p: 4 }}>
+      <Typography variant='h4' gutterBottom>
+        Work Configuration
+      </Typography>
 
-        {/* Late Config */}
-        <Typography variant='h6' fontWeight={500} sx={{ mb: 2 }}>
-          Late Config
-        </Typography>
-        <Grid container spacing={2} sx={{ mb: 2 }}>
-          <Grid item xs={6}>
-            <TextField fullWidth label='Sl No' value='1' disabled />
+      <Stack spacing={3} sx={{ mb: 2 }}>
+        {/* Late Config Card */}
+        <Card sx={{ p: 3 }}>
+          <Typography variant='h5' gutterBottom>
+            Late Config
+          </Typography>
+
+          <Grid container spacing={2} sx={{ mb: 1, alignItems: 'center' }}>
+            <Grid item xs={6} sm={3}>
+              <TextField fullWidth label='Day Record' value='1 Day Record is Half Day' disabled />
+            </Grid>
+
+            <Grid item xs={6} sm={3}>
+              <TextField
+                fullWidth
+                label='Buffer Day Limit'
+                value={formData.latesForHalfDay}
+                onChange={e => handleChange('latesForHalfDay', e.target.value)}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position='end' sx={{ height: '100%', m: 0, alignItems: 'stretch' }}>
+                      <Box
+                        sx={{
+                          borderLeft: '1px solid #ccc',
+                          px: 1,
+                          display: 'flex',
+                          alignItems: 'center',
+                          height: '100%',
+                          color: 'text.secondary'
+                        }}
+                      >
+                        Day
+                      </Box>
+                    </InputAdornment>
+                  )
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={6} sm={3}>
+              <TextField
+                fullWidth
+                label='Buffer Time Limit'
+                value={formData.BufferTimeLimit}
+                onChange={e => handleChange('BufferTimeLimit', e.target.value)}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position='end' sx={{ height: '100%', m: 0, alignItems: 'stretch' }}>
+                      <Box
+                        sx={{
+                          borderLeft: '2px solid #ccc',
+                          px: 1,
+                          display: 'flex',
+                          alignItems: 'center',
+                          height: '100%',
+                          color: 'text.secondary'
+                        }}
+                      >
+                        Minutes
+                      </Box>
+                    </InputAdornment>
+                  )
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={4} sm={3}>
+              <TextField
+                select
+                fullWidth
+                label='Late Status'
+                value={formData.lateStatus}
+                onChange={e => handleChange('lateStatus', e.target.value)}
+              >
+                <MenuItem value='Active'>Active</MenuItem>
+                <MenuItem value='Inactive'>Inactive</MenuItem>
+              </TextField>
+            </Grid>
           </Grid>
-          <Grid item xs={6}>
-            <TextField
-              fullWidth
-              label='Late in one month'
-              value={formData.latesForHalfDay}
-              onChange={e => handleChange('latesForHalfDay', e.target.value)}
-            />
+        </Card>
+
+        {/* Half Day Card */}
+        <Card sx={{ p: 3 }}>
+          <Typography variant='h5' gutterBottom>
+            Half Day Config
+          </Typography>
+
+          <Grid container spacing={2} sx={{ mb: 1, alignItems: 'center' }}>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                fullWidth
+                label='Min working hours in single day'
+                value={formData.minWorkingHoursForHalfDay}
+                onChange={e => handleChange('minWorkingHoursForHalfDay', e.target.value)}
+              />
+            </Grid>
+
+            <Grid item xs={12} sm={6}>
+              <TextField
+                select
+                fullWidth
+                label='Half Day Status'
+                value={formData.halfDayStatus}
+                onChange={e => handleChange('halfDayStatus', e.target.value)}
+              >
+                <MenuItem value='Active'>Active</MenuItem>
+                <MenuItem value='Inactive'>Inactive</MenuItem>
+              </TextField>
+            </Grid>
           </Grid>
-        </Grid>
+        </Card>
 
-        <Grid container spacing={2} alignItems='center' sx={{ mb: 4 }}>
-          <Grid item xs={8}>
-            <TextField fullWidth label='Day Record' value='1 Day Record is Half Day' disabled />
+        {/* Sunday Card */}
+        <Card sx={{ p: 3 }}>
+          <Typography variant='h5' gutterBottom>
+            Sandwich Config
+          </Typography>
+
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={4}>
+              <TextField
+                select
+                fullWidth
+                label='Sunday Absent'
+                value={formData.sundayAbsent}
+                onChange={e => handleChange('sundayAbsent', e.target.value)}
+              >
+                <MenuItem value='Yes'>Yes</MenuItem>
+                <MenuItem value='No'>No</MenuItem>
+              </TextField>
+            </Grid>
           </Grid>
-          <Grid item xs={4}>
-            <TextField
-              select
-              fullWidth
-              label='Late Status'
-              value={formData.lateStatus}
-              onChange={e => handleChange('lateStatus', e.target.value)}
-            >
-              <MenuItem value='Active'>Active</MenuItem>
-              <MenuItem value='Inactive'>Inactive</MenuItem>
-            </TextField>
-          </Grid>
-        </Grid>
+        </Card>
+      </Stack>
 
-        <Box display='flex' justifyContent='flex-end' sx={{ mb: 4 }}>
-          <Button variant='outlined' onClick={handleLateUpdate}>
-            Update
-          </Button>
-        </Box>
-
-        {/* Half Day Config */}
-        <Typography variant='h6' fontWeight={500} sx={{ mb: 2 }}>
-          Half Day Config
-        </Typography>
-        <Grid container spacing={2} alignItems='center' sx={{ mb: 2 }}>
-          <Grid item xs={8}>
-            <TextField
-              fullWidth
-              label='Min working hours in single day'
-              value={formData.minWorkingHoursForHalfDay}
-              onChange={e => handleChange('minWorkingHoursForHalfDay', e.target.value)}
-            />
-          </Grid>
-
-          <Grid item xs={4}>
-            <TextField
-              select
-              fullWidth
-              label='Half Day Status'
-              value={formData.halfDayStatus}
-              onChange={e => handleChange('halfDayStatus', e.target.value)}
-            >
-              <MenuItem value='Active'>Active</MenuItem>
-              <MenuItem value='Inactive'>Inactive</MenuItem>
-            </TextField>
-          </Grid>
-        </Grid>
-
-        {/* Sunday Config */}
-        <Typography variant='h6' fontWeight={500} sx={{ mb: 2 }}>
-          Sunday Config
-        </Typography>
-        <TextField
-          select
-          fullWidth
-          label='Sunday Absent'
-          value={formData.sundayAbsent}
-          onChange={e => handleChange('sundayAbsent', e.target.value)}
-          sx={{ mb: 4 }}
-        >
-          <MenuItem value='Yes'>Yes</MenuItem>
-          <MenuItem value='No'>No</MenuItem>
-        </TextField>
-
-        {/* Save All Button */}
-        <Box display='flex' justifyContent='flex-end'>
+      {/* Save All Button */}
+      <Box display='flex' justifyContent='flex-end' mt={5}>
+        {hasPermission('attendance_master_config:add') && (
           <Button variant='contained' onClick={handleSaveAll}>
             Save All
           </Button>
-        </Box>
-      </Card>
-    </Box>
+        )}
+      </Box>
+    </Card>
   )
 }
+
+export default WorkConfigurationForm
