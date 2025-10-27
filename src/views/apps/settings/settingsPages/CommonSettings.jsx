@@ -29,7 +29,8 @@ import DialogCloseButton from "@/components/dialogs/DialogCloseButton";
 import SmsSettings from "@/components/dialogs/settings/commonSettings/SMS_Activation";
 import PaymentSettings from "@/components/dialogs/settings/commonSettings/PaymentGateway";
 import SystemSupport from "@/components/dialogs/settings/commonSettings/SystemSupport";
-
+import Index from '@/views/apps/invoice_setting/index.jsx'
+import { InvoiceSettingProvider } from "@/contexts/invoiceSetting/SettingContextService";
 
 
 const settingsItems = [
@@ -143,8 +144,11 @@ export default function CommonSettings() {
             "ssdsdd"
           )}
           {selectedSetting?.id === 4 && (
-            // <InvoiceSettingForm/>
-            "saksaks"
+            <InvoiceSettingProvider>
+
+              <Index />
+            </InvoiceSettingProvider>
+
           )}
           {selectedSetting?.id === 5 && (
             <Typography>Language Management Settings...</Typography>

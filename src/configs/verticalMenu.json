@@ -64,38 +64,40 @@
     },
     {
         "type": "submenu",
-        "label": "Listing",
-        "icon": "tabler-shopping-cart",
+        "label": "Partner",
+        "iconComponent": "FcShop",
         "permissions": [
-            "listing_all_listing:view",
-            "listing_update_listing:view",
-            "listing_all_listing:add",
+            "partner_all_partner:view",
+            "partner_update_partner:view",
+            "partner_all_partner:add",
             "listing_listing_approval:view",
-            "listing_master:view"
+            "partner_master:view",
+            "partner_packages:view",
+            "partner_packages_transaction:view"
         ],
         "children": [
             {
                 "type": "item",
-                "label": "All Listing",
+                "label": "All Partner",
                 "href": "/apps/listing/all-listing",
                 "permissions": [
-                    "listing_all_listing:view"
+                    "partner_all_partner:view"
                 ]
             },
             {
                 "type": "item",
-                "label": "Add Listing",
+                "label": "Add Partner",
                 "href": "/apps/listing/add-listing",
                 "permissions": [
-                    "listing_all_listing:add"
+                    "partner_all_partner:add"
                 ]
             },
             {
                 "type": "item",
-                "label": "Update Listing",
+                "label": "Update Partner",
                 "href": "/apps/listing/update-listing",
                 "permissions": [
-                    "listing_update_listing:view"
+                    "partner_update_partner:view"
                 ]
             },
             {
@@ -103,22 +105,22 @@
                 "label": "Packages",
                 "href": "/apps/listing/packages",
                 "permissions": [
-                    "listing_packages:view"
+                    "partner_packages:view"
                 ]
             },
             {
                 "type": "item",
-                "label": "Packages Trasansaction",
+                "label": "Packages Transaction",
                 "href": "/apps/listing/packages/transaction",
                 "permissions": [
-                    "listing_packages_transaction:view"
+                    "partner_packages_transaction:view"
                 ]
             },
             {
                 "type": "submenu",
                 "label": "Masters",
                 "permissions": [
-                    "listing_master:view"
+                    "partner_master:view"
                 ],
                 "children": [
                     {
@@ -213,8 +215,14 @@
         ]
     },
     {
+        "type": "item",
+        "label": "Category Banner",
+        "icon": "tabler-flag-3",
+        "href": "/apps/category-banner"
+    },
+    {
         "type": "submenu",
-        "label": "Business Products",
+        "label": "Partner Products",
         "icon": "tabler-box",
         "permissions": [
             "product_add_update:view",
@@ -275,7 +283,7 @@
         "children": [
             {
                 "type": "item",
-                "label": "Listing Approval",
+                "label": "Partner Approval",
                 "href": "/apps/approval/listing-approval",
                 "permissions": [
                     "approval_listing_approval:view"
@@ -1488,34 +1496,25 @@
                     {
                         "type": "item",
                         "label": "Proposal List",
-                        "href": "/apps/listingInvoice/list"
+                        "href": "/apps/listingInvoice/list",
+                        "permissions": [
+                            "premium_proposal:view"
+                        ]
                     },
                     {
                         "type": "item",
                         "label": "Invoice List",
-                        "href": "/apps/listingInvoice/invoice-list"
-                    },
-                    {
-                        "type": "item",
-                        "label": "Preview",
-                        "href": "/apps/listingInvoice/preview"
-                    },
-                    {
-                        "type": "item",
-                        "label": "Edit",
-                        "href": "/apps/listingInvoice/edit"
-                    },
-                    {
-                        "type": "item",
-                        "label": "add",
-                        "href": "/apps/listingInvoice/add"
+                        "href": "/apps/listingInvoice/invoice-list",
+                        "permissions": [
+                            "premium_invoice:view"
+                        ]
                     }
                 ]
             },
             {
                 "type": "item",
                 "label": "Approvel",
-                "href": "/apps/premium-listing/banner-listing/banner-approvel",
+                "href": "/apps/premium-listing/approvel",
                 "permissions": [
                     "premium_approval:view"
                 ]
@@ -1880,12 +1879,28 @@
                     {
                         "type": "item",
                         "label": "Office Shift",
-                        "href": "/apps/attendance/office-shift"
+                        "href": "/apps/attendance/office-shift",
+                        "permissions": [
+                            "attendance_master_shift:view"
+                        ]
                     },
                     {
                         "type": "item",
                         "label": "Late Configuration",
-                        "href": "/apps/attendance/late-config"
+                        "href": "/apps/attendance/late-config",
+                        "permissions": [
+                            "attendance_master_config:view"
+                        ]
+                        
+                    },
+                     {
+                        "type": "item",
+                        "label": "Office Policy",
+                        "href": "/apps/attendance/office-policy",
+                        "permissions": [
+                            "attendance_master_office_policy:view"
+                        ]
+                        
                     }
                 ]
             },
@@ -1896,24 +1911,37 @@
                     {
                         "type": "item",
                         "label": "Daily Attendance",
-                        "href": "/apps/attendance/daily-attendance"
+                        "href": "/apps/attendance/daily-attendance",
+                        "permissions": [
+                            "attendance_daily_Attendance:view"
+                        ]
                     },
                     {
                         "type": "item",
                         "label": "Monthly Attendance",
-                        "href": "/apps/attendance/month-attendance"
+                        "href": "/apps/attendance/month-attendance",
+                        "permissions": [
+                            "attendance_monthly_Attendance:view"
+                        ]
                     },
                     {
                         "type": "item",
                         "label": "My Attendance",
-                        "href": "/apps/attendance/my-attendance"
+                        "href": "/apps/attendance/my-attendance",
+                        "permissions": [
+                            "attendance_my_Attendance:view"
+                        ]
                     }
                 ]
             },
             {
                 "type": "item",
                 "label": "Attendance",
-                "href": "/apps/attendance/attendanceEntry"
+                "href": "/apps/attendance/attendance-entry",
+                "permissions": [
+                    "attendance_attendance_filter:view"
+                ]
+
             }
         ]
     },
@@ -2223,11 +2251,6 @@
                 "type": "item",
                 "label": "System Settings",
                 "href": "/apps/setting"
-            },
-            {
-                "type": "item",
-                "label": "Invoice Setting",
-                "href": "/apps/invoice/setting"
             },
             {
                 "type": "submenu",

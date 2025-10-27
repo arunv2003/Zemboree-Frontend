@@ -169,7 +169,7 @@ const InvoiceListTable = ({ invoiceData, deleteInvoice }) => {
           <Chip
             variant='tonal'
             label={row.original?.status}
-            color={row.original.status === 'PROPOSAL' ? 'success' : 'warning'}
+            color={row.original.status === 'PAID' ? 'success' : 'warning'}
             size='small'
           />
         )
@@ -198,7 +198,7 @@ const InvoiceListTable = ({ invoiceData, deleteInvoice }) => {
             <Link href={`/en/apps/listingInvoice/invoice-preview/${row.original._id}`}>
               <Eye className='cursor-pointer text-blue-400' />
             </Link>
-            <Trash2 className='cursor-pointer text-red-400 ml-2' />
+            {/* <Trash2 className='cursor-pointer text-red-400 ml-2' /> */}
           </>
         )
       }

@@ -24,7 +24,8 @@ import {
   Chip,
   Pagination,
   Avatar,
-  Select
+  Select,
+  CircularProgress
 } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import { Square, CheckSquare, Eye, Pencil, Trash2 } from 'lucide-react'
@@ -389,6 +390,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
   const [image, setImage] = useState({
     webthumbnail: null,
     mobthumbnail: null,
+    icon: null
   });
 
 
@@ -397,11 +399,22 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
     setCategory({ ...Category, [e.target.name]: e.target.value });
   };
 
+  const [isloading, setIsloading] = useState({
+    webthumbnail: false,
+    mobthumbnail: false,
+    icon: false
+  })
 
   // onchange image
   // image upload handler
   const onchangeimage = async (e) => {
     const { name, files } = e.target;
+    if (name) {
+      setIsloading(prev => ({
+        ...prev,
+        [name]: true
+      }))
+    }
     const image = {
       image: e.target.files[0]
     }
@@ -412,6 +425,10 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
         ...prev,
         [name]: result.data.url,
       }));
+      setIsloading(prev => ({
+        ...prev,
+        [name]: false
+      }))
       // Clear error when file is selected
       if (formErrors[name]) {
         setFormErrors(prev => ({ ...prev, [name]: '' }))
@@ -471,6 +488,9 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
     if (image?.mobthumbnail) {
       formData.append("mobthumbnail", image.mobthumbnail);
     }
+    if (image?.icon) {
+      formData.append("icon", image.icon);
+    }
 
     setFormErrors2({});
     const response = await categoryRoute.PostCategory(formData);
@@ -485,6 +505,18 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
 
   const [currentPageCategory, setCurrentPageCategory] = useState(1);
   const [itemsPerPageCategory, setItemsPerPageCategory] = useState(5);
+
+
+
+  useEffect(() => {
+    if (Categoryopen) {
+      setCategory([]);
+      setImage({ webthumbnail: null, mobthumbnail: null });
+    }
+  }, [Categoryopen]);
+
+
+
   return (
     <>
       <Dialog
@@ -686,6 +718,9 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
                   id='webimage'
                 />
               </Button>
+              {isloading.webthumbnail && (
+                <CircularProgress className='m-2' size={20} />
+              )}
               {/* ✅ Show selected file name */}
               {image.webthumbnail && (
                 <Typography variant='body2' className='mt-2 text-green-700'>
@@ -711,10 +746,40 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
                   id='mobimage'
                 />
               </Button>
+              {isloading.mobthumbnail && (
+                <CircularProgress className='m-2' size={20} />
+              )}
               {/* ✅ Show selected file name */}
               {image.mobthumbnail && (
                 <Typography variant='body2' className='mt-2 text-green-700'>
                   Selected: <Avatar src={image?.mobthumbnail} />
+                </Typography>
+              )}
+            </div>
+          </div>
+
+          <div className='flex flex-col m-2'>
+            <label htmlFor='icon' className='mx-2'>
+              icon
+            </label>
+            <div className='m-2'>
+              <Button variant='outlined' component='label' fullWidth>
+                Upload File
+                <input
+                  type='file'
+                  name='icon'
+                  hidden
+                  onChange={onchangeimage}
+                  id='icon'
+                />
+              </Button>
+              {isloading.icon && (
+                <CircularProgress className='m-2' size={20} />
+              )}
+              {/* ✅ Show selected file name */}
+              {image.icon && (
+                <Typography variant='body2' className='mt-2 text-green-700'>
+                  Selected: <Avatar src={image?.icon} />
                 </Typography>
               )}
             </div>

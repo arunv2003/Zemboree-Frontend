@@ -10,6 +10,7 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 import Image from '@/services/imageService'
 import ListingPackage from '@/services/listingPackage/PackageService'
+import { useAuth } from '@/contexts/AuthContext'
 
 
 
@@ -21,15 +22,8 @@ const statusStyle = {
 }
 
 function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
-    // const packages = [{
-    //     _id: '1',
-    //     title: 'Basic Package',
-    //     price: 100,
-    //     packageId: 'PKG001',
-    //     image: 'https://example.com/image.jpg',
-    //     status: 'ACTIVE'
-    // }]
 
+    const { hasPermission } = useAuth();
     const [EditData, setEditData] = useState({
         title: '',
         price: '',
@@ -300,9 +294,11 @@ function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
 
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleSubmit} variant='contained'>
-                        Edit Package
-                    </Button>
+                    {hasPermission('partner_packages:edit') && (
+                        <Button onClick={handleSubmit} variant='contained'>
+                            Edit Package
+                        </Button>
+                    )}
                     <Button onClick={handleEditClose} variant='tonal' color='secondary'>
                         Close
                     </Button>
@@ -314,7 +310,7 @@ function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
             {/* table */}
             <TableContainer className='shadow p-6'>
                 <div className='flex justify-between items-center mb-4'>
-                    <h3 className='mb-4'>Packages</h3>
+                    <h3 className='mb-4'>Partner Packages</h3>
                     <div className='flex items-center gap-2 mx-4'>
                         <Typography variant='body2'>Rows per page:</Typography>
                         <FormControl size='small' variant='standard'>
@@ -331,7 +327,8 @@ function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Package</Button>
+                        {hasPermission('partner_packages:add') && <Button variant='contained' onClick={handleClickOpen}>Add Package</Button>}
+                        {/* <Button variant='contained' onClick={handleClickOpen}>Add Package</Button> */}
                     </div>
                 </div>
                 <Table className={tableStyles.table}>
@@ -416,14 +413,17 @@ function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
                                 <TableCell className='p-2'>
                                     <Chip label={row?.status} variant='tonal' color={statusStyle[row?.status]} size='small' /></TableCell>
                                 <TableCell className='p-2'>
-                                    <Pencil
-                                        onClick={() => handleEditOpen(row)}
-                                        className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                    />
-                                    <Trash2
-                                        onClick={() => handleDelete(row._id)}
-                                        className='text-red-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                    />
+                                    {hasPermission('partner_packages:edit') && (
+                                        <Pencil
+                                            onClick={() => handleEditOpen(row)}
+                                            className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                        />
+                                    )}
+                                    {hasPermission('partner_packages:delete') && (
+                                        <Trash2
+                                            onClick={() => handleDelete(row._id)}
+                                            className='text-red-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                        />)}
                                 </TableCell>
                             </TableRow>
                         ))}

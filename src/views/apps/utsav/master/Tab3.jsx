@@ -2,7 +2,9 @@
 import {
   Avatar, Chip, MenuItem, Select, Table, TableBody, TableCell, TableContainer,
   TableHead, TableRow, TableSortLabel, Button, Dialog, DialogActions, DialogContent,
-  DialogTitle, TextField, Typography
+  DialogTitle, TextField, Typography,
+  CircularProgress,
+  FormHelperText
 } from '@mui/material';
 import { Pencil, Trash2 } from 'lucide-react';
 import React, { useState, useMemo } from 'react';
@@ -25,13 +27,24 @@ function Tab3({ categorydata, statusStyles, getcategorydata, itemsPerPage, setIt
   // const [itemsPerPage, setItemsPerPage] = useState(5);
   const [sortConfig, setSortConfig] = useState({ key: 'sort_id', direction: 'asc' });
 
-  const [currentWebThumbnail, setCurrentWebThumbnail] = useState('');
-  const [currentMobThumbnail, setCurrentMobThumbnail] = useState('');
-  const [selectedWebFile, setSelectedWebFile] = useState(null);
-  const [selectedMobFile, setSelectedMobFile] = useState(null);
+  // const [currentWebThumbnail, setCurrentWebThumbnail] = useState('');
+  // const [currentMobThumbnail, setCurrentMobThumbnail] = useState('');
+  // const [currenticon, setCurrenticon] = useState('');
+
+
+  // const [selectedWebFile, setSelectedWebFile] = useState(null);
+  // const [selectedMobFile, setSelectedMobFile] = useState(null);
+  // const [selectedicon, setSelectedicon] = useState(null);
+
+  const [imageData, setImageData] = useState({
+    webthumbnail: { url: '', loading: false },
+    mobthumbnail: { url: '', loading: false },
+    icon: { url: '', loading: false }
+  });
+
 
   const [Categoryupdate, setcategoryupdate] = useState({});
-  const [Categoryupdateimage, setCategoryupdateimage] = useState({});
+  // const [Categoryupdateimage, setCategoryupdateimage] = useState({});
   const [Categoryopen, setCategoryOpen] = useState(false);
   const [formErrors, setFormErrors] = useState({});
 
@@ -40,8 +53,19 @@ function Tab3({ categorydata, statusStyles, getcategorydata, itemsPerPage, setIt
 
   const validateFields = data => {
     let errors = {};
+
     if (!data.categoryname) errors.categoryname = 'Category name is required';
     if (!data.status) errors.status = 'Status is required';
+
+    if (!imageData.webthumbnail.url)
+      errors.webthumbnail = 'Web thumbnail is required';
+
+    if (!imageData.mobthumbnail.url)
+      errors.mobthumbnail = 'Mobile thumbnail is required';
+
+    if (!imageData.icon.url)
+      errors.icon = 'icon is required';
+
     return errors;
   };
 
@@ -50,12 +74,34 @@ function Tab3({ categorydata, statusStyles, getcategorydata, itemsPerPage, setIt
   };
 
   const onchangeimage = async (e) => {
-    const { name } = e.target;
-    const image = { image: e.target.files[0] };
-    const result = await Image.uploadImage(image);
-    if (result.data.url) {
-      setCategoryupdateimage(prev => ({ ...prev, [name]: result.data.url }));
-      if (formErrors[name]) setFormErrors(prev => ({ ...prev, [name]: '' }));
+    const name = e.target.name;
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    setImageData(prev => ({
+      ...prev,
+      [name]: { ...prev[name], loading: true }
+    }));
+
+    try {
+      const result = await Image.uploadImage({ image: file });
+
+      if (result.data.url) {
+        setImageData(prev => ({
+          ...prev,
+          [name]: { url: result.data.url, loading: false }
+        }));
+
+        setFormErrors(prev => ({ ...prev, [name]: '' }));
+      }
+    } catch (error) {
+      console.log(error);
+      toast.error("Image upload failed");
+      setImageData(prev => ({
+        ...prev,
+        [name]: { ...prev[name], loading: false }
+      }));
     }
   };
 
@@ -67,10 +113,19 @@ function Tab3({ categorydata, statusStyles, getcategorydata, itemsPerPage, setIt
         status: response.data.status,
         id: response.data._id
       });
-      setCurrentWebThumbnail(response.data.webthumbnail);
-      setCurrentMobThumbnail(response.data.mobthumbnail);
-      setSelectedWebFile(null);
-      setSelectedMobFile(null);
+      setImageData(prev => ({
+        ...prev,
+        webthumbnail: { url: response.data.webthumbnail, loading: false },
+        mobthumbnail: { url: response.data.mobthumbnail, loading: false },
+        icon: { url: response.data.icon, loading: false }
+      }))
+      // setCurrentWebThumbnail(response.data.webthumbnail);
+      // setCurrentMobThumbnail(response.data.mobthumbnail);
+      // setCurrenticon(response.data.icon);
+      // setSelectedWebFile(null);
+      // setSelectedicon(null);
+      // setSelectedMobFile(null);
+      handleCategoryOpen();
     } catch (error) {
       console.log(error);
     }
@@ -82,8 +137,10 @@ function Tab3({ categorydata, statusStyles, getcategorydata, itemsPerPage, setIt
     formData.append("categoryname", categoryname);
     formData.append("status", status);
 
-    if (Categoryupdateimage.webthumbnail) formData.append("webthumbnail", Categoryupdateimage.webthumbnail);
-    if (Categoryupdateimage.mobthumbnail) formData.append("mobthumbnail", Categoryupdateimage.mobthumbnail);
+    if (imageData.webthumbnail.url) formData.append("webthumbnail", imageData.webthumbnail.url);
+    if (imageData.mobthumbnail.url) formData.append("mobthumbnail", imageData.mobthumbnail.url);
+    if (imageData.icon.url) formData.append("icon", imageData.icon.url);
+
 
     const errors = validateFields(Categoryupdate);
     if (Object.keys(errors).length > 0) {
@@ -191,13 +248,13 @@ function Tab3({ categorydata, statusStyles, getcategorydata, itemsPerPage, setIt
       {/* Edit Category Modal */}
       <Dialog onClose={handleCategoryClose} open={Categoryopen} fullWidth PaperProps={{ sx: { overflow: 'visible' } }}>
         <DialogTitle>
-          <Typography variant='h5'>Edit Category</Typography>
+          <Typography variant='h4' component='span'>Edit Category</Typography>
           <DialogCloseButton onClick={handleCategoryClose} disableRipple>
             <i className='tabler-x' />
           </DialogCloseButton>
         </DialogTitle>
         <DialogContent>
-          <div className='flex flex-col m-2'>
+          <div className='flex flex-col m-4'>
             <TextField
               name='categoryname'
               label='Category Name'
@@ -216,9 +273,13 @@ function Tab3({ categorydata, statusStyles, getcategorydata, itemsPerPage, setIt
                 Upload File
                 <input type='file' name='webthumbnail' hidden onChange={onchangeimage} id='webimage' accept='image/*' />
               </Button>
-              <Typography variant='body2' className='mt-1 text-green-600 truncate inline-block w-96'>
-                {selectedWebFile?.name || currentWebThumbnail || 'No file selected'}
+              <Typography variant="body2" className="mt-1 text-green-600 truncate inline-block w-96">
+                {imageData.webthumbnail.loading
+                  ? (<CircularProgress size={20} />)
+                  : <Avatar src={imageData.webthumbnail.url} />} {imageData.webthumbnail.url || "No file selected"}
               </Typography>
+              {formErrors.webthumbnail && <FormHelperText error>{formErrors.webthumbnail}</FormHelperText>}
+
             </div>
           </div>
 
@@ -229,9 +290,30 @@ function Tab3({ categorydata, statusStyles, getcategorydata, itemsPerPage, setIt
                 Upload File
                 <input type='file' name='mobthumbnail' hidden onChange={onchangeimage} id='mobimage' accept='image/*' />
               </Button>
-              <Typography variant='body2' className='mt-1 text-green-600 truncate inline-block w-96'>
-                {selectedMobFile?.name || currentMobThumbnail || 'No file selected'}
+              <Typography variant="body2" className="mt-1 text-green-600 truncate inline-block w-96">
+                {imageData.mobthumbnail.loading
+                  ? (<CircularProgress size={20} />)
+                  : <Avatar src={imageData.mobthumbnail.url} />} {imageData.mobthumbnail.url || "No file selected"}
               </Typography>
+              {formErrors.mobthumbnail && <FormHelperText error>{formErrors.mobthumbnail}</FormHelperText>}
+
+            </div>
+          </div>
+
+          <div className='flex flex-col m-2'>
+            <label htmlFor='icon' className='mx-2'>icon</label>
+            <div className='m-2'>
+              <Button variant='outlined' component='label' fullWidth>
+                Upload File
+                <input type='file' name='icon' hidden onChange={onchangeimage} id='icon' accept='image/*' />
+              </Button>
+              <Typography variant="body2" className="mt-1 text-green-600 truncate inline-block w-96">
+                {imageData.icon.loading
+                  ? (<CircularProgress size={20} />)
+                  : <Avatar src={imageData.icon.url} />} {imageData.icon.url || "No file selected"}
+              </Typography>
+              {formErrors.icon && <FormHelperText error>{formErrors.icon}</FormHelperText>}
+
             </div>
           </div>
 
@@ -304,6 +386,7 @@ function Tab3({ categorydata, statusStyles, getcategorydata, itemsPerPage, setIt
                         Category Name
                       </TableSortLabel>
                     </TableCell>
+                    <TableCell>icon</TableCell>
                     <TableCell>Web thumbnail</TableCell>
                     <TableCell>Mobile thumbnail</TableCell>
                     <TableCell>
@@ -338,6 +421,9 @@ function Tab3({ categorydata, statusStyles, getcategorydata, itemsPerPage, setIt
                           </TableCell>
                           <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
                             {item.categoryname}
+                          </TableCell>
+                          <TableCell className='p-2'>
+                            <Avatar src={item.icon || '/images/default-thumbnail.png'} />
                           </TableCell>
                           <TableCell className='p-2'>
                             <Avatar src={item.webthumbnail || '/images/default-thumbnail.png'} />

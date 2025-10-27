@@ -10,15 +10,13 @@ import {
   Grid,
   TextField,
   Button,
-  Menu,
   MenuItem,
   IconButton,
-  TablePagination
+  Tooltip
 } from '@mui/material'
 import { jsPDF } from 'jspdf'
 import html2canvas from 'html2canvas'
 import * as XLSX from 'xlsx'
-import TuneIcon from '@mui/icons-material/Tune'
 import {
   useReactTable,
   getCoreRowModel,
@@ -30,8 +28,6 @@ import {
 } from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import CustomTextField from '@/@core/components/mui/TextField'
-import ChevronRight from '@menu/svg/ChevronRight'
-import classnames from 'classnames'
 import styles from '@core/styles/table.module.css'
 import TablePaginationComponent from '@/components/TablePaginationComponent'
 import punchService from '@/services/attendance/punchInOut.service'
@@ -39,9 +35,8 @@ import DepartmentService from '@/services/employee/Master/DepartmentService'
 import DesignationService from '@/services/employee/Master/DesignationService'
 import EmployeeService from '@/services/employee/EmployeeService'
 import BranchService from '@/services/employee/Master/BranchService'
-import manageHolidaysServices from '@/services/leave-management/manageHolidays'
-import leaveManegmentService from '@/services/leave-management/leaveOpeningDetails'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -49,22 +44,12 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
-const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
-  const [value, setValue] = useState(initialValue)
-  useEffect(() => setValue(initialValue), [initialValue])
-  useEffect(() => {
-    const timeout = setTimeout(() => onChange(value), debounce)
-    return () => clearTimeout(timeout)
-  }, [value])
-  return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-}
+const columnHelper = createColumnHelper()
 
 const getDayName = (year, month, day) => {
   const date = new Date(year, month, day)
   return date.toLocaleDateString('en-US', { weekday: 'short' })
 }
-
-const columnHelper = createColumnHelper()
 
 const getCurrentMonth = () => {
   const now = new Date()
@@ -72,70 +57,13 @@ const getCurrentMonth = () => {
   const month = String(now.getMonth() + 1).padStart(2, '0')
   return `${year}-${month}`
 }
-const getDaysInMonth = (year, month) => {
-  return new Date(year, month + 1, 0).getDate()
-}
 
-// ✅ Employee ke liye personal stats calculate karne ka helper
-const calculateEmployeeStats = (emp, year, monthIndex) => {
-  const daysInMonth = getDaysInMonth(year, monthIndex)
-  let present = 0, absent = 0, leave = 0, holidays = 0, offDays = 0, halfDays = 0, lateDays = 0, workingDays = 0
-
-  for (let day = 1; day <= daysInMonth; day++) {
-    const status = (emp[`day${day}`] || '').toString().toUpperCase()
-    switch (status) {
-      case 'P':
-      case 'PRESENT':
-        present++
-        workingDays++
-        break
-      case 'A':
-      case 'ABSENT':
-        absent++
-        workingDays++
-        break
-      case 'L':
-      case 'LEAVE':
-        leave++
-        workingDays++
-        break
-      case 'H':
-      case 'HOLIDAY':
-        holidays++
-        workingDays++
-        break
-      case 'O':
-      case 'OFF':
-        offDays++
-        workingDays++
-        break
-      case 'HD':
-      case 'HALFDAY':
-        halfDays++
-        workingDays++
-        break
-      case 'LATE':
-        lateDays++
-        present++
-        workingDays++
-        break
-      default:
-        // blank ya null day = no working
-        break
-    }
-  }
-
-  const payableDays = present + halfDays * 0.5 + leave + holidays + offDays
-
-  return { workingDays, present, absent, leave, holidays, offDays, halfDays, lateDays, payableDays }
-}
-
+const getDaysInMonth = (year, month) => new Date(year, month + 1, 0).getDate()
 
 const generateColumns = (year, month) => {
   const daysInMonth = getDaysInMonth(year, month)
-  const cols = [columnHelper.accessor('name', { header: 'Employee', size: 200 })]
+  const cols = [columnHelper.accessor('name', { header: 'Employee', size: 150 })]
 
-  // 👉 Calendar columns
   for (let day = 1; day <= daysInMonth; day++) {
     cols.push(
       columnHelper.accessor(`day${day}`, {
@@ -145,19 +73,26 @@ const generateColumns = (year, month) => {
           const value = info.getValue()
           const getStatusColor = status => {
             switch (status) {
-              case 'P': return '#4caf50'
-              case 'A': return '#f44336'
-              case 'L': return '#ff9800'
-              case 'H': return '#2196f3'
-              case 'O': return '#9e9e9e'
-              case 'HD': return '#ffeb3b'
-              default: return '#9e9e9e'
+              case 'P':
+                return '#16a34a'
+              case 'A':
+                return '#dc2626'
+              case 'L':
+                return '#f59e0b'
+              case 'H':
+                return '#0ea5e9'
+              case 'O':
+                return '#6b7280'
+              case 'HD':
+                return '#eab308'
+              case 'LT':
+                return '#95c4b2'
+              default:
+                return '#9ca3af'
             }
           }
           return (
-            <span style={{ color: getStatusColor(value), fontWeight: 'bold', fontSize: '12px' }}>
-              {value || '-'}
-            </span>
+            <span style={{ color: getStatusColor(value), fontWeight: 'bold', fontSize: '12px' }}>{value || '-'}</span>
           )
         }
       })
@@ -170,16 +105,16 @@ const generateColumns = (year, month) => {
     { key: 'present', label: 'Total Present' },
     { key: 'absent', label: 'Total Absent' },
     { key: 'leave', label: 'Total Leave' },
-    { key: 'holidays', label: 'Total Holidays' },
-    { key: 'offDays', label: 'Total Off' },
-    { key: 'halfDays', label: 'Total Half' },
-    { key: 'lateDays', label: 'Total Late' },
-    { key: 'payableDays', label: 'Total Payable' }
+    { key: 'holiday', label: 'Total Holidays' },
+    { key: 'off', label: 'Total Off' },
+    { key: 'half', label: 'Total Half' },
+    { key: 'late', label: 'Total Late' },
+    { key: 'payable', label: 'Total Payable' }
   ]
 
   statColumns.forEach(stat =>
     cols.push(
-      columnHelper.accessor(row => row.stats?.[stat.key] ?? 0, {
+      columnHelper.accessor(row => row?.[stat.key] ?? 0, {
         id: stat.key,
         header: stat.label,
         size: 80,
@@ -191,43 +126,17 @@ const generateColumns = (year, month) => {
   return cols
 }
 
-// Apply holidays
-const applyHolidaysToMonthData = (data, holidayList, year, monthIndex) => {
-  const holidayDays = new Set()
-  holidayList.forEach(holiday => {
-    if (holiday.status !== 'ACTIVE') return
-    const start = new Date(holiday.startDate)
-    const end = new Date(holiday.endDate)
-    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-      if (d.getFullYear() === year && d.getMonth() === monthIndex) {
-        holidayDays.add(d.getDate())
-      }
-    }
-  })
-
-  return data.map(emp => {
-    const newEmp = { ...emp }
-    for (let day = 1; day <= getDaysInMonth(year, monthIndex); day++) {
-      if (holidayDays.has(day)) {
-        newEmp[`day${day}`] = 'H'
-      }
-    }
-    return newEmp
-  })
-}
-
 const MonthlyAttendanceInfo = () => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [month, setMonth] = useState(getCurrentMonth())
   const [data, setData] = useState([])
-  const [anchorEl, setAnchorEl] = useState(null)
   const [branchList, setBranchList] = useState([])
   const [departmentList, setDepartmentList] = useState([])
   const [designationList, setDesignationList] = useState([])
   const [employeeList, setEmployeeList] = useState([])
   const [form, setForm] = useState({ branch: '', department: '', designation: '', employee: '' })
   const [errors, setErrors] = useState({})
-  const [holidayList, setHolidayList] = useState([])
+  const { hasPermission } = useAuth()
 
   const monthData = async (opts = {}) => {
     try {
@@ -248,15 +157,6 @@ const MonthlyAttendanceInfo = () => {
       let result = Array.isArray(res) ? res : res?.data ?? []
 
       if (result.length > 0) {
-        const [y, m] = [Number(qYear), Number(qMonth) - 1]
-        result = applyHolidaysToMonthData(result, holidayList, y, m)
-
-        // ✅ add per-employee stats
-        result = result.map(emp => ({
-          ...emp,
-          stats: calculateEmployeeStats(emp, y, m)
-        }))
-
         setData(result)
         toast.success('Data fetched successfully!')
       } else {
@@ -270,32 +170,10 @@ const MonthlyAttendanceInfo = () => {
   }
 
   useEffect(() => {
-    const fetchHolidays = async () => {
-      try {
-        const res = await manageHolidaysServices.getAllHolidays()
-        if (res?.success && Array.isArray(res.message)) setHolidayList(res.message)
-        else if (Array.isArray(res?.data)) setHolidayList(res.data)
-        else setHolidayList([])
-      } catch {
-        setHolidayList([])
-      }
-    }
-    fetchHolidays()
-  }, [])
-
-  useEffect(() => {
-    if (holidayList.length > 0) handleGetData()
-  }, [holidayList])
-
-  useEffect(() => {
     BranchService.get().then(res => Array.isArray(res?.data) && setBranchList(res.data))
     DepartmentService.get().then(res => Array.isArray(res?.data) && setDepartmentList(res.data))
     DesignationService.get().then(res => Array.isArray(res?.data) && setDesignationList(res.data))
   }, [])
-
-  const open = Boolean(anchorEl)
-  const handleMenuClick = event => setAnchorEl(event.currentTarget)
-  const handleMenuClose = () => setAnchorEl(null)
 
   const [year, monthIndex] = month.split('-').map(Number)
   const columns = useMemo(() => generateColumns(year, monthIndex - 1), [month, data])
@@ -320,9 +198,8 @@ const MonthlyAttendanceInfo = () => {
       for (let day = 1; day <= getDaysInMonth(year, monthIndex - 1); day++) {
         newRow[`${day} ${getDayName(year, monthIndex - 1, day)}`] = row[`day${day}`] || '-'
       }
-      // add stats in export
-      Object.entries(row.stats || {}).forEach(([k, v]) => {
-        newRow[k] = v
+      Object.entries(row).forEach(([k, v]) => {
+        if (!newRow[k] && typeof v !== 'object') newRow[k] = v
       })
       return newRow
     })
@@ -335,19 +212,67 @@ const MonthlyAttendanceInfo = () => {
   const handleExportPDF = async () => {
     const element = document.getElementById('monthly-attendance-table')
     if (!element) return
+
     try {
-      const canvas = await html2canvas(element, { scale: 2, useCORS: true, allowTaint: true, backgroundColor: '#ffffff' })
+      const clonedElement = element.cloneNode(true)
+      clonedElement.style.maxHeight = 'none'
+      clonedElement.style.overflow = 'visible'
+      clonedElement.style.height = 'auto'
+      clonedElement.style.width = '100%'
+      clonedElement.style.background = '#fff'
+      clonedElement.style.fontSize = '10px'
+
+      const container = document.createElement('div')
+      container.style.position = 'absolute'
+      container.style.top = '-9999px'
+      container.appendChild(clonedElement)
+      document.body.appendChild(container)
+
+      const canvas = await html2canvas(clonedElement, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        scrollY: -window.scrollY,
+        windowWidth: document.body.scrollWidth,
+        windowHeight: document.body.scrollHeight
+      })
+
+      document.body.removeChild(container)
+
       const imgData = canvas.toDataURL('image/png')
       const pdf = new jsPDF('l', 'mm', 'a4')
-      pdf.setFontSize(16)
-      pdf.text('Monthly Attendance Report', 20, 20)
-      pdf.setFontSize(12)
-      pdf.text(`Month: ${new Date(year, monthIndex - 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`, 20, 30)
-      const pdfWidth = pdf.internal.pageSize.getWidth() - 40
+      const pdfWidth = pdf.internal.pageSize.getWidth() - 20
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width
-      pdf.addImage(imgData, 'PNG', 20, 40, pdfWidth, pdfHeight)
+
+      let heightLeft = pdfHeight
+      let position = 40
+
+      pdf.setFontSize(16)
+      pdf.text('Monthly Attendance Report', 10, 20)
+      pdf.setFontSize(12)
+      pdf.text(
+        `Month: ${new Date(year, monthIndex - 1).toLocaleDateString('en-US', {
+          month: 'long',
+          year: 'numeric'
+        })}`,
+        10,
+        30
+      )
+
+      pdf.addImage(imgData, 'PNG', 10, position, pdfWidth, pdfHeight)
+      heightLeft -= pdf.internal.pageSize.getHeight()
+
+      while (heightLeft > 0) {
+        position = heightLeft - pdfHeight + 40
+        pdf.addPage()
+        pdf.addImage(imgData, 'PNG', 10, position, pdfWidth, pdfHeight)
+        heightLeft -= pdf.internal.pageSize.getHeight()
+      }
+
       pdf.save(`monthly_attendance_${month}.pdf`)
-    } catch {}
+    } catch (err) {
+      console.error('PDF Export Error:', err)
+    }
   }
 
   const handleChange = async e => {
@@ -355,101 +280,206 @@ const MonthlyAttendanceInfo = () => {
     const updatedForm = { ...form, [name]: value }
     setForm(updatedForm)
     if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }))
-    if (updatedForm.branch || updatedForm.department || updatedForm.designation) {
+
+    if (updatedForm.branch && updatedForm.department && updatedForm.designation) {
       try {
-        const query = { branch: updatedForm.branch, department: updatedForm.department, designation: updatedForm.designation }
+        const query = {
+          branch: updatedForm.branch,
+          department: updatedForm.department,
+          designation: updatedForm.designation
+        }
         const res = await EmployeeService.getSearchEmployee(query)
         setEmployeeList(res?.data || [])
       } catch {}
-    } else setEmployeeList([])
+    } else {
+      setEmployeeList([])
+    }
   }
 
   const handleGetData = async () => {
+    const { branch, department, designation } = form
+    if (!branch || !department || !designation) {
+      toast.warning('Please select Branch, Department, and Designation first!')
+      return
+    }
+
     const [y, m] = month.split('-')
-    await monthData({ month: m, year: y, branch: form.branch, department: form.department, designation: form.designation })
+    await monthData({ month: m, year: y, branch, department, designation })
+  }
+
+  const handlePrint = () => {
+    const printContents = document.getElementById('monthly-attendance-table')?.innerHTML
+    if (!printContents) return
+    const originalContents = document.body.innerHTML
+    document.body.innerHTML = printContents
+    window.print()
+    document.body.innerHTML = originalContents
+    window.location.reload()
   }
 
   return (
-    <Box>
-      <Card>
-        <CardHeader
-          title={<Typography variant='h4'>Monthly Attendance</Typography>}
-          action={
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-              <DebouncedInput value={globalFilter ?? ''} onChange={v => setGlobalFilter(String(v))} placeholder='Search employees...' sx={{ minWidth: 150, maxWidth: 300 }} />
-              <TextField type='month' value={month} onChange={e => setMonth(e.target.value)} InputLabelProps={{ shrink: true }} size='small' sx={{ minWidth: 150 }} />
-              <CustomTextField select value={table.getState().pagination.pageSize} onChange={e => table.setPageSize(Number(e.target.value))} sx={{ width: 70, height: 40 }}>
-                <MenuItem value={10}>10</MenuItem>
-                <MenuItem value={25}>25</MenuItem>
-                <MenuItem value={50}>50</MenuItem>
-              </CustomTextField>
-              <IconButton onClick={handleMenuClick}><TuneIcon /></IconButton>
-              <Menu anchorEl={anchorEl} open={open} onClose={handleMenuClose}>
-                <MenuItem onClick={() => { window.print(); handleMenuClose() }}>Print Report</MenuItem>
-                <MenuItem onClick={() => { handleExportPDF(); handleMenuClose() }}>Export to PDF</MenuItem>
-                <MenuItem onClick={() => { handleExportExcel(); handleMenuClose() }}>Export to Excel</MenuItem>
-              </Menu>
-            </Box>
-          }
-        />
-        <CardContent>
-          <Grid container spacing={2} sx={{ mb: 2 }}>
-            <Grid item xs={12} md={3}>
-              <CustomTextField select fullWidth label='Department' name='department' value={form.department} onChange={handleChange}>
-                <MenuItem value=''>Select Department</MenuItem>
-                {departmentList.map(dep => <MenuItem key={dep._id} value={dep._id}>{dep.name}</MenuItem>)}
-              </CustomTextField>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <CustomTextField select fullWidth label='Branch' name='branch' value={form.branch} onChange={handleChange}>
-                <MenuItem value=''>Select Branch</MenuItem>
-                {branchList.map(branch => <MenuItem key={branch._id} value={branch._id}>{branch.name}</MenuItem>)}
-              </CustomTextField>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <CustomTextField select fullWidth label='Designation' name='designation' value={form.designation} onChange={handleChange}>
-                <MenuItem value=''>Select Designation</MenuItem>
-                {designationList.map(des => <MenuItem key={des._id} value={des._id}>{des.name}</MenuItem>)}
-              </CustomTextField>
-            </Grid>
-            <Grid item xs={12} mt={5} sm={6} md={3} sx={{ display: 'flex', alignItems: 'center' }}>
-              <Button variant='contained' onClick={handleGetData}>Get Data</Button>
-            </Grid>
+    <Card>
+      {/* Header */}
+
+      <CardHeader
+        title={<Typography variant='h4'>Monthly Attendance</Typography>}
+        action={
+          <Box>
+            <Tooltip title='Print Report'>
+              <IconButton size='small' onClick={handlePrint}>
+                <i className='tabler-printer' />
+              </IconButton>
+            </Tooltip>
+
+            <Tooltip title='Export to PDF'>
+              <IconButton size='small' onClick={handleExportPDF}>
+                <i className='tabler-file-type-pdf' />
+              </IconButton>
+            </Tooltip>
+
+            <Tooltip title='Export to Excel'>
+              <IconButton size='small' onClick={handleExportExcel}>
+                <i className='tabler-file-type-xls' />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        }
+      />
+
+      {/* Filters Row */}
+      <Box p={2}>
+        <Grid container spacing={2} alignItems='center'>
+          {/* Department */}
+          <Grid item xs={12} sm={3}>
+            <CustomTextField
+              select
+              fullWidth
+              label='Department'
+              name='department'
+              value={form.department}
+              onChange={handleChange}
+            >
+              <MenuItem value=''>Select Department</MenuItem>
+              {departmentList.map(dep => (
+                <MenuItem key={dep._id} value={dep._id}>
+                  {dep.name}
+                </MenuItem>
+              ))}
+            </CustomTextField>
           </Grid>
 
-          <Typography variant='body2' sx={{ mb: 2, p: 2, }}>
-            <strong>Legend:</strong> Present = <span style={{ color: '#4caf50', fontWeight: 'bold' }}>P</span>, Absent = <span style={{ color: '#f44336', fontWeight: 'bold' }}>A</span>, Leave = <span style={{ color: '#ff9800', fontWeight: 'bold' }}>L</span>, Holiday = <span style={{ color: '#2196f3', fontWeight: 'bold' }}>H</span>, Off Day = <span style={{ color: '#9e9e9e', fontWeight: 'bold' }}>O</span>, Half Day = <span style={{ color: '#ffeb3b', fontWeight: 'bold' }}>HD</span>
-          </Typography>
+          {/* Designation */}
+          <Grid item xs={12} sm={3}>
+            <CustomTextField
+              select
+              fullWidth
+              label='Designation'
+              name='designation'
+              value={form.designation}
+              onChange={handleChange}
+            >
+              <MenuItem value=''>Select Designation</MenuItem>
+              {designationList.map(des => (
+                <MenuItem key={des._id} value={des._id}>
+                  {des.name}
+                </MenuItem>
+              ))}
+            </CustomTextField>
+          </Grid>
 
-          <div className='overflow-x-auto ' id='monthly-attendance-table'>
-            <table className={styles.table}>
-              <thead>
-                {table.getHeaderGroups().map(headerGroup => (
-                  <tr key={headerGroup.id}>
-                    {headerGroup.headers.map(header => (
-                      <th key={header.id} style={{ minWidth: header.column.columnDef.size }}>
-                        {flexRender(header.column.columnDef.header, header.getContext())}
-                      </th>
-                    ))}
-                  </tr>
-                ))}
-              </thead>
-              <tbody>
-                {table.getRowModel().rows.map(row => (
-                  <tr key={row.id}>
-                    {row.getVisibleCells().map(cell => (
-                      <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {/* Branch */}
+          <Grid item xs={12} sm={3}>
+            <CustomTextField select fullWidth label='Branch' name='branch' value={form.branch} onChange={handleChange}>
+              <MenuItem value=''>Select Branch</MenuItem>
+              {branchList.map(branch => (
+                <MenuItem key={branch._id} value={branch._id}>
+                  {branch.name}
+                </MenuItem>
+              ))}
+            </CustomTextField>
+          </Grid>
 
-          <TablePaginationComponent table={table} />
-        </CardContent>
-      </Card>
-    </Box>
+          {/* Month + Get Data */}
+          <Grid item xs={12} sm={3}>
+            <Box display='flex' alignItems='center' gap={1}>
+              <CustomTextField
+                type='month'
+                label='Select Month'
+                value={month}
+                onChange={e => setMonth(e.target.value)}
+                InputLabelProps={{ shrink: true }}
+                size='small'
+                fullWidth
+              />
+              {hasPermission('attendance_monthly_Attendance:add') && (
+                <Button
+                  variant='contained'
+                  onClick={handleGetData}
+                  sx={{ height: '40px', whiteSpace: 'nowrap', mt: 5 }}
+                >
+                  Get Data
+                </Button>
+              )}
+            </Box>
+          </Grid>
+        </Grid>
+      </Box>
+
+      {/* Legend */}
+      <Typography variant='body2' sx={{ mb: 2, p: 2 }}>
+        <strong>Legend:</strong>
+        Present = <span style={{ color: '#4caf50', fontWeight: 'bold' }}>P</span>, Absent ={' '}
+        <span style={{ color: '#f44336', fontWeight: 'bold' }}>A</span>, Leave ={' '}
+        <span style={{ color: '#ff9800', fontWeight: 'bold' }}>L</span>, Holiday ={' '}
+        <span style={{ color: '#2196f3', fontWeight: 'bold' }}>H</span>, Off Day ={' '}
+        <span style={{ color: '#ae002f', fontWeight: 'bold' }}>Sunday</span>, Half Day ={' '}
+        <span style={{ color: '#ffeb3b', fontWeight: 'bold' }}>HD</span>, Late Day ={' '}
+        <span style={{ color: '#95c4b2', fontWeight: 'bold' }}>LT</span>
+      </Typography>
+
+      {/* Table */}
+      <CardContent>
+        <div className='overflow-x-auto' id='monthly-attendance-table'>
+          <table className={styles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id} style={{ minWidth: header.column.columnDef.size }}>
+                      {flexRender(header.column.columnDef.header, header.getContext())}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            <tbody>
+              {table.getRowModel().rows.map(row => (
+                <tr key={row.id}>
+                  {row.getVisibleCells().map(cell => (
+                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <TablePaginationComponent table={table} />
+      </CardContent>
+
+      {/* Print Styles */}
+      <style>
+        {`
+      @media print {
+        body { margin: 0; padding: 0; }
+        #monthly-attendance-table { width: 100%; overflow: visible; font-size: 10px; }
+        table { width: 100%; border-collapse: collapse; page-break-inside: auto; }
+        th, td { border: 1px solid #000; padding: 2px 4px; text-align: center; font-size: 10px; }
+        @page { size: landscape; margin: 10mm; }
+      }
+    `}
+      </style>
+    </Card>
   )
 }
 

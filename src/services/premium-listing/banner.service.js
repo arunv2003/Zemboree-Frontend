@@ -112,7 +112,6 @@ const bannerService = {
             const response = await axios.get(`${BASE_URL}/admin/banner/get-invoice`, { headers })
             return response.data
         } catch (error) {
-            // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
     },
@@ -165,7 +164,7 @@ const bannerService = {
         }
     },
 
-    getPaidBanner: async () => {
+    getPaidListing: async () => {
         try {
             const headers = {
                 Authorization: `Bearer ${token}`,
@@ -189,6 +188,20 @@ const bannerService = {
             throw error;
         }
     },
+    addPaymentInvoice: async (invoiceId, data) => {
+        console.log(data,"datadata");
+        
+         const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+        try {
+            const response = await axios.put(`${BASE_URL}/admin/banner/add-payement/${invoiceId}`, data, { headers })
+            return response.data
+        } catch (error) {
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
     sendMail: async (data) => {
         try {
             const headers = {
@@ -201,7 +214,7 @@ const bannerService = {
             throw error;
         }
     },
-    CompanyDetails:async()=>{
+    CompanyDetails: async () => {
         try {
             const headers = {
                 Authorization: `Bearer ${token}`,
@@ -212,6 +225,30 @@ const bannerService = {
             // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
+    },
+    addNotes:async(bannerId,data)=>{
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+            const response = await axios.put(`${BASE_URL}/admin/banner/add-notes/${bannerId}`,data, { headers })
+            return response.data
+        } catch (error) {
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        } 
+    },
+    getNotes:async(bannerId,data)=>{
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+            const response = await axios.get(`${BASE_URL}/admin/banner/get-notes/${bannerId}`,data, { headers })
+            return response.data
+        } catch (error) {
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        } 
     }
 
 

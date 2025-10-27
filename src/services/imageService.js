@@ -61,9 +61,6 @@ const ImageService = {
     },
     uploadMultipleImage: async (files , params = {}) => {
         const formData = new FormData();
-
-         console.log(params, 'ssssssss')
-         
         // Append each file to the FormData object
         files.forEach((file, index) => {
             formData.append('images', file); // 'files' must match the field name in multer
