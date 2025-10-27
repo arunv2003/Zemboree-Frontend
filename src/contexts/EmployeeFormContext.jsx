@@ -33,6 +33,7 @@ const initialFormData = {
     branch: '',
     reportingto: '',
     working_shift: '',
+
 };
 
 const initSecurityFormData = {
@@ -73,11 +74,12 @@ const getInitialErrors = (fields) => {
 const EmployeeFormContext = createContext();
 
 // --- Create Provider Component ---
-export const EmployeeFormProvider = ({ children, onSuccess  }) => {
+export const EmployeeFormProvider = ({ children, onSuccess }) => {
     const [formData, setFormData] = useState(initialFormData)
     const [emailConfig, setEmailConfig] = useState(init_email_configuration)
     const [emailConfigErrors, setEmailConfigErrors] = useState(getInitialErrors(init_email_configuration))
     const [securityFormData, setSecurityFormData] = useState(initSecurityFormData)
+    const [leaveFormData, setLeaveFormData] = useState(initSecurityFormData)
     const [errors, setErrors] = useState(getInitialErrors(initialFormData))
     const [securityErrors, setSecurityErrors] = useState(getInitialErrors(initSecurityFormData))
     const [documentErrors, setDocumentErrors] = useState({
@@ -95,7 +97,8 @@ export const EmployeeFormProvider = ({ children, onSuccess  }) => {
             basic: true,
             security: false,
             document: false,
-            bank: false
+            bank: false,
+            leave: false
         }
     })
 
@@ -216,6 +219,7 @@ export const EmployeeFormProvider = ({ children, onSuccess  }) => {
                 security: false,
                 document: false,
                 bank: false,
+                leave: false,
                 email_configuration: false
             }
         })
@@ -312,7 +316,9 @@ export const EmployeeFormProvider = ({ children, onSuccess  }) => {
             valid = false
         }
 
-        const requiredFields = ['country', 'state', 'city', 'pincode', 'dob', 'designation', 'department', 'maritalStatus', 'joiningDate', 'role', 'branch', 'reportingto', 'working_shift']
+       
+
+        const requiredFields = ['country', 'state', 'city', 'pincode', 'dob', 'designation', 'department', 'maritalStatus', 'joiningDate', 'role', 'branch', 'reportingto','gender', 'working_shift']
         requiredFields.forEach((field) => {
             if (!formData[field].trim()) {
                 newErrors[field] = `${field} is required`
@@ -465,15 +471,16 @@ export const EmployeeFormProvider = ({ children, onSuccess  }) => {
     };
 
     const handleLoadData = async (id) => {
-        const {data} = await EmployeeService.getEmployeeById(id);
+        const { data } = await EmployeeService.getEmployeeById(id);
         if (!data) return;
         console.log('Received Data:', data.reportingto)
         setIsEditMode(true);
         seteditEmployeeId(data._id)
 
-        console.log('Received Data:', data.working_shift);
-console.log(data,"datadata");
-
+        console.log('Received Data:', data);
+        setLeaveFormData(
+            data.leave
+        )
         setFormData({
             firstName: data.name.split(' ')[0] || '',
             lastName: data.name.split(' ')[1] || '',
@@ -517,6 +524,7 @@ console.log(data,"datadata");
                 basic: true,
                 security: true,
                 document: true,
+                leave: true,
                 bank: true,
                 email_configuration: true
             }
@@ -576,18 +584,21 @@ console.log(data,"datadata");
             bankDetails: bankFormData,
             email_configuration: emailConfig,
         }
-        // console.log('Employee Data:', employeeData)
+        const employeeLeaveData = {
+            ...employeeData,
+            leave: leaveFormData,
+        };
+        // console.log('Employee Data:', employeeLeaveData)
         try {
             if (isEditMode) {
                 // Update employee logic here
-                // console.log(employeeData,"employeeDataemployeeData");
-                
-                const response = await EmployeeService.updateEmployee(editEmployeeId, employeeData)
+                const response = await EmployeeService.updateEmployee(editEmployeeId, employeeLeaveData)
                 console.log('Employee updated successfully:', response)
 
             } else {
+                console.log(employeeLeaveData, "employeeDatahngbfvdcsxdv");
 
-                const response = await EmployeeService.createEmployee(employeeData)
+                const response = await EmployeeService.createEmployee(employeeLeaveData)
                 console.log('Employee created successfully:', response)
             }
         } catch (error) {
@@ -608,6 +619,7 @@ console.log(data,"datadata");
         }
     }
 
+    console.log(leaveFormData, "leaveFormDataleaveFormData");
 
     // --- Context Value ---
     const value = {
@@ -657,6 +669,8 @@ console.log(data,"datadata");
         handleEmailConfigChange,
         validateEmailConfig,
         workingShiftList,
+        leaveFormData,
+        setLeaveFormData
     };
 
     return (

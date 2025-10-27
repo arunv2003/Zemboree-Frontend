@@ -221,7 +221,7 @@ const DeductionTable = () => {
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
-          {hasPermission('payroll_ear:add') && (
+          {hasPermission('payroll_deduction:add') && (
             <Button
               variant='contained'
               className='text-white'

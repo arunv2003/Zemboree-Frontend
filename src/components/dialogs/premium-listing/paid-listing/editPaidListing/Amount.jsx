@@ -75,28 +75,28 @@ const EditPaidListingInvoice = ({ data, formData, getPrice, PaidListingId, getPa
   }, [priceData, getPrice]);
 
   // Handle invoice toggle
-  const handleToggle = async () => {
-    setIsChecked(!isChecked);
+  // const handleToggle = async () => {
+  //   setIsChecked(!isChecked);
 
-    try {
-      const data = {
-        status: "PROPOSAL",
-        proposalDate: new Date().toISOString(),
-      };
-      const result = await ProposalGeneratePaidListing.generateproposal(PaidListingId, data);
-      toast.success(result.message);
-      getPaidListing();
-    } catch (err) {
-      toast.error("Failed to generate proposal");
-    }
-  };
+  //   try {
+  //     const data = {
+  //       status: "PROPOSAL",
+  //       proposalDate: new Date().toISOString(),
+  //     };
+  //     const result = await ProposalGeneratePaidListing.generateproposal(PaidListingId, data);
+  //     toast.success(result.message);
+  //     getPaidListing();
+  //   } catch (err) {
+  //     toast.error("Failed to generate proposal");
+  //   }
+  // };
 
-  // Set checkbox if already PROPOSAL
-  useEffect(() => {
-    if (formData.status === "PROPOSAL") {
-      setIsChecked(true);
-    }
-  }, [formData?.status]);
+  // // Set checkbox if already PROPOSAL
+  // useEffect(() => {
+  //   if (formData.status === "PROPOSAL") {
+  //     setIsChecked(true);
+  //   }
+  // }, [formData?.status]);
 
   return (
     <div className="p-4 max-w-4xl mx-auto">
@@ -145,7 +145,7 @@ const EditPaidListingInvoice = ({ data, formData, getPrice, PaidListingId, getPa
 
           <Divider className="my-4" />
 
-          <Grid container justifyContent="flex-end">
+          {/* <Grid container justifyContent="flex-end">
             <Grid item>
               <Button
                 variant={isChecked ? 'contained' : 'outlined'}
@@ -161,7 +161,7 @@ const EditPaidListingInvoice = ({ data, formData, getPrice, PaidListingId, getPa
                 {isChecked ? 'Invoice Ready' : 'Generate Invoice'}
               </Button>
             </Grid>
-          </Grid>
+          </Grid> */}
         </CardContent>
       </Card>
     </div>

@@ -67,7 +67,8 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBankFun, Ed
             accountNo: row.accountNo,
             ifsc: row.ifsc,
             repeat_accountNo: row.accountNo,
-            withdrawid: row.withdrawid || ''
+            withdrawid: row.withdrawid || '',
+            eventid: row.eventid
 
         })
         setEditOpen(true)
@@ -134,12 +135,12 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBankFun, Ed
         if (!data.req_amount) errors.req_amount = 'Request Amount is required'
         if (!data.organizer) errors.organizer = 'Organizer is required'
         if (!data.status) errors.status = 'Status is required'
-        if (!data.bank) errors.bank = 'Bank Name is required'
-        if (!data.ifsc) errors.ifsc = 'IFSC Code is required'
-        if (!data.accountNo) errors.accountNo = 'Account No. is required'
-        if (!data.repeat_accountNo) errors.repeat_accountNo = 'Repeat Account No. is required'
-        if (data.accountNo && data.repeat_accountNo && data.accountNo !== data.repeat_accountNo)
-            errors.repeat_accountNo = 'Account No. Mismatched'
+        // if (!data.bank) errors.bank = 'Bank Name is required'
+        // if (!data.ifsc) errors.ifsc = 'IFSC Code is required'
+        // if (!data.accountNo) errors.accountNo = 'Account No. is required'
+        // if (!data.repeat_accountNo) errors.repeat_accountNo = 'Repeat Account No. is required'
+        // if (data.accountNo && data.repeat_accountNo && data.accountNo !== data.repeat_accountNo)
+        //     errors.repeat_accountNo = 'Account No. Mismatched'
         return errors
     }
 
@@ -149,22 +150,22 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBankFun, Ed
 
         setEditData(prev => {
             const updatedData = { ...prev, [name]: value };
-
-            const accountNo = name === 'accountNo' ? value : updatedData.accountNo;
-            const repeat_accountNo = name === 'repeat_accountNo' ? value : updatedData.repeat_accountNo;
+ 
+            // const accountNo = name === 'accountNo' ? value : updatedData.accountNo;
+            // const repeat_accountNo = name === 'repeat_accountNo' ? value : updatedData.repeat_accountNo;
 
             // Account No. mismatch check
-            if (accountNo && repeat_accountNo && accountNo !== repeat_accountNo) {
-                setFormErrors(prevErrors => ({
-                    ...prevErrors,
-                    repeat_accountNo: 'Account No. Mismatched',
-                }));
-            } else {
-                setFormErrors(prevErrors => ({
-                    ...prevErrors,
-                    repeat_accountNo: '',
-                }));
-            }
+            // if (accountNo && repeat_accountNo && accountNo !== repeat_accountNo) {
+            //     setFormErrors(prevErrors => ({
+            //         ...prevErrors,
+            //         repeat_accountNo: 'Account No. Mismatched',
+            //     }));
+            // } else {
+            //     setFormErrors(prevErrors => ({
+            //         ...prevErrors,
+            //         repeat_accountNo: '',
+            //     }));
+            // }
 
             // Clear individual field error
             if (formErrors[name]) {
@@ -230,6 +231,17 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBankFun, Ed
     const filter = createFilterOptions();
 
 
+    const [vendorEvent, setVendorEvent] = useState([]);
+    const getvendorEvent = async () => {
+        // console.log(Adddata)
+        const res = await WithdrawService.vendorEvent(EditData?.organizer);
+        console.log(res, "vendorEVnt");
+        setVendorEvent(res.data || []);
+    }
+
+    useEffect(() => {
+        getvendorEvent();
+    }, [EditData.organizer])
 
 
 
@@ -318,8 +330,42 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBankFun, Ed
                         />
                     </div>
 
+                    <div className="mx-2 mt-4">
+                        <Autocomplete
+                            className="w-96"
+                            options={vendorEvent}
+                            getOptionLabel={(option) => option.event_title || ""}
+                            value={vendorEvent.find((ev) => ev._id === EditData.eventid) || null}
+                            onChange={(event, newValue) => {
+                                setEditData((prev) => ({
+                                    ...prev,
+                                    eventid: newValue?._id || "",
+                                }));
+                                setFormErrors((prev) => ({ ...prev, eventid: "" }));
+                            }}
+                            renderInput={(params) => (
+                                <CustomTextField
+                                    {...params}
+                                    className="w-96"
+                                    label="Select Event"
+                                    variant="outlined"
+                                    placeholder="Choose event"
+                                    error={!!formErrors.eventid}
+                                    helperText={formErrors.eventid}
+                                />
+                            )}
+                            noOptionsText={
+                                EditData.organizer
+                                    ? vendorEvent.length === 0
+                                        ? "No events found for this vendor"
+                                        : "No matching events"
+                                    : "Select a vendor first"
+                            }
+                        />
+                    </div>
 
-                    <div className='m-2'>
+
+                    {/* <div className='m-2'>
                         <CustomAutocomplete
                             fullWidth
                             options={getbank.filter(bank => bank.status === 'ACTIVE')}
@@ -341,12 +387,12 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBankFun, Ed
                             }}
                         />
 
-                    </div>
+                    </div> */}
 
 
 
 
-                    <div className='m-2'>
+                    {/* <div className='m-2'>
                         <CustomTextField
                             className='w-96'
                             name='accountNo'
@@ -359,9 +405,9 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBankFun, Ed
                             error={!!formErrors.accountNo}
                             helperText={formErrors.accountNo}
                         />
-                    </div>
+                    </div> */}
 
-                    <div className='m-2'>
+                    {/* <div className='m-2'>
                         <CustomTextField
                             className='w-96'
                             name='repeat_accountNo'
@@ -376,8 +422,8 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBankFun, Ed
                         />
 
 
-                    </div>
-
+                    </div> */}
+{/* 
                     <div className='m-2'>
                         <CustomTextField
                             className='w-96'
@@ -391,7 +437,7 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBankFun, Ed
                             error={!!formErrors.ifsc}
                             helperText={formErrors.ifsc}
                         />
-                    </div>
+                    </div> */}
 
                     <div className='m-2'>
                         <CustomTextField

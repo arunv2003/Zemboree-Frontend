@@ -10,29 +10,31 @@ import {
     Typography,
 } from "@mui/material";
 import {
-  HomeRepairService,
-  Build,
-  Construction,
-  Handyman,
-  Mail,
-  Language,
-  Cached,
-  Image,
-  Brush,
-  TableChart,
-  Map,
-  Email,
+    HomeRepairService,
+    Build,
+    Construction,
+    Handyman,
+    Mail,
+    Language,
+    Cached,
+    Image,
+    Brush,
+    TableChart,
+    PrecisionManufacturing,
+    Email,
 } from "@mui/icons-material";
 import { Grid } from "@mui/system";
 import DialogCloseButton from "@/components/dialogs/DialogCloseButton";
 import GSTForm from "@/components/dialogs/settings/premiumSettings/GstSettings_dialogs";
 import GSTToggle from "@/components/dialogs/settings/premiumSettings/GstSettings_dialogs";
+import SystemSupport from "@/components/dialogs/settings/commonSettings/SystemSupport";
+import AiSettings from "@/components/dialogs/settings/premiumSettings/AISetting";
 
 const settingsItems = [
     {
         id: 1,
         title: "Good Service Text (GST)",
-        description:"Control and update all Good Service Text (GST) options in one place.",
+        description: "Control and update all Good Service Text (GST) options in one place.",
         icon: <HomeRepairService className="text-gray-600" />,
     },
     {
@@ -43,22 +45,16 @@ const settingsItems = [
     },
     {
         id: 3,
-        title: "Languages",
-        description: "View and update your website languages",
-        icon: <Language className="text-gray-600" />,
+        title: "Artificial Intelligence",
+        description: "Leverage AI-powered solutions to automate processes, enhance decision-making, and deliver smarter, faster customer experiences.",
+        icon: <PrecisionManufacturing className="text-gray-600" />,
     },
     {
         id: 4,
         title: "Cache",
         description: "Configure caching for optimized speed",
         icon: <Cached className="text-gray-600" />,
-    },
-    {
-        id: 5,
-        title: "Optimize",
-        description: "Minify HTML output, inline CSS, remove comments...",
-        icon: <Build className="text-gray-600" />,
-    },
+    }
    
 ];
 
@@ -73,7 +69,8 @@ export default function PremiumListingSettings() {
 
     return (
         <Card className="p-6">
-            <Typography className="text-xl font-semibold text-black mb-6">
+
+            <Typography className="text-xl font-semibold">
                 Premium Listing Settings
             </Typography>
             <Divider />
@@ -122,13 +119,13 @@ export default function PremiumListingSettings() {
 
                 <CardContent>
                     {selectedSetting?.id === 1 && (
-                       <GSTToggle setSettingsModalOpen={setSettingsModalOpen}/>
+                        <GSTToggle setSettingsModalOpen={setSettingsModalOpen} />
                     )}
                     {selectedSetting?.id === 2 && (
                         <Typography>Email Rules Configurations...</Typography>
                     )}
                     {selectedSetting?.id === 3 && (
-                        <Typography>Language Management Settings...</Typography>
+                        <AiSettings setSettingsModalOpen={setSettingsModalOpen} run={true} />
                     )}
                 </CardContent>
             </Dialog>

@@ -64,45 +64,63 @@
     },
     {
         "type": "submenu",
-        "label": "Listing",
-        "icon": "tabler-shopping-cart",
+        "label": "Partner",
+        "iconComponent": "FcShop",
         "permissions": [
-            "listing_all_listing:view",
-            "listing_update_listing:view",
-            "listing_all_listing:add",
+            "partner_all_partner:view",
+            "partner_update_partner:view",
+            "partner_all_partner:add",
             "listing_listing_approval:view",
-            "listing_master:view"
+            "partner_master:view",
+            "partner_packages:view",
+            "partner_packages_transaction:view"
         ],
         "children": [
             {
                 "type": "item",
-                "label": "All Listing",
+                "label": "All Partner",
                 "href": "/apps/listing/all-listing",
                 "permissions": [
-                    "listing_all_listing:view"
+                    "partner_all_partner:view"
                 ]
             },
             {
                 "type": "item",
-                "label": "Add Listing",
+                "label": "Add Partner",
                 "href": "/apps/listing/add-listing",
                 "permissions": [
-                    "listing_all_listing:add"
+                    "partner_all_partner:add"
                 ]
             },
             {
                 "type": "item",
-                "label": "Update Listing",
+                "label": "Update Partner",
                 "href": "/apps/listing/update-listing",
                 "permissions": [
-                    "listing_update_listing:view"
+                    "partner_update_partner:view"
+                ]
+            },
+            {
+                "type": "item",
+                "label": "Packages",
+                "href": "/apps/listing/packages",
+                "permissions": [
+                    "partner_packages:view"
+                ]
+            },
+            {
+                "type": "item",
+                "label": "Packages Transaction",
+                "href": "/apps/listing/packages/transaction",
+                "permissions": [
+                    "partner_packages_transaction:view"
                 ]
             },
             {
                 "type": "submenu",
                 "label": "Masters",
                 "permissions": [
-                    "listing_master:view"
+                    "partner_master:view"
                 ],
                 "children": [
                     {
@@ -149,6 +167,11 @@
                     },
                     {
                         "type": "item",
+                        "label": "Add Bank Details",
+                        "href": "/apps/bankDetails"
+                    },
+                    {
+                        "type": "item",
                         "label": "Nature Of Business",
                         "href": "/apps/listing/masters/business-nature"
                     },
@@ -192,8 +215,14 @@
         ]
     },
     {
+        "type": "item",
+        "label": "Category Banner",
+        "icon": "tabler-flag-3",
+        "href": "/apps/category-banner"
+    },
+    {
         "type": "submenu",
-        "label": "Business Products",
+        "label": "Partner Products",
         "icon": "tabler-box",
         "permissions": [
             "product_add_update:view",
@@ -254,7 +283,7 @@
         "children": [
             {
                 "type": "item",
-                "label": "Listing Approval",
+                "label": "Partner Approval",
                 "href": "/apps/approval/listing-approval",
                 "permissions": [
                     "approval_listing_approval:view"
@@ -901,6 +930,14 @@
                 ]
             },
             {
+                "type": "item",
+                "label": "Scanner-App User",
+                "href": "/apps/event/vendor-user",
+                "permissions": [
+                    "event_scanner_app_user:view"
+                ]
+            },
+            {
                 "type": "submenu",
                 "label": "Manage Event",
                 "permissions": [
@@ -986,7 +1023,8 @@
             "utsav_vendor_wise_utsav:view",
             "utsav_approval:view",
             "utsav_banner:view",
-            "utsav_promotional_banner:view"
+            "utsav_promotional_banner:view",
+            "utsav_issue_report:view"
         ],
         "children": [
             {
@@ -1019,6 +1057,14 @@
                 "href": "/apps/utsav/approval",
                 "permissions": [
                     "utsav_approval:view"
+                ]
+            },
+            {
+                "type": "item",
+                "label": "Utsav Report",
+                "href": "/apps/utsav/issueReport",
+                "permissions": [
+                    "utsav_issue_report:view"
                 ]
             },
             {
@@ -1444,25 +1490,31 @@
                 ]
             },
             {
-                "type": "item",
-                "label": "Proposal",
-                "href": "/apps/premium-listing/banner-listing/proposal",
-                "permissions": [
-                    "premium_proposal:view"
-                ]
-            },
-            {
-                "type": "item",
-                "label": "Invoice",
-                "href": "/apps/premium-listing/banner-listing/banner-invoice",
-                "permissions": [
-                    "premium_invoice:view"
+                "type": "submenu",
+                "label": "Invoice/Proposal",
+                "children": [
+                    {
+                        "type": "item",
+                        "label": "Proposal List",
+                        "href": "/apps/listingInvoice/list",
+                        "permissions": [
+                            "premium_proposal:view"
+                        ]
+                    },
+                    {
+                        "type": "item",
+                        "label": "Invoice List",
+                        "href": "/apps/listingInvoice/invoice-list",
+                        "permissions": [
+                            "premium_invoice:view"
+                        ]
+                    }
                 ]
             },
             {
                 "type": "item",
                 "label": "Approvel",
-                "href": "/apps/premium-listing/banner-listing/banner-approvel",
+                "href": "/apps/premium-listing/approvel",
                 "permissions": [
                     "premium_approval:view"
                 ]
@@ -1532,7 +1584,6 @@
             }
         ]
     },
-
     {
         "type": "submenu",
         "label": "Core HR",
@@ -1557,9 +1608,8 @@
                 "label": "Award",
                 "href": "/apps/core-hr/award",
                 "permissions": [
-                            "core HR_award:view"
+                    "core HR_award:view"
                 ]
-                
             },
             {
                 "type": "item",
@@ -1579,11 +1629,18 @@
             }
         ]
     },
-
     {
         "type": "submenu",
         "label": "Payroll",
-        "icon": "tabler-calendar-week",
+        "icon": "tabler-wallet",
+        "permissions": [
+            "payroll_earning:view",
+            "payroll_deduction:view",
+            "payroll_reimbursement:view",
+            "payroll_salarySetup:view",
+            "payroll_generateSalary:view",
+            "payroll_paymentHistory:view"
+        ],
         "children": [
             {
                 "type": "submenu",
@@ -1592,33 +1649,55 @@
                     {
                         "type": "item",
                         "label": "Earning",
-                        "href": "/apps/payroll/salary-components/earning"
+                        "href": "/apps/payroll/salary-components/earning",
+                        "permissions": [
+                            "payroll_earning:view"
+                        ]
                     },
                     {
                         "type": "item",
                         "label": "Deduction",
-                        "href": "/apps/payroll/salary-components/deduction"
+                        "href": "/apps/payroll/salary-components/deduction",
+                        "permissions": [
+                            "payroll_deduction:view"
+                        ]
                     },
                     {
                         "type": "item",
                         "label": "Reimbursement",
-                        "href": "/apps/payroll/salary-components/reimbursement"
+                        "href": "/apps/payroll/salary-components/reimbursement",
+                        "permissions": [
+                            "payroll_reimbursement:view"
+                        ]
                     }
                 ]
             },
             {
                 "type": "item",
                 "label": "Salary Setup",
-                "href" : "/apps/payroll/salary-setup"
+                "href": "/apps/payroll/salary-setup",
+                "permissions": [
+                    "payroll_salarySetup:view"
+                ]
             },
             {
                 "type": "item",
                 "label": "Generate Salary",
-                "href" : "/apps/payroll/generate-salary"
+                "href": "/apps/payroll/generate-salary",
+                "permissions": [
+                    "payroll_generateSalary:view"
+                ]
+            },
+            {
+                "type": "item",
+                "label": "Payment History",
+                "href": "/apps/payroll/payment-history",
+                "permissions": [
+                    "payroll_paymentHistory:view"
+                ]
             }
         ]
     },
-
     {
         "type": "submenu",
         "label": "Business Enquiry",
@@ -1823,7 +1902,6 @@
                         ]
                         
                     }
-                     
                 ]
             },
             {
@@ -2173,11 +2251,6 @@
                 "type": "item",
                 "label": "System Settings",
                 "href": "/apps/setting"
-            },
-            {
-                "type": "item",
-                "label": "Invoice Setting",
-                "href": "/apps/invoice/setting"
             },
             {
                 "type": "submenu",

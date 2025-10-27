@@ -250,7 +250,7 @@ const ProposalTable = () => {
                                 <i className='tabler-eye text-green-500 text-2xl cursor-pointer' />
                             </Tooltip>
                         </IconButton>}
-                        {hasPermission("premium_listing_banner_listings:edit") && <IconButton
+                        {/* {hasPermission("premium_listing_banner_listings:edit") && <IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
                                 setEditSelectedPackage(row.original)
@@ -262,7 +262,7 @@ const ProposalTable = () => {
                                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
                             </Tooltip>
 
-                        </IconButton>}
+                        </IconButton>} */}
                         {hasPermission("premium_listing_banner_listings:delete") && <IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Delete" placement="top-end">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />

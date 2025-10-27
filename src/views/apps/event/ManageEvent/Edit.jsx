@@ -230,7 +230,7 @@ function Show() {
                     if (res.data.url) {
                         newImages.push({
                             url: res.data.url,
-                            name: file.name
+                            // name: file.name
                         })
                         setGallery_image_public_id(res.data.public_id)
                         setLoadingImage(prev => ({ ...prev, gallery_image: false }))

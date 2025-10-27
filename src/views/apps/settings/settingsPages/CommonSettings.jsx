@@ -22,13 +22,15 @@ import {
   Email,
   Payment,
   Message,
+  PrecisionManufacturing
 } from "@mui/icons-material";
 import { Grid } from "@mui/system";
 import DialogCloseButton from "@/components/dialogs/DialogCloseButton";
 import SmsSettings from "@/components/dialogs/settings/commonSettings/SMS_Activation";
 import PaymentSettings from "@/components/dialogs/settings/commonSettings/PaymentGateway";
 import SystemSupport from "@/components/dialogs/settings/commonSettings/SystemSupport";
-// import TotalLate from "../../attendance/master/WarningReport";
+import Index from '@/views/apps/invoice_setting/index.jsx'
+import { InvoiceSettingProvider } from "@/contexts/invoiceSetting/SettingContextService";
 
 
 const settingsItems = [
@@ -48,14 +50,15 @@ const settingsItems = [
 
   {
     id: 3,
-    title: "Customer System Support",
-    description: "Get dedicated support to manage customer inquiries and resolve system-related issues efficiently.",
-    icon: <Language className="text-gray-600" />,
+    title: "System Setting",
+    description: "Leverage AI-powered solutions to automate processes, enhance decision-making, and deliver smarter, faster customer experiences.",
+    icon: <PrecisionManufacturing className="text-gray-600" />,
   },
+
   {
     id: 4,
-    title: "Cache",
-    description: "Configure caching for optimized speed",
+    title: "Invoice Settings",
+    description: "Company Information",
     icon: <Cached className="text-gray-600" />,
   },
   {
@@ -63,43 +66,8 @@ const settingsItems = [
     title: "Optimize",
     description: "Minify HTML output, inline CSS, remove comments...",
     icon: <Build className="text-gray-600" />,
-  },
-  {
-    id: 6,
-    title: "Email",
-    description: "View and update your email settings",
-    icon: <Email className="text-gray-600" />,
-  },
-  {
-    id: 7,
-    title: "Media",
-    description: "View and update your media settings",
-    icon: <Image className="text-gray-600" />,
-  },
-  {
-    id: 8,
-    title: "Admin appearance",
-    description: "View and update logo, favicon, layout...",
-    icon: <Brush className="text-gray-600" />,
-  },
-  {
-    id: 9,
-    title: "Datatables",
-    description: "Settings for datatables",
-    icon: <TableChart className="text-gray-600" />,
-  },
-  {
-    id: 10,
-    title: "Sitemap",
-    description: "Manage sitemap configuration",
-    icon: <Map className="text-gray-600" />,
-  },
-  {
-    id: 10,
-    title: "GOOGLE API SETTINGS",
-    description: "Manage Google Api configuration",
-    icon: <Map className="text-gray-600" />,
-  },
+  }
+
 ];
 
 export default function CommonSettings() {
@@ -118,7 +86,8 @@ export default function CommonSettings() {
 
   return (
     <Card className="p-6">
-      <Typography className="text-xl font-semibold text-black mb-6">
+
+      <Typography className="text-xl font-semibold">
         Common Settings
       </Typography>
       <Divider />
@@ -169,13 +138,17 @@ export default function CommonSettings() {
         <CardContent>
           {selectedSetting?.id === 1 && <SmsSettings onClose={handleClose} />}
           {selectedSetting?.id === 2 && (
-           <PaymentSettings/>
+            <PaymentSettings />
           )}
-          {/* {selectedSetting?.id === 3 && (
-            <TotalLate/>
-          )} */}
+          {selectedSetting?.id === 3 && (
+            "ssdsdd"
+          )}
           {selectedSetting?.id === 4 && (
-            <Typography>Language Management Settings...</Typography>
+            <InvoiceSettingProvider>
+
+              <Index />
+            </InvoiceSettingProvider>
+
           )}
           {selectedSetting?.id === 5 && (
             <Typography>Language Management Settings...</Typography>

@@ -20,6 +20,7 @@ export const ProductFormProvider = ({ children }) => {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(null)
     const [categoryName, setCategoryName] = useState('')
+    const [updateProductId, setProductId] = useState()
 
     const [formData, setFormData] = useState({
         businessId: businessId,
@@ -56,7 +57,7 @@ export const ProductFormProvider = ({ children }) => {
         slug: '',
         returnPolicy: '',
     })
-
+    //countryOfOrigin
     useEffect(() => {
         if (formData.hasVariants) {
             // If variants enabled, clear price-related fields
@@ -65,12 +66,17 @@ export const ProductFormProvider = ({ children }) => {
                 price: '',
                 happeningPrice: '',
                 sku: '',
-                quantity: ''
+                quantity: '',
+                thumbnail: '',
+                images: []
             }));
-        } else {
+        }
+        else {
             // If variants disabled, clear variant arrays
             setFormData(prev => ({
                 ...prev,
+                images: [],
+                // thumbnail: '',
                 variants: [],
                 productVariations: []
             }));
@@ -83,18 +89,21 @@ export const ProductFormProvider = ({ children }) => {
 
 
     const fetchProduct = async (productId, businessId) => {
+        setProductId(productId)
         if (productId) {
             try {
                 setLoading(true)
                 const res = await product1Service.getProductById1(productId)
                 const product = res.data
 
+
                 if (product) {
                     const normalizedData = {
                         _id: product._id,
-                        productName: product.productName || '',
+                        productName: product?.productName || '',
                         exchangeReturn: product.exchangeReturn || '',
                         gst: product.gst || '',
+                        brand: product?.brand,
                         hsnCode: product.hsnCode || '',
                         description: product.description || '',
                         price: product.price || 0,
@@ -105,14 +114,31 @@ export const ProductFormProvider = ({ children }) => {
                         hasVariants: product.hasVariants || false,
                         productVariations: product.productVariations || [],
                         variants: product.variants || [],
-                        images: product.images || [],
+                        images: (product.images || []).map(img => img.url),
                         status: product.status || 'PENDING',
                         sku: product.sku || '',
+                        group: product?.group,
+                        thumbnail: product?.thumbnail,
                         quantity: product.quantity || product.stockQuantity || 0,
+                        length: product?.length || '',
+                        height: product?.height || '',
+                        width: product?.width || '',
+                        packageWeight: product?.Weight || '',
+                        shipingPrice: product?.shipingPrice || '',
+                        returnType: product?.returnType || '',
+                        replacement: product?.replacement || '',
+                        returnPolicy: product?.returnPolicy || "",
+                        countryOfOrigin: product?.countryOfOrigin || '',
+                        manufacturerDetails: product?.manufacturerDetails || '',
+                        packerDetails: product?.packerDetails || "",
+                        metaTitle: product?.metaTitle || '',
+                        metadescription: product?.metadescription || '',
 
                     }
+                    setCategoryName(product?.categoryId)
 
                     setProductData(normalizedData)
+                    setFormData(prev => ({ ...prev, ...normalizedData }));
                 }
             } catch (err) {
                 console.error('Error fetching product:', err)
@@ -146,6 +172,12 @@ export const ProductFormProvider = ({ children }) => {
         }
     }
 
+
+
+
+
+
+
     const value = {
         state,
         setstate,
@@ -153,6 +185,7 @@ export const ProductFormProvider = ({ children }) => {
         productData,
         setProductData,
         loading,
+        updateProductId,
         error,
         handleFormChange,
         formData,

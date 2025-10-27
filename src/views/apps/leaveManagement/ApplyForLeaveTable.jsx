@@ -129,7 +129,7 @@ const ApplyForLeaveTable = () => {
   const columns = useMemo(() => {
     const columnHelper = createColumnHelper()
     return [
-      columnHelper.accessor('employee name', {
+      columnHelper.accessor('employee.name', {
         header: 'Employee Name',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -137,7 +137,7 @@ const ApplyForLeaveTable = () => {
           </Typography>
         )
       }),
-      columnHelper.accessor('emp. no', {
+      columnHelper.accessor('employee.employee_id', {
         header: 'Emp. No',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -146,7 +146,7 @@ const ApplyForLeaveTable = () => {
         ),
 
       }),
-      columnHelper.accessor('leave type', {
+      columnHelper.accessor('leaveType.name', {
         header: 'Leave Type',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -163,7 +163,7 @@ const ApplyForLeaveTable = () => {
           </Typography>
         ),
       }),
-      columnHelper.accessor('leave', {
+      columnHelper.accessor('totalLeave', {
         header: 'Apply Days',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -195,7 +195,7 @@ const ApplyForLeaveTable = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-2'>
 
-           {hasPermission("leave management_leaveApplication:edit")&&<IconButton
+            {hasPermission("leave management_leaveApplication:edit") && <IconButton
               onClick={() => {
                 setempData(row.original)
                 setShowApprove(true)
@@ -206,16 +206,16 @@ const ApplyForLeaveTable = () => {
               </Tooltip>
             </IconButton>}
 
-            {hasPermission("leave management_leaveApplication:view")&&<IconButton onClick={() => {
+            {hasPermission("leave management_leaveApplication:view") && <IconButton onClick={() => {
               setempData(row.original)
               setShowData(true)
             }}>
-            <Tooltip placement="top-end" title="View">
-              <i className='tabler-eye text-green-500' />
-            </Tooltip>
+              <Tooltip placement="top-end" title="View">
+                <i className='tabler-eye text-green-500' />
+              </Tooltip>
             </IconButton>}
 
-            {hasPermission("leave management_leaveApplication:edit")&&<IconButton
+            {hasPermission("leave management_leaveApplication:edit") && <IconButton
               onClick={() => {
                 setEditModalMode('edit')
                 setEditSelectedLeaveType(row.original)
@@ -227,7 +227,7 @@ const ApplyForLeaveTable = () => {
               </Tooltip>
             </IconButton>}
 
-           {hasPermission("leave management_leaveApplication:delete")&& <IconButton
+            {hasPermission("leave management_leaveApplication:delete") && <IconButton
               onClick={() => {
                 setDeleteId(row.original._id)
                 setConfirmDeleteOpen(true)
@@ -284,7 +284,7 @@ const ApplyForLeaveTable = () => {
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
-          {hasPermission("leave management_leaveApplication:add")&&<Button
+          {hasPermission("leave management_leaveApplication:add") && <Button
             variant='contained'
             className='max-sm:is-full is-auto text-white'
             onClick={handleAdd}

@@ -108,7 +108,7 @@ const ComplainTable = () => {
   const columns = useMemo(() => {
     const columnHelper = createColumnHelper()
     return [
-      columnHelper.accessor('complaintFrom', {
+      columnHelper.accessor('complaintFrom.name', {
         header: 'Complaint From',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -116,7 +116,7 @@ const ComplainTable = () => {
           </Typography>
         )
       }),
-      columnHelper.accessor('complaintAgainst', {
+      columnHelper.accessor('complaintAgainst.name', {
         header: 'Complaint Against',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -125,7 +125,7 @@ const ComplainTable = () => {
         ),
 
       }),
-      columnHelper.accessor('complainType', {
+      columnHelper.accessor('complainType.name', {
         header: 'Complain Type',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -133,7 +133,7 @@ const ComplainTable = () => {
           </Typography>
         ),
       }),
-      columnHelper.accessor('complaintDate', {
+      columnHelper.accessor('createdAt', {
         header: 'Complaint Date',
         cell: ({ row }) => (
           <Typography>
@@ -320,7 +320,7 @@ const ComplainTable = () => {
       <Dialog open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)} maxWidth="xs" fullWidth>
         <DialogTitle>Confirm Delete</DialogTitle>
         <div className="px-6 pb-4">
-          <Typography>Are you sure you want to delete</Typography>
+          <Typography>Are you sure you want to delete ?</Typography>
           <div className="flex justify-end gap-2 mt-4">
             <Button variant="outlined" onClick={() => setConfirmDeleteOpen(false)}>
               Cancel

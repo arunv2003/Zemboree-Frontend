@@ -107,7 +107,7 @@ const ProductGroupTable = () => {
 
     const handleDelete = async id => {
         const data = await productGroupService.deleteProductGroup(id)
-        toast.success('Product Deleted Successfully')
+        toast.success(data?.message)
         handleGet()
     }
 

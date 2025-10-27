@@ -127,6 +127,7 @@ const ReimbursementForm = ({ setModalOpen, getAllReimbursement, reimbursementDat
                     sx: { textAlign: 'left' },
                   }}
                 >
+                  <MenuItem disabled value="">Select Status</MenuItem>
                   <MenuItem value="ACTIVE">ACTIVE</MenuItem>
                   <MenuItem value="INACTIVE">INACTIVE</MenuItem>
                 </CustomTextField>

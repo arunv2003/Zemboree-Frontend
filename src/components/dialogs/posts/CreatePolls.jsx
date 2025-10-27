@@ -218,6 +218,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
         const { chooseType, question, chooseTypeId, locution, locutionkm, status } = formData
 
         if (!chooseType) newErrors.chooseType = 'User Type is required'
+        if (!chooseTypeId) newErrors.chooseTypeId = 'User  Id is required'
         if (!question) newErrors.question = 'questionis required'
         if (!locution) newErrors.locution = 'Location is required'
         if (!status) newErrors.status = 'Status is required'
@@ -432,6 +433,8 @@ const CreatePolls = ({ onsuccess, getData }) => {
                                 value={query}
                                 onChange={e => setQuery(e.target.value)}
                                 disabled={!!formData.chooseTypeId}
+                                error={!!errors.chooseTypeId}
+                                helperText={errors.chooseTypeId}
                             />
 
                             {/* Search Results */}

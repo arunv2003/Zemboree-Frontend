@@ -99,6 +99,7 @@ const generateColumns = (year, month) => {
     )
   }
 
+  //  Stats columns (calendar ke baad)
   const statColumns = [
     { key: 'workingDays', label: 'Total Working' },
     { key: 'present', label: 'Total Present' },
@@ -152,7 +153,8 @@ const MonthlyAttendanceInfo = () => {
       }
 
       const res = await punchService.monthAttendance(query)
-      let result = Array.isArray(res) ? res : (res?.data ?? [])
+      console.log(res, "aaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+      let result = Array.isArray(res) ? res : res?.data ?? []
 
       if (result.length > 0) {
         setData(result)

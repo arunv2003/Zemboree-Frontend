@@ -59,23 +59,23 @@ const EditBannerListingInvoice = ({ formData, getPrice, setOpen, getBanner, bann
     getPrice(updatedPriceData);
   }, [gst, totalPrice]);
 
-  const handleToggle = async () => {
-    setIsChecked(!isChecked);
-    const data = {
-      status: "PROPOSAL",
-      proposalDate: new Date().toISOString()
-    };
-    const result = await ProposalGenerateBanner.proposalGenerate(bannerId, data);
-    toast.success(result.message);
-    setOpen();
-    getBanner();
-  };
+  // const handleToggle = async () => {
+  //   setIsChecked(!isChecked);
+  //   const data = {
+  //     status: "PROPOSAL",
+  //     proposalDate: new Date().toISOString()
+  //   };
+  //   const result = await ProposalGenerateBanner.proposalGenerate(bannerId, data);
+  //   toast.success(result.message);
+  //   setOpen();
+  //   getBanner();
+  // };
 
-  useEffect(() => {
-    if (formData.status === "PROPOSAL") {
-      setIsChecked(true);
-    }
-  }, [formData?.status]);
+  // useEffect(() => {
+  //   if (formData.status === "PROPOSAL") {
+  //     setIsChecked(true);
+  //   }
+  // }, [formData?.status]);
 
   return (
     <div className="p-4 max-w-4xl mx-auto">
@@ -124,7 +124,7 @@ const EditBannerListingInvoice = ({ formData, getPrice, setOpen, getBanner, bann
 
           <Divider className="my-4" />
 
-          <Grid container spacing={2} justifyContent="flex-end">
+          {/* <Grid container spacing={2} justifyContent="flex-end">
             {formData?.status !== "PROPOSAL" && (
               <Grid item>
                 <Button
@@ -142,7 +142,7 @@ const EditBannerListingInvoice = ({ formData, getPrice, setOpen, getBanner, bann
                 </Button>
               </Grid>
             )}
-          </Grid>
+          </Grid> */}
         </CardContent>
       </Card>
     </div>

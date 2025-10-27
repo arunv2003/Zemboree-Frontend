@@ -31,7 +31,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
         officePolicy
     } = useEmployeeFormContext();
 
-    console.log(formData, "sasas");
+    
 
 
     const officePolicys = async () => {
@@ -43,6 +43,16 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
         officePolicys()
     }, [])
 
+
+
+ 
+    
+    
+
+
+ 
+    
+    
 
     const handleNextButtonClick = (e) => {
 
@@ -269,8 +279,8 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                             label="Gender"
                             value={formData.gender}
                             onChange={e => { handleChange('gender')(e) }}
-                            error={!!errors.state}
-                            helperText={errors.state}
+                            error={!!errors.gender}
+                            helperText={errors.gender}
                             slotProps={{
                                 select: {
                                     displayEmpty: true,

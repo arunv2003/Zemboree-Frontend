@@ -358,11 +358,14 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
                                 <Typography variant='h6' gutterBottom>Payment Options</Typography>
                                 <Grid container direction="row" spacing={1}>
                                     {data.paymentOptions?.length > 0 ? (
-                                        data.paymentOptions?.map((option, index) => (
+                                        data.paymentOptions?.map((option, index) =>
+                                        
+                                            (
                                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center' key={index}>
-                                                <Typography variant='body2'>{option}</Typography>
+                                                <Typography variant='body2'>{option.name}</Typography>
                                             </Grid>
-                                        ))
+                                        )
+                                    )
                                     ) : (
                                         <Typography variant='body2' color='text.secondary'>No payment options provided.</Typography>
                                     )}

@@ -104,7 +104,7 @@ const AwardTable = () => {
   const columns = useMemo(() => {
     const columnHelper = createColumnHelper()
     return [
-      columnHelper.accessor('employee name', {
+      columnHelper.accessor('employee.name', {
         header: 'Employee Name',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -112,7 +112,7 @@ const AwardTable = () => {
           </Typography>
         )
       }),
-      columnHelper.accessor('award Name', {
+      columnHelper.accessor('awardType.name', {
         header: 'Award Name',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -121,7 +121,7 @@ const AwardTable = () => {
         ),
 
       }),
-      columnHelper.accessor('gift Name', {
+      columnHelper.accessor('giftItem', {
         header: 'Gift Name',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -289,7 +289,7 @@ const AwardTable = () => {
       <Dialog open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)} maxWidth="xs" fullWidth>
         <DialogTitle>Confirm Delete</DialogTitle>
         <div className="px-6 pb-4">
-          <Typography>Are you sure you want to delete</Typography>
+          <Typography>Are you sure you want to delete ?</Typography>
           <div className="flex justify-end gap-2 mt-4">
             <Button variant="outlined" onClick={() => setConfirmDeleteOpen(false)}>
               Cancel

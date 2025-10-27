@@ -15,12 +15,14 @@ export const MODULES = [
     ]
   },
   {
-    name: 'listing',
+    name: 'partner',
     submodules: [
-      { name: 'all_listing', permissions: ['view', 'add', 'delete', 'edit'] },
-      { name: 'update_listing', permissions: ['view', 'edit', 'delete'] },
+      { name: 'all_partner', permissions: ['view', 'add', 'delete', 'edit'] },
+      { name: 'update_partner', permissions: ['view', 'edit', 'delete'] },
       // { name: 'add_listing', permissions: ['view', 'add'] },
-      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'packages', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "packages_transactions", permissions: ['view', 'delete'] },
     ]
   },
 
@@ -142,7 +144,8 @@ export const MODULES = [
       { name: 'manage_utsav', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'vendor_wise_utsav', permissions: ['view', 'edit', 'delete'] },
       { name: 'approval', permissions: ['view', 'edit', 'delete'] },
-      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "issue_report", permissions: ['view', 'edit', 'delete'] },
     ]
   },
 
@@ -187,6 +190,7 @@ export const MODULES = [
       { name: "event_report", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "banner", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'invoices', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'scanner_app_user', permissions: ['view', 'add', 'edit', 'delete'] },
 
     ]
   },
@@ -221,11 +225,27 @@ export const MODULES = [
   // Core HR
   {
     name: 'core HR', submodules: [
-      
+
       { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "award", permissions: ['view', 'add', 'edit', 'delete',"global_view"] },
-      { name: "complaints", permissions: ['view', 'add', 'edit', 'delete',"global_view"] },
-      { name: "warning", permissions: ['view', 'add', 'edit', 'delete',"global_view"] },
+      { name: "award", permissions: ['view', 'add', 'edit', 'delete', "global_view"] },
+      { name: "complaints", permissions: ['view', 'add', 'edit', 'delete', "global_view"] },
+      { name: "warning", permissions: ['view', 'add', 'edit', 'delete', "global_view"] },
+
+    ]
+  },
+
+
+
+  // Payroll
+  {
+    name: 'payroll', submodules: [
+
+      { name: 'earning', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'deduction', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'reimbursement', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'salarySetup', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'generateSalary', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'paymentHistory', permissions: ['view', 'edit'] },
 
     ]
   },
@@ -264,7 +284,7 @@ export const MODULES = [
       { name: 'approvel_list', permissions: ['view', 'edit', 'delete', 'global_view'] }
     ]
   },
-  
+
   //Support System
   {
     name: 'customer_care_ticket',
