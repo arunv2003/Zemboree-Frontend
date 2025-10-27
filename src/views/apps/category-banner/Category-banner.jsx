@@ -44,10 +44,10 @@ const CategoryBannerTable = () => {
     const [loadingCategories, setLoadingCategories] = useState(false)
 
     // Form state - single source of truth
-    const initialForm = { 
-        categoryId: '', 
+    const initialForm = {
+        categoryId: '',
         categoryName: '', // Add categoryName for display
-        banner: [] 
+        banner: []
     }
     const [formData, setFormData] = useState(initialForm)
     const [mediaList, setMediaList] = useState([])
@@ -216,11 +216,11 @@ const CategoryBannerTable = () => {
                 result = await CategoryBanner.createBanner(payload)
                 toast.success('Banner created successfully')
             }
-            
+
             // Reset form and close modal
             handleCloseModal()
             fetchBanners() // Refresh the list
-            
+
         } catch (err) {
             console.error('Error saving banner:', err)
             toast.error(err.response?.data?.message || err.message || 'Failed to save banner')
@@ -239,36 +239,36 @@ const CategoryBannerTable = () => {
     }
 
     // Remove single image
-   // Remove single image - FIXED VERSION
-const removeImage = (id) => {
-    const mediaToRemove = mediaList.find(media => media.id === id)
+    // Remove single image - FIXED VERSION
+    const removeImage = (id) => {
+        const mediaToRemove = mediaList.find(media => media.id === id)
 
-    if (mediaToRemove && mediaToRemove.previewUrl.startsWith('blob:')) {
-        URL.revokeObjectURL(mediaToRemove.previewUrl)
+        if (mediaToRemove && mediaToRemove.previewUrl.startsWith('blob:')) {
+            URL.revokeObjectURL(mediaToRemove.previewUrl)
+        }
+
+        // Remove from mediaList first
+        setMediaList(prev => prev.filter(media => media.id !== id))
+
+        // Then update formData banner array - THIS WAS THE MAIN ISSUE
+        if (mediaToRemove.uploadedUrl) {
+            setFormData(prev => ({
+                ...prev,
+                banner: prev.banner.filter(url => url !== mediaToRemove.uploadedUrl)
+            }))
+        } else if (mediaToRemove.previewUrl) {
+            // Handle case where image hasn't finished uploading yet
+            // For new uploads that are still in progress
+            setFormData(prev => ({
+                ...prev,
+                banner: prev.banner.filter(url => url !== mediaToRemove.previewUrl)
+            }))
+        }
     }
-
-    // Remove from mediaList first
-    setMediaList(prev => prev.filter(media => media.id !== id))
-
-    // Then update formData banner array - THIS WAS THE MAIN ISSUE
-    if (mediaToRemove.uploadedUrl) {
-        setFormData(prev => ({
-            ...prev,
-            banner: prev.banner.filter(url => url !== mediaToRemove.uploadedUrl)
-        }))
-    } else if (mediaToRemove.previewUrl) {
-        // Handle case where image hasn't finished uploading yet
-        // For new uploads that are still in progress
-        setFormData(prev => ({
-            ...prev,
-            banner: prev.banner.filter(url => url !== mediaToRemove.previewUrl)
-        }))
-    }
-}
 
     const openEditModal = (row) => {
         setEditingId(row._id)
-        
+
         // Set form data from the row
         setFormData({
             categoryId: row.categoryId?._id || row.categoryId || '',
@@ -285,10 +285,10 @@ const removeImage = (id) => {
             loading: false
         }))
         setMediaList(existingMedia)
-        
+
         // Set initial search query to current category name
         setSearchQuery(row.categoryId?.name || '')
-        
+
         setOpenModal(true)
     }
 
@@ -312,15 +312,15 @@ const removeImage = (id) => {
     // Get current category value for Autocomplete
     const getCurrentCategoryValue = () => {
         if (!formData.categoryId) return null
-        
+
         // Find in categories list or create a temporary object
         const foundCategory = categories.find(cat => cat._id === formData.categoryId)
         if (foundCategory) return foundCategory
-        
+
         // If not found in categories (might be from edit), return object with current data
-        return formData.categoryName ? { 
-            _id: formData.categoryId, 
-            name: formData.categoryName 
+        return formData.categoryName ? {
+            _id: formData.categoryId,
+            name: formData.categoryName
         } : null
     }
 
