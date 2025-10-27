@@ -1,4 +1,4 @@
-import React, { useEffect, useState }, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Button, Card, Box, Typography, Grid, MenuItem, CircularProgress, TextField, Autocomplete, ListItemText, Paper, Checkbox } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
@@ -31,7 +31,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
         reportingToList,
         setTabManagement,
         workingShiftList,
-        officePolicy
+        officePolicy,
         setSearchQuery,
         loadingCategories
     } = useEmployeeFormContext();

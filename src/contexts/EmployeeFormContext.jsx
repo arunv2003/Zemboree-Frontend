@@ -522,8 +522,8 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
             reportingto: data.reportingto[0]?._id || '', // Added reportingto field
             branch: data.branch?._id || '',
             working_shift: data.working_shift?._id || '',
-            officePolicy:data.weeklyOff
-            categories:data?.categories||''
+            officePolicy:data.weeklyOff,
+            categories:data?.categories||'',
         })
         setSecurityFormData({
             username: data.email || '',
