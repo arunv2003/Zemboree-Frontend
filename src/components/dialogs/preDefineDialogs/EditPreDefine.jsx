@@ -90,7 +90,6 @@ const EditPreDefine = ({ data, setOpenPreDefine, fetchReplies }) => {
     }
   }, [data, editor])
 
-  // AI Dialog handlers
   const handleClickAi = () => {
     setOpenAi(true)
   }
@@ -100,25 +99,36 @@ const EditPreDefine = ({ data, setOpenPreDefine, fetchReplies }) => {
     setQuery('')
   }
 
-  const generateAIContent = async () => {
-    if (!query.trim()) return toast.error('Please enter a prompt.')
+    const generateAIContent = async () => {
+  if (!query.trim()) return toast.error('Please enter a prompt.')
 
-    try {
-      setAiLoading(true)
-      const response = await GeminiService.GetGemini(query)
+  try {
+    setLoading(true)
+    const response = await GeminiService.GetGemini(query)
 
-      // ✅ Format response with paragraph tags
-      const formatted = `<p>${response.trim().replace(/\n\s*\n/g, '</p><p>').replace(/\n/g, '<br />')}</p>`
+    // safely extract text
+    const text = response?.candidates?.[0]?.content?.parts?.[0]?.text || ''
 
-      editor?.commands.setContent(formatted)
-      toast.success('AI content generated')
-      handleCloseAi()
-    } catch (error) {
-      toast.error('Failed to generate content')
-    } finally {
-      setAiLoading(false)
+    if (!text) {
+      toast.error('AI returned empty response')
+      return
     }
+
+    const formatted = `<p>${text
+      .trim()
+      .replace(/\n\s*\n/g, '</p><p>')
+      .replace(/\n/g, '<br />')}</p>`
+
+    editor?.commands.setContent(formatted)
+    toast.success('AI content generated')
+    handleCloseAi()
+  } catch (err) {
+    console.error(err)
+    toast.error('Failed to generate content')
+  } finally {
+    setLoading(false)
   }
+}
 
   const handleSubmit = async () => {
     const rawHTML = editor?.getHTML() || ''

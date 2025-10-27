@@ -1879,12 +1879,28 @@
                     {
                         "type": "item",
                         "label": "Office Shift",
-                        "href": "/apps/attendance/office-shift"
+                        "href": "/apps/attendance/office-shift",
+                        "permissions": [
+                            "attendance_master_shift:view"
+                        ]
                     },
                     {
                         "type": "item",
                         "label": "Late Configuration",
-                        "href": "/apps/attendance/late-config"
+                        "href": "/apps/attendance/late-config",
+                        "permissions": [
+                            "attendance_master_config:view"
+                        ]
+                        
+                    },
+                     {
+                        "type": "item",
+                        "label": "Office Policy",
+                        "href": "/apps/attendance/office-policy",
+                        "permissions": [
+                            "attendance_master_office_policy:view"
+                        ]
+                        
                     }
                 ]
             },
@@ -1895,24 +1911,37 @@
                     {
                         "type": "item",
                         "label": "Daily Attendance",
-                        "href": "/apps/attendance/daily-attendance"
+                        "href": "/apps/attendance/daily-attendance",
+                        "permissions": [
+                            "attendance_daily_Attendance:view"
+                        ]
                     },
                     {
                         "type": "item",
                         "label": "Monthly Attendance",
-                        "href": "/apps/attendance/month-attendance"
+                        "href": "/apps/attendance/month-attendance",
+                        "permissions": [
+                            "attendance_monthly_Attendance:view"
+                        ]
                     },
                     {
                         "type": "item",
                         "label": "My Attendance",
-                        "href": "/apps/attendance/my-attendance"
+                        "href": "/apps/attendance/my-attendance",
+                        "permissions": [
+                            "attendance_my_Attendance:view"
+                        ]
                     }
                 ]
             },
             {
                 "type": "item",
                 "label": "Attendance",
-                "href": "/apps/attendance/attendanceEntry"
+                "href": "/apps/attendance/attendance-entry",
+                "permissions": [
+                    "attendance_attendance_filter:view"
+                ]
+
             }
         ]
     },

@@ -1,4 +1,3 @@
-import { updateConfig } from '@formkit/drag-and-drop'
 import axios from 'axios'
 
 const BASE_URL = process.env.NEXT_PUBLIC_URL

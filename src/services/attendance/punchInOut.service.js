@@ -50,12 +50,13 @@ const punchService = {
   }
 },
 
-  dailyAttendance: async () => {
+  dailyAttendance: async (data) => {
+    
     try {
       const headers = {
         'Content-Type': 'application/json'
       }
-      const response = await axios.get(`${BASE_URL}/admin/attendance/daily`, { headers })
+      const response = await axios.get(`${BASE_URL}/admin/attendance/daily`, { headers , params:data } ,)
       return response.data
     } catch (error) {}
   },
@@ -160,30 +161,29 @@ const punchService = {
     }
   },
 
+getEntry: async (params = {}) => {
+  const token = sessionStorage.getItem('user_token')
 
-  getEntry: async (params = {}) => {
-    const token = sessionStorage.getItem('user_token')
+  if (!token) {
+    throw new Error('No authentication token found')
+  }
 
-    if (!token) {
-      throw new Error('No authentication token found')
-    }
+  try {
+    const response = await axios.get(`${BASE_URL}/admin/attendance/getAttendanceEntry`, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+      params: {
+        ...params, 
+        global_view: true
+      }
+    })
 
-    try {
-      const response = await axios.get(`${BASE_URL}/admin/attendance/getAttendanceEntry`, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        },
-        params: {
-          ...params,
-          global_view: true
-        }
-      })
-
-      return response.data
-    } catch (error) {
-      throw new Error(error.response?.data?.message || 'Failed to fetch work shifts')
-    }
-  },
+    return response.data
+  } catch (error) {
+    throw new Error(error.response?.data?.message || 'Failed to fetch attendance data')
+  }
+},
 
   updateEntry: async (id, formData) => {
     const token = sessionStorage.getItem('user_token')
