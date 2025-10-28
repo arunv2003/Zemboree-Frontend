@@ -7,7 +7,7 @@ import ChangePassword from './ChangePassword'
 import TwoStepVerification from './TwoStapVerification'
 import RecentDevice from './RecentDevice'
 
-const SecurityTab = () => {
+const SecurityTab = ({selectedUser}) => {
   return (
     <Grid container spacing={6}>
       <Grid size={{ xs: 12 }}>
@@ -17,7 +17,7 @@ const SecurityTab = () => {
         <TwoStepVerification />
       </Grid> */}
       <Grid size={{ xs: 12 }}>
-        <RecentDevice />
+        <RecentDevice selectedUser={selectedUser} />
       </Grid>
     </Grid>
   )

@@ -1,9 +1,13 @@
-import React from 'react'
-import { Button, Card, Box, Typography, Grid, MenuItem } from '@mui/material'
+import React, { useEffect, useState } from 'react'
+import { Button, Card, Box, Typography, Grid, MenuItem, CircularProgress, TextField, Autocomplete, ListItemText, Paper, Checkbox } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
+import officePolicyService from '@/services/attendance/officePolicy.service'
+import ServiceCategory from "@/services/business/service/serviceCategory.service"
 
 const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
+
+    const [data, setDate] = useState([])
     const {
         formData,
         errors,
@@ -19,13 +23,36 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
         getStatesbyId,
         getCityByStateId,
         validate,
+        categories,
+        setCategories,
         roleList,
         isEditMode,
         resetForm,
         reportingToList,
         setTabManagement,
         workingShiftList,
+        officePolicy,
+        setSearchQuery,
+        loadingCategories
     } = useEmployeeFormContext();
+
+    
+
+
+    const officePolicys = async () => {
+        const res = await officePolicyService.policysGet()
+        console.log(res.data, 'ressssssssssssssssss');
+        setDate(res.data)
+    }
+    useEffect(() => {
+        officePolicys()
+    }, [])
+
+
+
+ 
+    
+    
 
 
  
@@ -46,6 +73,10 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
         }))
         nextHandle()
     }
+
+
+
+
 
     return (
         <Card sx={{ p: 4 }}>
@@ -484,6 +515,49 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                     </Grid>
                     <Grid item xs={12} sm={4}>
                         <CustomTextField
+                            select
+                            required
+                            fullWidth
+                            label="Office Policy"
+                            value={formData.officePolicy || ''}
+                            onChange={e => handleChange('officePolicy')(e)}
+                            error={!!errors.officePolicy}
+                            helperText={errors.officePolicy}
+                            slotProps={{
+                                select: {
+                                    displayEmpty: true,
+                                    renderValue: (selected) => {
+                                        if (!selected) return <p>Select Office Policy</p>
+
+                                        const selectedItem = data?.find(item => item._id === selected)
+                                        if (!selectedItem) return <p>Select Office Policy</p>
+
+                                        // 👇 Show nicely formatted selected text only
+                                        return (
+                                            <span>
+                                                {selectedItem.group}
+                                                {selectedItem.description ? ` — ${selectedItem.description}` : ''}
+                                            </span>
+                                        )
+                                    },
+                                },
+                            }}
+                        >
+                            {/* 👇 simple dropdown list */}
+                            {Array.isArray(data) && data.length > 0 ? (
+                                data.map(item => (
+                                    <MenuItem key={item._id} value={String(item._id)}>
+                                        {item.group}
+                                    </MenuItem>
+                                ))
+                            ) : (
+                                <MenuItem disabled>No office policies found</MenuItem>
+                            )}
+                        </CustomTextField>
+                    </Grid>
+
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
                             fullWidth
                             required
                             label="Date of Joining"
@@ -496,8 +570,48 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                             helperText={errors.joiningDate}
                         />
                     </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <Autocomplete
+                            multiple
+                            options={categories}
+                            disableCloseOnSelect
+                            getOptionLabel={(option) => option.name || ''}
+                            value={categories.filter(cat => formData.categories?.includes(cat._id))}
+                            onChange={(event, newValues) => {
+                                handleChange('categories')({
+                                    target: { value: newValues.map(val => val._id) }
+                                });
+                            }}
+                            onInputChange={(event, newInputValue) => {
+                                setSearchQuery(newInputValue);
+                            }}
+                            isOptionEqualToValue={(option, value) => option._id === value._id}  // <--- ADD THIS
+                            renderInput={(params) => (
+                                <CustomTextField
+                                    {...params}
+                                    margin="dense"
+                                    label="Search Categories"
+                                    fullWidth
+                                    placeholder="Type to search categories..."
+                                    error={!!errors.categories}
+                                    helperText={errors.categories}
+                                    sx={{ mt: 2 }}
+                                />
+                            )}
+                            renderOption={(props, option, { selected }) => (
+                                <MenuItem {...props}>
+                                    <Checkbox
+                                        checked={selected}
+                                        style={{ marginRight: 8 }}
+                                    />
+                                    <ListItemText primary={option.name} />
+                                </MenuItem>
+                            )}
+                            PaperComponent={({ children }) => <Paper>{children}</Paper>}
+                        />
 
 
+                    </Grid>
                 </Grid>
 
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>

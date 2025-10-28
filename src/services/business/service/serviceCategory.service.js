@@ -93,6 +93,48 @@ const serviceCategoryService = {
             throw error; // Re-throw the error for the calling component to handle
         }
     },
+    searchParentCategory: async (query) => {
+        const token = sessionStorage.getItem("user_token");
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+
+            const response = await axios.get(`${BASE_URL}/admin/service-category/get-parent-cat`, {
+                headers,
+                params: {
+                    name: query,
+                },
+            });
+
+            return response.data;
+        } catch (error) {
+            console.error("Error searching categories:", error);
+            throw error;
+        }
+    },
+    getEmploryeeSagestedCat: async (categories) => {
+        // console.log(categories,"categoriescategoriescategories");
+        
+        const token = sessionStorage.getItem('user_token'); // Get token from session storage
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            };
+
+            const response = await axios.post(`${BASE_URL}/admin/service-category/get-emp-sugested-cat`,categories, {
+                headers,
+            });
+
+            console.log(response.data, 'response service searchCategory');
+            return response.data; // This will return { data: [...categories], message: "..." }
+        } catch (error) {
+            console.error('Error searching categories:', error);
+            throw error; // Re-throw the error for the calling component to handle
+        }
+    },
 
     // GET ATTRIBUTE BY CATEGORY ID
     getAttributeByCatId: async id => {

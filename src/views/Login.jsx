@@ -156,6 +156,9 @@ const Login = ({ mode }) => {
   }
 
   const [isAuthenticated, setIsAuthenticated] = useState(null)
+console.log(settings?.data?.
+company_name
+,"settingssettingssettings");
 
   useEffect(() => {
     // Check if the authentication cookie exists
@@ -191,19 +194,20 @@ const Login = ({ mode }) => {
       </div>
       <div className='flex justify-center items-center bs-full bg-backgroundPaper !min-is-full p-6 md:!min-is-[unset] md:p-12 md:is-[480px]'>
         <div className='absolute block-start-5 sm:block-start-[33px] inline-start-6 sm:inline-start-[38px]'>
-          <Logo />
+          <Logo /> 
         </div>
         <div className='flex flex-col gap-6 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset] mbs-8 sm:mbs-11 md:mbs-0'>
           <div className='flex flex-col gap-1'>
-            <Typography variant='h4'>{`Welcome to ${themeConfig.templateName}! 👋🏻`}</Typography>
-            <Typography>Please sign-in to your account and start the adventure</Typography>
+            {/* <Typography variant='h4'>{`Welcome to ${settings?.data?.company_name||"Zamboree Techvision LLP!"}! 👋🏻`}</Typography> */}
+            <Logo/> 
+            {/* <Typography>Please sign-in to your account and start the adventure</Typography> */}
           </div>
-          <Alert icon={false} className='bg-[var(--mui-palette-primary-lightOpacity)]'>
+          {/* <Alert icon={false} className='bg-[var(--mui-palette-primary-lightOpacity)]'>
             <Typography variant='body2' color='primary.main'>
               Email: <span className='font-medium'>superadmin@gmail.com</span> / Pass:{' '}
               <span className='font-medium'>123456</span>
             </Typography>
-          </Alert>
+          </Alert> */}
           <form
             noValidate
             autoComplete='off'

@@ -45,8 +45,8 @@ const TicketStatsCards = () => {
 
    const stats = [
   { title: 'Total Tickets', value: ticketArray.length, color: '#1976d2' },
-  { title: 'Closed Tickets', value: ticketArray.filter(t => t.status?.toUpperCase() === 'CLOSE').length, color: '#4caf50' },
-  { title: 'Open Tickets', value: ticketArray.filter(t => t.status?.toUpperCase() === 'OPEN').length, color: '#f44336' },
+  { title: 'Closed Tickets', value: ticketArray.filter(t => t.status?.toUpperCase() === 'CLOSE').length, color: '#f44336' },
+  { title: 'Open Tickets', value: ticketArray.filter(t => t.status?.toUpperCase() === 'OPEN').length, color:'#4caf50'  },
   { title: 'Pending Tickets', value: ticketArray.filter(t => t.status?.toUpperCase() === 'PENDING').length, color: '#ff9800' }
 ]
 

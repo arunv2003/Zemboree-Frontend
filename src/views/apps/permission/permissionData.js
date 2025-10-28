@@ -17,7 +17,7 @@ export const MODULES = [
   {
     name: 'partner',
     submodules: [
-      { name: 'all_partner', permissions: ['view', 'add', 'delete', 'edit'] },
+      { name: 'all_partner', permissions: ['view', 'add', 'delete', 'edit','global_view'] },
       { name: 'update_partner', permissions: ['view', 'edit', 'delete'] },
       // { name: 'add_listing', permissions: ['view', 'add'] },
       { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
@@ -204,6 +204,20 @@ export const MODULES = [
       { name: "report", permissions: ['view'] },
       { name: 'manageHoliday', permissions: ['view', 'add', 'edit', 'delete'] },
 
+    ]
+  },
+
+  {
+    name: 'attendance', submodules: [
+      {name:"master_shift", permissions: ['view', 'add', 'edit', 'delete'] },
+      {name:"master_config", permissions: ['view', 'add', 'edit'] },
+      {name: "master_office_policy", permissions: ['view', 'add', 'edit', 'delete'] },
+      // { name: 'punch', permissions: ['view', 'add', 'edit', 'delete'] },
+      {name: "daily_Attendance", permissions: ['view','add'] },
+      {name: "my_Attendance", permissions: ['view','add'] },
+      { name: "monthly_Attendance", permissions: ['view','add', 'global_view'] },
+      { name: "attendance_filter", permissions: ['view', 'add', 'edit', 'delete'] },
+      
     ]
   },
 

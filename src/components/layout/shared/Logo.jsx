@@ -1,20 +1,16 @@
 'use client'
 
 // React Imports
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // Third-party Imports
 import styled from '@emotion/styled'
 
-// Component Imports
-import VuexyLogo from '@core/svg/Logo'
-
-// Config Imports
-import themeConfig from '@configs/themeConfig'
-
 // Hook Imports
 import useVerticalNav from '@menu/hooks/useVerticalNav'
 import { useSettings } from '@core/hooks/useSettings'
+
+// Local fallback image
 import logoImage from '../../../../public/images/MyLogo/SmallLogoHappening.png'
 
 const LogoText = styled.span`
@@ -33,43 +29,54 @@ const LogoText = styled.span`
 `
 
 const Logo = ({ color }) => {
-  // Refs
   const logoTextRef = useRef(null)
-
-  // Hooks
   const { isHovered, transitionDuration, isBreakpointReached } = useVerticalNav()
   const { settings } = useSettings()
- 
-  
 
-  // Vars
   const { layout } = settings
+  const [isImageLoading, setIsImageLoading] = useState(true)
+  const [isTextLoading, setIsTextLoading] = useState(true)
 
   useEffect(() => {
-    if (layout !== 'collapsed') {
-      return
-    }
+    if (layout !== 'collapsed') return
 
-    if (logoTextRef && logoTextRef.current) {
+    if (logoTextRef.current) {
       if (!isBreakpointReached && layout === 'collapsed' && !isHovered) {
-        logoTextRef.current?.classList.add('hidden')
+        logoTextRef.current.classList.add('hidden')
       } else {
         logoTextRef.current.classList.remove('hidden')
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isHovered, layout, isBreakpointReached])
+
+  const imageSrc = settings.data?.icon || logoImage
+
+  useEffect(() => {
+    if (settings.data?.company_name) {
+      setIsTextLoading(false)
+    }
+  }, [settings.data?.company_name])
 
   return (
     <div className='flex items-center'>
-      {/* <VuexyLogo className='text-2xl text-primary' /> */}
-      <img
-        src={settings.data?.icon||logoImage.src}
-        alt='Vuexy Logo'
-        width={60}
-        height={60}
-        className='text-2xl text-primary rounded-2xl'
-      />
+      {/* Logo image */}
+      {isImageLoading && !settings.data?.icon ? (
+        <div className='flex justify-center items-center w-[60px] h-[60px] bg-gray-100 rounded-2xl animate-pulse'>
+          <span className='text-gray-400 text-sm'>...</span>
+        </div>
+      ) : (
+        <img
+          src={imageSrc}
+          alt='Company Logo'
+          width={60}
+          height={60}
+          className='text-2xl text-primary rounded-2xl'
+          onLoad={() => setIsImageLoading(false)}
+          onError={() => setIsImageLoading(false)}
+        />
+      )}
+
+      {/* Company name */}
       <LogoText
         color={color}
         ref={logoTextRef}
@@ -78,11 +85,14 @@ const Logo = ({ color }) => {
         transitionDuration={transitionDuration}
         isBreakpointReached={isBreakpointReached}
       >
-        {settings.data?.company_name ||themeConfig.templateName   }
+        {isTextLoading ? (
+          <span className='block w-28 h-4 bg-gray-100 rounded animate-pulse'></span>
+        ) : (
+          settings.data?.company_name
+        )}
       </LogoText>
     </div>
   )
 }
 
 export default Logo
-//company_name

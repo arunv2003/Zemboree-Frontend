@@ -13,6 +13,7 @@ import areaService from '@/services/location/area.services'
 import bankService from '@/services/business/bank.service'
 import Image from '@/services/imageService'
 import serviceCategoryService from '@/services/business/service/serviceCategory.service'
+import { useSession } from 'next-auth/react'
 
 // Add these constants at the top of your useAddListingForm.js file
 const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -309,20 +310,19 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
             : { url: '', status: '' }
 
 
-    // const getCoverImage = () =>
-    //     typeof coverImage === 'string'
-    //         ? { url: coverImage, status: '' }
-    //         : { url: coverImage?.url ?? '', status: coverImage?.status ?? '' };
-
+  
     const getCoverImage = () =>
         coverImage
             ? { url: coverImage.url ?? '', status: coverImage.status ?? '' }
             : { url: '', status: '' }
 
-
+    const { data: sessionData, status } = useSession()
+    const payload = {
+        categories: sessionData?.user?.categories
+    }
 
     const getServiceCategory = async () => {
-        const res = await serviceCategoryService.getAllServiceCategory()
+        const res = await serviceCategoryService.getEmploryeeSagestedCat(payload)
         setCategoryTree(res.data)
     }
 
@@ -868,7 +868,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
 
     const handleUrlChange = field => e => {
         const value = e.target.value
-        
+
 
         setUrlFormData(prev => ({ ...prev, [field]: value }))
 
@@ -974,7 +974,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         const googleMapValid = validateGoogleMap()
 
         if (!companyValid || !urlValid || !locationValid || !timingValid || !keywordValid || !googleMapValid) return
-        
+
 
         // console.log('image data:', imageData)
         console.log('google data:', googleMapData)
