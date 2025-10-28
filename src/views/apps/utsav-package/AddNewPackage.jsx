@@ -4,8 +4,8 @@ import React, { useEffect, useState, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
-import { ArrowLeft, Plus, X } from 'lucide-react'
-import { Button, Card, MenuItem, Grid, Typography, Box, CircularProgress, IconButton } from '@mui/material'
+import { ArrowLeft, Plus, Trash2, X } from 'lucide-react'
+import { Button, Card, MenuItem, Grid, Typography, Box, CircularProgress, IconButton, TextField } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import createPackageService from '@/services/utsav-packages/utsavPackageService'
 import Image from '@/services/imageService'
@@ -146,8 +146,12 @@ const AddNewPackageForm = ({ data }) => {
     submitData.append('packageValiditydays', formValues.packageValiditydays)
     submitData.append('status', formValues.status.toUpperCase())
     submitData.append('image', formData.image)
+    // submitData.append('offer_price', formValues.offer_price)
+    submitData.append('offer_price', formValues.offer_price) // ✅ Important fix!
+    submitData.append('benefits', benefitsFields.filter(Boolean)) // ✅ New
 
-   
+
+
     submitData.append('chooseVoucherType', JSON.stringify(voucherValues))
     submitData.append('noOfRedeemLimit', JSON.stringify(redeemValues))
 
@@ -161,6 +165,28 @@ const AddNewPackageForm = ({ data }) => {
       console.error('Submit error:', error)
       toast.error(isEditMode ? 'Failed to update package' : 'Failed to create package')
     }
+  }
+
+
+
+
+  // handle fields ✅ Renamed to benefits
+  const [benefitsFields, setBenefitsFields] = useState([''])
+
+  const handleBenefitAddField = () => {
+    setBenefitsFields(prev => [...prev, ''])
+  }
+
+  const handleBenefitRemoveField = index => {
+    const newFields = [...benefitsFields]
+    newFields.splice(index, 1)
+    setBenefitsFields(newFields)
+  }
+
+  const handleBenefitChange = (index, event) => {
+    const newFields = [...benefitsFields]
+    newFields[index] = event.target.value
+    setBenefitsFields(newFields)
   }
 
   return (
@@ -259,6 +285,8 @@ const AddNewPackageForm = ({ data }) => {
                 ))}
               </Grid>
 
+
+
               <Grid item xs={12}>
                 <Box display='flex' justifyContent='flex-end'>
                   <Button
@@ -291,6 +319,16 @@ const AddNewPackageForm = ({ data }) => {
               />
             </Grid>
             <Grid item xs={12} md={6}>
+              <CustomTextField
+                label='Offer Price *'
+                type='number'
+                fullWidth
+                {...register('offer_price', { required: 'Offer Price is required' })}
+                error={!!errors.offer_price}
+                helperText={errors.offer_price?.message}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
               <CustomTextField label='Validity (Days)' type='number' fullWidth {...register('packageValiditydays')} />
             </Grid>
             <Grid item xs={12} md={6}>
@@ -307,6 +345,40 @@ const AddNewPackageForm = ({ data }) => {
                 <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
               </CustomTextField>
             </Grid>
+
+            <Grid item xs={12}>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {benefitsFields.map((value, index) => (
+                  <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <TextField
+                      fullWidth
+                      label={`Benefits ${index + 1}`}
+                      value={value}
+                      onChange={e => handleBenefitChange(index, e)}
+                    />
+                    <IconButton
+                      onClick={() => handleBenefitRemoveField(index)}
+                      aria-label='delete'
+                      color='error'
+                      disabled={benefitsFields.length === 1}
+                    >
+                      <Trash2 size={20} />
+                    </IconButton>
+                  </Box>
+                ))}
+
+                <Button
+                  onClick={handleBenefitAddField}
+                  variant='outlined'
+                  startIcon={<Plus />}
+                  sx={{ width: 'fit-content' }}
+                >
+                  Add Benefit
+                </Button>
+              </Box>
+            </Grid>
+
+
 
             {/* Image Upload */}
             <Grid item xs={12} md={6}>
@@ -337,6 +409,7 @@ const AddNewPackageForm = ({ data }) => {
               )}
               {imageLoader && <CircularProgress size={20} sx={{ mt: 1 }} />}
             </Grid>
+
 
             <Grid item xs={12} textAlign='right'>
               <Button variant='contained' type='submit' disabled={!isValid || imageLoader}>
