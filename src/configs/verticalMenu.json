@@ -65,7 +65,7 @@
     {
         "type": "submenu",
         "label": "Partner",
-        "iconComponent": "FcShop",
+        "iconComponent": "BsShop",
         "permissions": [
             "partner_all_partner:view",
             "partner_update_partner:view",
@@ -223,7 +223,7 @@
     {
         "type": "submenu",
         "label": "Partner Products",
-        "icon": "tabler-box",
+        "icon": "tabler-shopping-cart",
         "permissions": [
             "product_add_update:view",
             "product_master:view"
@@ -1371,7 +1371,7 @@
     {
         "type": "submenu",
         "label": "Premium Listing",
-        "icon": "tabler-currency-rupee",
+        "iconComponent": "GoRocket",
         "permissions": [
             "premium_paid_master:view",
             "premium_paid_listing:view",
@@ -1701,7 +1701,7 @@
     {
         "type": "submenu",
         "label": "Business Enquiry",
-        "icon": "tabler-businessplan",
+        "iconComponent": "BsChatRightDots",
         "permissions": [
             "enquiry_all_enquiry:view",
             "enquiry_enq_distribution:view",
@@ -1749,7 +1749,7 @@
     {
         "type": "submenu",
         "label": "Follow Up",
-        "icon": "tabler-user-check",
+        "iconComponent": "RiChatFollowUpLine",
         "permissions": [
             "follow_up_master:view",
             "follow_up_team:view",

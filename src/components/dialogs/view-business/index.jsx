@@ -217,11 +217,11 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
                             </Grid>
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Created At:</Typography>
-                                <Typography variant='body2'>{data?.createdAt || 'N/A'}</Typography>
+                                <Typography variant='body2'>{new Date(data?.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Kolkata', hour12: true }) || 'N/A'}</Typography>
                             </Grid>
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Updated At:</Typography>
-                                <Typography variant='body2'>{data?.updatedAt || 'N/A'}</Typography>
+                                <Typography variant='body2'>{new Date(data?.updatedAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Kolkata', hour12: true }) || 'N/A'}</Typography>
                             </Grid>
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Created By:</Typography>
@@ -359,13 +359,13 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
                                 <Grid container direction="row" spacing={1}>
                                     {data.paymentOptions?.length > 0 ? (
                                         data.paymentOptions?.map((option, index) =>
-                                        
-                                            (
+
+                                        (
                                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center' key={index}>
                                                 <Typography variant='body2'>{option.name}</Typography>
                                             </Grid>
                                         )
-                                    )
+                                        )
                                     ) : (
                                         <Typography variant='body2' color='text.secondary'>No payment options provided.</Typography>
                                     )}
@@ -557,10 +557,10 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
                             {/* Display Keywords */}
                             {data.keywords.map((keyword, index) => (
                                 // <Grid item xs={12} md={6} key={index}> {/* Changed 'ize' to 'item', added 'index' for key */}
-                                    // <div className='flex-row gap-2 items-center'>
-    
-                                        <Chip key={index} label={keyword} color="primary" variant="filled" />
-                                    // </div>
+                                // <div className='flex-row gap-2 items-center'>
+
+                                <Chip key={index} label={keyword} color="primary" variant="filled" />
+                                // </div>
                                 // </Grid>
                             ))}
                         </Grid>

@@ -115,7 +115,7 @@ const Managekeyword = ({ datas, onSuccess }) => {
   const [subCategory, setSubCategory] = useState()
   const [modalMode, setModalMode] = useState('view')
   const [selectedUser, setSelectedUser] = useState(null)
-  const [selectedKeyword,setSelectedKeyword]=useState()
+  const [selectedKeyword, setSelectedKeyword] = useState()
 
   const [data, setData] = useState(datas || [])
   const [EditModalOpen, setEditModalOpen] = useState(false)
@@ -130,12 +130,12 @@ const Managekeyword = ({ datas, onSuccess }) => {
     subcategory: '',
     name: ''
   })
- 
+
 
   // Update formData when EditSelectedUser changes
   useEffect(() => {
     if (EditSelectedUser) {
-    
+
 
       setFormData({
         category: EditSelectedUser?.category?._id || '',
@@ -163,7 +163,7 @@ const Managekeyword = ({ datas, onSuccess }) => {
   const getSubCategory = async (id) => {
 
     const result = await SubCategory.getByCategoryId(id)
- 
+
     setSubCategory(result.data)
   }
 
@@ -211,13 +211,21 @@ const Managekeyword = ({ datas, onSuccess }) => {
           </Typography>
         )
       }),
+      columnHelper.accessor('parent', {
+        header: 'Parent',
+        cell: ({ row }) => (
+          <Typography className='font-medium' color='text.primary'>
+            {row.original?.parent !== null ? row.original?.parent?.name : 'None'}
+          </Typography>
+        )
+      }),
 
       columnHelper.accessor('totalHits', {
         header: 'Total Hits',
         cell: ({ row }) => <Typography color='text.primary'>{row.original?.keywordTotalHist}</Typography>
       }),
 
-    
+
 
       columnHelper.accessor('actions', {
         header: 'Actions',
@@ -288,19 +296,19 @@ const Managekeyword = ({ datas, onSuccess }) => {
 
   return (
     <Card className='shadow-none mt-0'>
-      
+
       <div className='flex flex-wrap justify-between gap-4 pb-6 px-6'>
         <Grid container xs={12} className='flex items-center justify-between'>
           <CardHeader title='Keyword List' />
         </Grid>
-        
+
         <div className='flex flex-wrap items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
           <DebouncedInput
-          value={globalFilter ?? ''}
-          onChange={value => setGlobalFilter(String(value))}
-          placeholder='Search keyword'
-          className='max-sm:is-full'
-        />
+            value={globalFilter ?? ''}
+            onChange={value => setGlobalFilter(String(value))}
+            placeholder='Search keyword'
+            className='max-sm:is-full'
+          />
           <CustomTextField
             select
             value={table.getState().pagination.pageSize}
@@ -375,7 +383,7 @@ const Managekeyword = ({ datas, onSuccess }) => {
         </DialogCloseButton>
 
         <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
-          <AddMoney  selectedKeyword={selectedKeyword} setModalOpen={setModalOpen}/>
+          <AddMoney selectedKeyword={selectedKeyword} setModalOpen={setModalOpen} />
         </DialogTitle>
       </Dialog>
 

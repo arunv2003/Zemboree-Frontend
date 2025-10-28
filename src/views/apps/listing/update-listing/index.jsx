@@ -517,7 +517,7 @@ const UpdateListingTable = ({ reviewsData }) => {
       <Card>
         <CardContent>
           <Typography variant='h4' gutterBottom align='center' className='py-4'>
-            Update Listing
+            Update Partner
           </Typography>
           {/* <Grid container spacing={4} sx={{ my: 5 }}>
             <Grid size={{ xs: 12, md: 1 }}></Grid>
