@@ -115,7 +115,7 @@ const serviceCategoryService = {
         }
     },
     getEmploryeeSagestedCat: async (categories) => {
-        console.log(categories,"categoriescategoriescategories");
+        // console.log(categories,"categoriescategoriescategories");
         
         const token = sessionStorage.getItem('user_token'); // Get token from session storage
 
