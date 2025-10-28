@@ -68,6 +68,7 @@
         "iconComponent": "FcShop",
         "permissions": [
             "partner_all_partner:view",
+            "partner_all_partner:global_view",
             "partner_update_partner:view",
             "partner_all_partner:add",
             "listing_listing_approval:view",
@@ -81,7 +82,8 @@
                 "label": "All Partner",
                 "href": "/apps/listing/all-listing",
                 "permissions": [
-                    "partner_all_partner:view"
+                    "partner_all_partner:view",
+                     "partner_all_partner:global_view"
                 ]
             },
             {

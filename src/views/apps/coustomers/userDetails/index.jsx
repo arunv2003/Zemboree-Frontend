@@ -59,7 +59,7 @@ const CustomerDetails = ({ customerData, customerId, selectedUser }) => {
   const tabContentList = () => ({
 
     overview: <OverViewTab selectedUser={selectedUser} />,
-    security: <SecurityTab />,
+    security: <SecurityTab selectedUser={selectedUser} />,
     addressBilling: <AddressBillingTab  selectedUser={Id}/>,
     notifications: <NotificationsTab />,
     follow: <FollowTab  selectedUser={Id}/>,

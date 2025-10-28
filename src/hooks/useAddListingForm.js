@@ -310,10 +310,11 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     // setCategory(res.data)
   }
   const { data: sessionData, status } = useSession()
+  console.log(sessionData, "sessionDatasessionData");
 
   // service category
   const getServiceCategory = async () => {
-  
+
 
     const payload = {
       categories: sessionData?.user?.categories
