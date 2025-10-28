@@ -25,15 +25,21 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: 'npm'
 
+      - name: Increase Node.js memory limit
+        run: echo "NODE_OPTIONS=--max-old-space-size=8192" >> $GITHUB_ENV
+
       - name: Install dependencies
         run: npm ci
+
+      - name: Update Browserslist DB
+        run: npx update-browserslist-db@latest
 
       - name: Build the project (if applicable)
         run: npm run build --if-present
 
   deploy:
     needs: build
-    if: github.ref == 'refs/heads/staging' # Or 'main' if you want to deploy on main
+    if: github.ref == 'refs/heads/staging'
     runs-on: ubuntu-latest
 
     steps:
@@ -62,10 +68,8 @@ jobs:
             echo "AUTH_URL=${{ secrets.ENV_AUTH_URL }}" >> .env
             echo "📦 Installing dependencies"
             npm ci
-            # echo "Removing previous build"
-            # rm -r .next
             echo "🔨 Building the project"
             npm run build
             echo "🚀 Starting the application"
-            pm2 restart happening_bazaar_frontend  # replace with your actual PM2 app name
+            pm2 restart happening_bazaar_frontend
           EOF
