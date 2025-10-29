@@ -135,6 +135,10 @@ const AreasListTable = () => {
         header: 'Name',
         cell: ({ row }) => <Typography>{row.original.name}</Typography>
       }),
+      columnHelper.accessor('city.name', {
+        header: 'City',
+        cell: ({ row }) => <Typography>{row.original?.city?.name}</Typography>
+      }),
       columnHelper.accessor('status', {
         header: 'Status',
         cell: ({ row }) => (

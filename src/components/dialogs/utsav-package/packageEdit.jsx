@@ -11,14 +11,15 @@ import {
   MenuItem,
   Typography,
   CircularProgress,
-  IconButton
+  IconButton,
+  TextField
 } from '@mui/material'
 import CustomTextField from '@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 import Image from '@/services/imageService'
 import voucherRoute from '@/services/utsav/voucher'
 import createUtsavPackage from '@/services/utsav-packages/utsavPackageService'
-import { Plus, X } from 'lucide-react'
+import { Plus, Trash2, X } from 'lucide-react'
 
 const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPackage, onSuccess }) => {
   const fileInputRef = useRef(null)
@@ -35,16 +36,18 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
     title: '',
     packageId: '',
     price: '',
+    offer_price: '',
     packageValiditydays: '',
     status: 'ACTIVE',
-    image: ''
+    image: '',
+    benefits: ['']
   })
 
   const getAvailableVouchersForRow = (currentRowId) => {
     const selectedVoucherIds = voucherRows
-      .filter(row => row.id !== currentRowId && row.value) 
+      .filter(row => row.id !== currentRowId && row.value)
       .map(row => row.value)
-    
+
     return voucherTypes.filter(voucher => !selectedVoucherIds.includes(voucher._id))
   }
 
@@ -54,7 +57,7 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
       try {
         setIsLoading(true)
         const res = await voucherRoute.getVoucher()
-       
+
         let vouchers = []
         if (Array.isArray(res)) {
           vouchers = res
@@ -92,24 +95,34 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
         price: utsavPackageEdit.price || '',
         packageValiditydays: utsavPackageEdit.packageValiditydays || '',
         status: utsavPackageEdit.status || 'ACTIVE',
-        image: utsavPackageEdit.image || ''
+        image: utsavPackageEdit.image || '',
+        offer_price: utsavPackageEdit.offer_price || '',
+        benefits: utsavPackageEdit.benefits || []
       })
       setFileName(utsavPackageEdit.image ? 'Current image' : '')
 
-      if (Array.isArray(utsavPackageEdit.chooseVoucherType) && utsavPackageEdit.chooseVoucherType.length > 0) {
-        const voucherRows = utsavPackageEdit.chooseVoucherType.map((voucherId, index) => ({
-          id: Date.now() + index,
-          value: voucherId
-        }))
-        setVoucherRows(voucherRows)
+      if (Array.isArray(utsavPackageEdit.benefits) && utsavPackageEdit.benefits.length > 0) {
+        setBenefitsFields(utsavPackageEdit.benefits)
+      } else {
+        setBenefitsFields([''])
       }
 
-      if (Array.isArray(utsavPackageEdit.noOfRedeemLimit) && utsavPackageEdit.noOfRedeemLimit.length > 0) {
-        const redeemRows = utsavPackageEdit.noOfRedeemLimit.map((limit, index) => ({
-          id: Date.now() + index,
-          value: limit.toString()
-        }))
-        setRedeemRows(redeemRows)
+      if (Array.isArray(utsavPackageEdit.chooseVoucherType)) {
+        setVoucherRows(
+          utsavPackageEdit.chooseVoucherType.map((voucherId, i) => ({
+            id: Date.now() + i,
+            value: voucherId
+          }))
+        )
+      }
+
+      if (Array.isArray(utsavPackageEdit.noOfRedeemLimit)) {
+        setRedeemRows(
+          utsavPackageEdit.noOfRedeemLimit.map((limit, i) => ({
+            id: Date.now() + i,
+            value: limit.toString()
+          }))
+        )
       }
     }
   }, [utsavPackageEdit, voucherTypes])
@@ -172,8 +185,11 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
       ...formData,
       chooseVoucherType: voucherValues,
       noOfRedeemLimit: redeemValues,
-      price: Number(formData.price)
+      price: Number(formData.price),
+      offer_price: Number(formData.offer_price),
+      benefits: benefitsFields.filter(b => b.trim() !== '')
     }
+
 
     try {
       const result = await createUtsavPackage.updatePackage(utsavPackageEdit._id, updatedData)
@@ -189,6 +205,27 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
       toast.error(error?.response?.data?.message || 'Update failed')
     }
   }
+
+
+  // handle fields ✅ Renamed to benefits
+  const [benefitsFields, setBenefitsFields] = useState([''])
+
+  const handleBenefitAddField = () => {
+    setBenefitsFields(prev => [...prev, ''])
+  }
+
+  const handleBenefitRemoveField = index => {
+    const newFields = [...benefitsFields]
+    newFields.splice(index, 1)
+    setBenefitsFields(newFields)
+  }
+
+  const handleBenefitChange = (index, event) => {
+    const newFields = [...benefitsFields]
+    newFields[index] = event.target.value
+    setBenefitsFields(newFields)
+  }
+
 
   return (
     <Card>
@@ -324,6 +361,15 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
             <Grid item xs={12} md={6}>
               <CustomTextField
                 fullWidth
+                label='Offer Price *'
+                type='number'
+                value={formData.offer_price}
+                onChange={e => handleInputChange('offer_price', e.target.value)}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <CustomTextField
+                fullWidth
                 label='Validity (Days)'
                 type='number'
                 value={formData.packageValiditydays}
@@ -342,6 +388,39 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
                 <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
               </CustomTextField>
             </Grid>
+
+            <Grid item xs={12}>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {benefitsFields.map((value, index) => (
+                  <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <TextField
+                      fullWidth
+                      label={`Benefits ${index + 1}`}
+                      value={value}
+                      onChange={e => handleBenefitChange(index, e)}
+                    />
+                    <IconButton
+                      onClick={() => handleBenefitRemoveField(index)}
+                      aria-label='delete'
+                      color='error'
+                      disabled={benefitsFields.length === 1}
+                    >
+                      <Trash2 size={20} />
+                    </IconButton>
+                  </Box>
+                ))}
+
+                <Button
+                  onClick={handleBenefitAddField}
+                  variant='outlined'
+                  startIcon={<Plus />}
+                  sx={{ width: 'fit-content' }}
+                >
+                  Add Benefit
+                </Button>
+              </Box>
+            </Grid>
+
 
             {/* Image */}
             <Grid item xs={12} md={6}>

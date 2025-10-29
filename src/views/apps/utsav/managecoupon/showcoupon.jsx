@@ -142,7 +142,7 @@ function Showcoupon() {
                     <Tab value='1' label='Overview' className='items-start text-left' />
                     {/* <Tab value='2' label='Location' className='items-start text-left' /> */}
                     <Tab value='3' label='Validity' className='items-start text-left' />
-                    <Tab value='4' label='Discounts' className='items-start text-left' />
+                    {/* <Tab value='4' label='Discounts' className='items-start text-left' /> */}
                     <Tab value='5' label='Redeem History' className='items-start text-left' />
                     <Tab value='6' label='Vendor Detail' className='items-start text-left' />
                   </CustomTabList>
@@ -268,7 +268,7 @@ function Showcoupon() {
 
 
                   {/* Discounts */}
-                  <TabPanel value='4'>
+                  {/* <TabPanel value='4'>
                     <Typography className='flex mx-6 mt-0 flex-col' component={'div'}>
                       <p className='m-2'>
                         <span className='font-bold mx-2'>Discount Type:</span> {showcoupon.discountType}
@@ -278,7 +278,7 @@ function Showcoupon() {
                           {(showcoupon?.percentage) ? "Percentage Value:" : "Discount Value:"}</span> {(showcoupon?.fixedvalue) || (`${showcoupon?.percentage}%`) || ""}
                       </p>
                     </Typography>
-                  </TabPanel>
+                  </TabPanel> */}
                   {/* Redeem */}
 
                   <TabPanel value='5'>
