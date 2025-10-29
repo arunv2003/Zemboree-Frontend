@@ -148,7 +148,7 @@ const AddNewPackageForm = ({ data }) => {
     submitData.append('image', formData.image)
     // submitData.append('offer_price', formValues.offer_price)
     submitData.append('offer_price', formValues.offer_price) // ✅ Important fix!
-    submitData.append('benefits', benefitsFields.filter(Boolean)) // ✅ New
+    submitData.append('benefits', JSON.stringify(benefitsFields.filter(Boolean))) // ✅ New
 
 
 
