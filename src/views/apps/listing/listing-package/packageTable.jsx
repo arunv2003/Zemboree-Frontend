@@ -312,7 +312,7 @@ function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
                 <div className='flex justify-between items-center mb-4'>
                     <h3 className='mb-4'>Partner Packages</h3>
                     <div className='flex items-center gap-2 mx-4'>
-                        <Typography variant='body2'>Rows per page:</Typography>
+                      
                         <FormControl size='small' variant='standard'>
                             <Select
                                 value={rowsPerPage}
@@ -364,7 +364,7 @@ function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
                                 </TableSortLabel>
                             </TableCell>
 
-                            <TableCell className='p-2'>
+                            {/* <TableCell className='p-2'>
                                 <TableSortLabel
                                     active={orderBy === 'packageId'}
                                     direction={orderBy === 'packageId' ? order : 'asc'}
@@ -372,7 +372,7 @@ function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
                                 >
                                     Package ID
                                 </TableSortLabel>
-                            </TableCell>
+                            </TableCell> */}
 
                             <TableCell className='p-2'>
                                 <TableSortLabel
@@ -406,7 +406,7 @@ function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
 
                                 <TableCell className='p-2'>{row?.title}</TableCell>
                                 <TableCell className='p-2'>{row?.price}</TableCell>
-                                <TableCell className='p-2'>{row?.packageId}</TableCell>
+                                {/* <TableCell className='p-2'>{row?.packageId}</TableCell> */}
                                 <TableCell className='p-2'>
                                     <Avatar src={row?.image} />
                                 </TableCell>

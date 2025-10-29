@@ -223,9 +223,9 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
                         {variants?.length > 0 ? (
                             variants.map((variant) => (
                                 <TableRow key={variant.id}>
-                                    <TableCell>{variant.combination?.[0]?.optionLabel || 'N/A'}</TableCell>
+                                    <TableCell>{variant?.name|| 'N/A'}</TableCell>
                                     <TableCell>{variant.price || 'N/A'}</TableCell>
-                                    <TableCell>{variant.specialPrice || 'N/A'}</TableCell>
+                                    <TableCell>{variant.happeningPrice || 'N/A'}</TableCell>
                                     <TableCell>{variant.quantity || 'N/A'}</TableCell>
                                     <TableCell>{variant.sku || 'N/A'}</TableCell>
                                     <TableCell>{variant.trackInventory ? 'Yes' : 'No'}</TableCell>

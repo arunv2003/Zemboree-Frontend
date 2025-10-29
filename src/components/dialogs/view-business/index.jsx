@@ -20,6 +20,8 @@ import DialogCloseButton from '../DialogCloseButton'
 import { toast } from 'react-toastify'
 
 const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
+    console.log(data, "datadatadata");
+
     const [activeTab, setActiveTab] = useState(0)
     const [selectedStatus, setSelectedStatus] = useState('');
     const [openPreview, setOpenPreview] = useState(false)
@@ -107,7 +109,7 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
             </DialogCloseButton>
 
             <DialogTitle variant='h4' className='text-center'>
-                Business Details
+                Partner Details
             </DialogTitle>
 
             <DialogContent dividers>
@@ -150,10 +152,10 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Business Category:</Typography>
                                 <Typography variant='body2'>{data.companyInfo.businessCategory?.name || 'N/A'}</Typography>
                             </Grid>
-                            <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
+                            {/* <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Business Subcategory:</Typography>
                                 <Typography variant='body2'>{data.companyInfo.businessSubCategory?.name || 'N/A'}</Typography>
-                            </Grid>
+                            </Grid> */}
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Number Of Employee:</Typography>
                                 <Typography variant='body2'>{data.companyInfo.employeeNumber?.name || 'N/A'}</Typography>
@@ -217,29 +219,67 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
                             </Grid>
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Created At:</Typography>
-                                <Typography variant='body2'>{new Date(data?.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Kolkata', hour12: true }) || 'N/A'}</Typography>
+                                <Typography variant='body2'>
+                                    {data?.createdAt
+                                        ? new Date(data.createdAt).toLocaleString('en-IN', {
+                                            dateStyle: 'medium',
+                                            timeStyle: 'short'
+                                        })
+                                        : 'N/A'}
+                                </Typography>
                             </Grid>
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
-                                <Typography className='font-bold' variant='body1' color='text.secondary'>Updated At:</Typography>
-                                <Typography variant='body2'>{new Date(data?.updatedAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Kolkata', hour12: true }) || 'N/A'}</Typography>
+                                <Typography className='font-bold' variant='body1' color='text.secondary'>
+                                    Updated At:
+                                </Typography>
+                                <Typography variant='body2'>
+                                    {data?.updatedAt
+                                        ? new Date(data.updatedAt).toLocaleString('en-IN', {
+                                            dateStyle: 'medium',
+                                            timeStyle: 'short'
+                                        })
+                                        : 'N/A'}
+                                </Typography>
                             </Grid>
+
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Created By:</Typography>
                                 <Typography variant='body2'>
-                                    {`${data?.createdBy?.firstName || ''} ${data?.createdBy?.lastName || ''}`.trim() || 'N/A'}
+                                    {data?.createdBy
+                                        ? data?.createdBy?.userType === 'ADMIN'
+                                            ? 'ADMIN'
+                                            : data?.createdBy?.userId?.employee_id?.trim() || 'N/A'
+                                        : data?.companyInfo?.companyName || 'N/A'}
                                 </Typography>
+
                             </Grid>
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Updated By:</Typography>
                                 <Typography variant='body2'>
-                                    {`${data?.updatedBy?.firstName || ''} ${data?.updatedBy?.lastName || ''}`.trim() || 'N/A'}
+                                    {/* {`${data?.updatedBy?.firstName || ''} ${data?.updatedBy?.lastName || ''}`.trim() || 'N/A'} */}
                                 </Typography>
+                                <Typography variant='body2'>
+                                    {data?.updatedBy
+                                        ? data?.updatedBy?.userType === 'ADMIN'
+                                            ? 'ADMIN'
+                                            : data?.updatedBy?.userId?.employee_id?.trim() || 'N/A'
+                                        : data?.companyInfo?.companyName || 'N/A'}
+                                </Typography>
+
                             </Grid>
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Approved By:</Typography>
                                 <Typography variant='body2'>
-                                    {`${data?.approvedBy?.firstName || ''} ${data?.approvedBy?.lastName || ''}`.trim() || 'N/A'}
+                                    {/* {`${data?.approvedBy?.firstName || ''} ${data?.approvedBy?.lastName || ''}`.trim() || 'N/A'} */}
                                 </Typography>
+                                <Typography variant="body2">
+                                    {data?.updatedBy
+                                        ? data?.updatedBy?.userType === 'ADMIN'
+                                            ? 'ADMIN'
+                                            : data?.updatedBy?.userId?.employee_id?.trim() || 'N/A'
+                                        : 'N/A'}
+                                </Typography>
+
                             </Grid>
                         </Grid>
                     )}
@@ -427,7 +467,7 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
                                                 <Chip
                                                     label={`Status: ${data.logo.status}`}
                                                     size="small"
-                                                    sx={{ mt: 2, bgcolor: 'grey.200', fontWeight: 500 }}
+                                                    sx={{ mt: 2, fontWeight: 500 }}
                                                 />
                                             )}
                                         </Box>
@@ -474,7 +514,7 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
                                             <Chip
                                                 label={`Status: ${data?.coverImage?.status || 'N/A'}`}
                                                 size="small"
-                                                sx={{ mt: 2, bgcolor: 'grey.200', fontWeight: 500 }}
+                                                sx={{ mt: 2, fontWeight: 500 }}
                                             />
                                         </Box>
                                     ) : (
@@ -538,7 +578,7 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
                                                 <Chip
                                                     label={`Status: ${image.status || 'N/A'}`}
                                                     size="small"
-                                                    sx={{ mt: 1, alignSelf: 'center', bgcolor: 'grey.200', fontWeight: 500 }}
+                                                    sx={{ mt: 1, alignSelf: 'center', fontWeight: 500 }}
                                                 />
                                             </Paper>
                                         ))}
