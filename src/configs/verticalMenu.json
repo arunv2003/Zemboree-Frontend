@@ -65,7 +65,8 @@
     {
         "type": "submenu",
         "label": "Partner",
-        "iconComponent": "FcShop",
+        "icon": "tabler-home-infinity",
+       
         "permissions": [
             "partner_all_partner:view",
             "partner_all_partner:global_view",
@@ -100,6 +101,7 @@
                 "href": "/apps/listing/update-listing",
                 "permissions": [
                     "partner_update_partner:view"
+                    
                 ]
             },
             {
