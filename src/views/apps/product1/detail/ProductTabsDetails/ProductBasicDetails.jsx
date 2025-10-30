@@ -46,23 +46,29 @@ const BasicInfoTab = () => {
 
   // Fetch categories
   const getCategory = async (search) => {
-    try {
-      const res = await ProductCategory.searchCategory(search)
-      const data = res?.data || []
+  try {
+    const res = await ProductCategory.searchCategory(search)
+    console.log(res, "resresresres")
 
-      const withBreadcrumb = data.map(cat => ({
-        ...cat,
-        breadcrumb: [...(cat.parents || []), cat.name].join(' → ')
-      }))
+    const data = res?.data || []
 
-      setAllCategories(data)
-      setCategorySearchResults(withBreadcrumb)
-    } catch (err) {
-      console.error(err)
-      setAllCategories([])
-      setCategorySearchResults([])
-    }
+    const withBreadcrumb = data.map(cat => ({
+      ...cat,
+      breadcrumb: [
+        ...(cat.parents?.map(p => p.name) || []), // ✅ Extract parent names
+        cat.name
+      ].join(' → ')
+    }))
+
+    setAllCategories(data)
+    setCategorySearchResults(withBreadcrumb)
+  } catch (err) {
+    console.error(err)
+    setAllCategories([])
+    setCategorySearchResults([])
   }
+}
+
 
   // Watch searchQuery and fetch categories
   useEffect(() => {
