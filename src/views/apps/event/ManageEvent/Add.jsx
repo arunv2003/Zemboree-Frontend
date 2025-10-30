@@ -192,10 +192,9 @@ function Add() {
                     const file = files[i]
                     const res = await Image.uploadImage({ image: file })
                     if (res.data.url) {
-                        newImages.push({
-                            url: res.data.url,
-                            // name: file.name
-                        })
+                        newImages.push(
+                            res.data.url)
+                        // name: file.name)
                         setGallery_image_public_id(res.data.public_id)
                         setImageUploading(prev => ({ ...prev, gallery_image: false }))
                     }
@@ -498,7 +497,7 @@ function Add() {
                             {formData.gallery_image.map((image, index) => (
                                 <div key={index} className='relative'>
                                     <Paper elevation={3} className='p-2 flex items-center gap-2'>
-                                        <Avatar src={image.url || ''} />
+                                        <Avatar src={image || ''} />
                                         <Typography variant='body2'>
                                             {image.name || ''}
                                         </Typography>
