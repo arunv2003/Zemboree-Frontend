@@ -1,125 +1,144 @@
 'use client'
 import React, { useState } from 'react'
-import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Chip, Avatar } from '@mui/material'
+import {
+    TableRow,
+    Table,
+    TableContainer,
+    TableHead,
+    TableCell,
+    TableSortLabel,
+    TableBody,
+    Typography,
+    Button,
+    FormControl,
+    Select,
+    MenuItem,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
+    Chip,
+    Avatar,
+    Box,
+    InputLabel,
+    IconButton,
+    Grid
+} from '@mui/material'
+import { AddCircleOutline, RemoveCircleOutline } from '@mui/icons-material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '@views/apps/announce/list/pagination'
 import { Pencil, Trash2 } from 'lucide-react'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
-import { Box, InputLabel } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 import Image from '@/services/imageService'
 import ListingPackage from '@/services/listingPackage/PackageService'
 import { useAuth } from '@/contexts/AuthContext'
 
-
-
 const rowsPerPageOptions = [5, 10, 25, 50]
 
 const statusStyle = {
-    ACTIVE: "success",
+    ACTIVE: 'success',
     INACTIVE: 'error'
 }
 
 function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
+    const { hasPermission } = useAuth()
 
-    const { hasPermission } = useAuth();
     const [EditData, setEditData] = useState({
         title: '',
         price: '',
-        packageId: '',
+        discountPrice: '',
+        validity: '',
         image: '',
-        status: 'INACTIVE'
-    });
+        status: 'INACTIVE',
+        features: ['']
+    })
     const [currentPage, setCurrentPage] = useState(1)
     const [rowsPerPage, setRowsPerPage] = useState(10)
-
-    // Edit modal State
     const [Editopen, setEditOpen] = useState(false)
-    const handleEditOpen = (row) => {
-        setEditData(row)
-        setEditOpen(true)
-    }
-    const handleEditClose = () => {
-        setEditOpen(false)
-        setFormErrors({})
-    }
+    const [formErrors, setFormErrors] = useState({})
 
-    // Sorting state
+    // ---------------------- Table Sorting ----------------------
     const [orderBy, setOrderBy] = useState('id')
     const [order, setOrder] = useState('asc')
 
-    const handleRequestSort = (property) => {
+    const handleRequestSort = property => {
         const isAsc = orderBy === property && order === 'asc'
         setOrder(isAsc ? 'desc' : 'asc')
         setOrderBy(property)
     }
 
     const sortedData = [...packages].sort((a, b) => {
-        if (a[orderBy] < b[orderBy]) {
-            return order === 'asc' ? -1 : 1
-        }
-        if (a[orderBy] > b[orderBy]) {
-            return order === 'asc' ? 1 : -1
-        }
+        if (a[orderBy] < b[orderBy]) return order === 'asc' ? -1 : 1
+        if (a[orderBy] > b[orderBy]) return order === 'asc' ? 1 : -1
         return 0
     })
 
-    // pagination
-    const paginatedData = sortedData
-        .slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage)
+    const paginatedData = sortedData.slice(
+        (currentPage - 1) * rowsPerPage,
+        currentPage * rowsPerPage
+    )
 
-    const handleChangeRowsPerPage = (event) => {
+    const handleChangeRowsPerPage = event => {
         setRowsPerPage(parseInt(event.target.value, 10))
         setCurrentPage(1)
     }
 
-    // form error and submit
-    const [formErrors, setFormErrors] = useState({})
-
-    const validateFields = (data) => {
-        let errors = {}
-
-        if (!data.title.trim()) errors.title = 'Title is required'
-        if (!data.price || isNaN(data.price)) errors.price = 'Valid price is required'
-        if (!data.packageId.trim()) errors.packageId = 'Package ID is required'
-        if (!data.image.trim()) errors.image = 'Image URL is required'
-        if (!data.status) errors.status = 'Status is required'
-
-        return errors
+    // ---------------------- Modal Handlers ----------------------
+    const handleEditOpen = row => {
+        setEditData({
+            ...row,
+            features: row.features?.length ? row.features : ['']
+        })
+        setEditOpen(true)
     }
 
+    const handleEditClose = () => {
+        setEditOpen(false)
+        setFormErrors({})
+    }
 
-    const handleInputChange = (e) => {
+    // ---------------------- Form Handlers ----------------------
+    const handleInputChange = e => {
         const { name, value } = e.target
         setEditData(prev => ({
             ...prev,
-            [name]: name === 'price' ? parseFloat(value) || '' : value
+            [name]: name === 'price' || name === 'discountPrice' ? parseFloat(value) || '' : value
         }))
-        // Clear error when user starts typing
         if (formErrors[name]) {
-            setFormErrors(prev => ({
-                ...prev,
-                [name]: ''
-            }))
+            setFormErrors(prev => ({ ...prev, [name]: '' }))
         }
     }
 
-    const handleImageChange = async (e) => {
+    const handleAddFeature = () => {
+        setEditData(prev => ({
+            ...prev,
+            features: [...prev.features, '']
+        }))
+    }
+
+    const handleRemoveFeature = index => {
+        setEditData(prev => ({
+            ...prev,
+            features: prev.features.filter((_, i) => i !== index)
+        }))
+    }
+
+    const handleFeatureChange = (index, value) => {
+        const updated = [...EditData.features]
+        updated[index] = value
+        setEditData(prev => ({ ...prev, features: updated }))
+    }
+
+    const handleImageChange = async e => {
         const { files } = e.target
         if (!files[0]) return
-
         try {
             const imageData = { image: files[0] }
             const result = await Image.uploadImage(imageData)
-
             if (result.data.url) {
-                setEditData(prev => ({
-                    ...prev,
-                    image: result.data.url
-                }))
-
-                // Clear error when file is selected
+                setEditData(prev => ({ ...prev, image: result.data.url }))
                 if (formErrors.image) {
                     setFormErrors(prev => ({ ...prev, image: '' }))
                 }
@@ -130,44 +149,56 @@ function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
         }
     }
 
+    // ---------------------- Validation ----------------------
+    const validateFields = data => {
+        let errors = {}
+        if (!data.title.trim()) errors.title = 'Title is required'
+        if (!data.price || isNaN(data.price)) errors.price = 'Valid price is required'
+        if (!data.discountPrice && data.discountPrice !== 0)
+            errors.discountPrice = 'Discount price is required'
+        if (!data.validity || isNaN(data.validity))
+            errors.validity = 'Valid validity (days) is required'
+        if (!data.image.trim()) errors.image = 'Image is required'
+        if (!data.status) errors.status = 'Status is required'
+        if (!data.features.length || data.features.some(f => !f.trim()))
+            errors.features = 'At least one feature is required'
+        return errors
+    }
 
-
+    // ---------------------- Submit ----------------------
     const handleSubmit = async () => {
-        const errors = validateFields(EditData);
+        const errors = validateFields(EditData)
         if (Object.keys(errors).length > 0) {
-            setFormErrors(errors);
-            toast.error('Please fill all required fields');
-            return;
+            setFormErrors(errors)
+            toast.error('Please fill all required fields')
+            return
         }
-
         try {
-            const response = await ListingPackage.update(EditData._id, EditData);
-            toast.success('Package updated successfully');
-            handleEditClose();
-            GetPackageFun();
-            // refresh table data if needed
+            await ListingPackage.update(EditData._id, EditData)
+            toast.success('Package updated successfully')
+            handleEditClose()
+            GetPackageFun()
         } catch (error) {
-            toast.error(error?.response?.data?.message || 'Failed to update package');
-            console.error(error);
+            toast.error(error?.response?.data?.message || 'Failed to update package')
+            console.error(error)
         }
     }
 
-    const handleDelete = async (id) => {
-        // if (!confirm('Are you sure you want to delete this package?')) return;
-
+    // ---------------------- Delete ----------------------
+    const handleDelete = async id => {
         try {
-            const res = await ListingPackage.delete(id);
-            toast.success(res.message || 'Package deleted successfully');
-            GetPackageFun();
-            // refresh table data if needed
+            const res = await ListingPackage.delete(id)
+            toast.success(res.message || 'Package deleted successfully')
+            GetPackageFun()
         } catch (error) {
-            toast.error(error?.response?.data?.message || 'Failed to delete package');
-            console.error(error);
+            toast.error(error?.response?.data?.message || 'Failed to delete package')
+            console.error(error)
         }
     }
 
     return (
         <div>
+            {/* ---------------------- Edit Dialog ---------------------- */}
             <Dialog
                 onClose={handleEditClose}
                 aria-labelledby='customized-dialog-title'
@@ -183,116 +214,148 @@ function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
                         <i className='tabler-x' />
                     </DialogCloseButton>
                 </DialogTitle>
+
                 <DialogContent>
-
-
                     <Box sx={{ pt: 2 }}>
-                        {/* Title Input */}
+                        {/* Title */}
                         <CustomTextField
-                            className="w-full"
-                            name="title"
-                            label="Title"
+                            fullWidth
+                            name='title'
+                            label='Title'
                             onChange={handleInputChange}
                             value={EditData.title}
-                            variant="outlined"
+                            variant='outlined'
                             error={!!formErrors.title}
                             helperText={formErrors.title}
                             sx={{ mb: 3 }}
                         />
 
-                        {/* Price Input */}
+                        {/* Price */}
                         <CustomTextField
-                            className="w-full"
-                            name="price"
-                            label="Price"
-                            type="number"
-                            onChange={(e) => {
-                                const value = e.target.value;
-                                if (value === '' || Number(value) >= 0) {
-                                    handleInputChange(e);
-                                }
-                            }}
+                            fullWidth
+                            name='price'
+                            label='Price'
+                            type='number'
+                            onChange={handleInputChange}
                             value={EditData.price}
-                            variant="outlined"
+                            variant='outlined'
                             error={!!formErrors.price}
                             helperText={formErrors.price}
                             sx={{ mb: 3 }}
-                            inputProps={{ min: 0 }}
                         />
 
-                        {/* Package ID Input */}
+                        {/* Discount Price */}
                         <CustomTextField
-                            className="w-full"
-                            name="packageId"
-                            label="Package ID"
+                            fullWidth
+                            name='discountPrice'
+                            label='Discount Price'
+                            type='number'
                             onChange={handleInputChange}
-                            value={EditData.packageId}
-                            variant="outlined"
-                            error={!!formErrors.packageId}
-                            helperText={formErrors.packageId}
+                            value={EditData.discountPrice}
+                            variant='outlined'
+                            error={!!formErrors.discountPrice}
+                            helperText={formErrors.discountPrice}
                             sx={{ mb: 3 }}
                         />
 
-                        {/* Image URL Input */}
+                        {/* Validity */}
+                        <CustomTextField
+                            fullWidth
+                            name='validity'
+                            label='Validity (days)'
+                            type='number'
+                            onChange={handleInputChange}
+                            value={EditData.validity}
+                            variant='outlined'
+                            error={!!formErrors.validity}
+                            helperText={formErrors.validity}
+                            sx={{ mb: 3 }}
+                        />
+
+                        {/* Features */}
+                        <Box sx={{ mb: 3 }}>
+                            <Typography variant='body2' sx={{ mb: 1 }}>
+                                Features
+                            </Typography>
+                            {EditData.features.map((feature, index) => (
+                                <Grid container spacing={1} alignItems='center' key={index} sx={{ mb: 1 }}>
+                                    <Grid item xs={11}>
+                                        <CustomTextField
+                                            fullWidth
+                                            label={`Feature ${index + 1}`}
+                                            value={feature}
+                                            onChange={e => handleFeatureChange(index, e.target.value)}
+                                            variant='outlined'
+                                        />
+                                    </Grid>
+                                    <Grid item xs={1}>
+                                        {index === EditData.features.length - 1 ? (
+                                            <IconButton color='primary' onClick={handleAddFeature}>
+                                                <AddCircleOutline />
+                                            </IconButton>
+                                        ) : (
+                                            <IconButton color='error' onClick={() => handleRemoveFeature(index)}>
+                                                <RemoveCircleOutline />
+                                            </IconButton>
+                                        )}
+                                    </Grid>
+                                </Grid>
+                            ))}
+                            {formErrors.features && (
+                                <Typography variant='caption' color='error'>
+                                    {formErrors.features}
+                                </Typography>
+                            )}
+                        </Box>
+
+                        {/* Image */}
                         <div className='my-2'>
                             <label htmlFor='image' className='text-sm'>
                                 Image
                             </label>
                             <div>
-                                <Button
-                                    variant='outlined'
-                                    component='label'
-                                    className='w-full'
-                                    sx={{ mb: 3 }}
-                                >
+                                <Button variant='outlined' component='label' className='w-full' sx={{ mb: 3 }}>
                                     Upload File
                                     <input
                                         type='file'
                                         hidden
                                         name='image'
                                         onChange={handleImageChange}
-                                        key={EditData.image ? 'file-selected' : 'file-empty'}
-                                        accept="image/*"
+                                        accept='image/*'
                                     />
                                 </Button>
-                                {EditData.image && (
-                                    <Typography variant='body2' className='mt-2 text-green-700 truncate'>
-                                        <Avatar src={EditData.image} />
-                                    </Typography>
-                                )}
+                                {EditData.image && <Avatar src={EditData.image} sx={{ width: 56, height: 56 }} />}
                                 {formErrors.image && (
-                                    <Typography variant='body2' color="error">
+                                    <Typography variant='body2' color='error'>
                                         {formErrors.image}
                                     </Typography>
                                 )}
                             </div>
                         </div>
 
-                        {/* Status Selection */}
-                        <Box width="100%" mb={3}>
+                        {/* Status */}
+                        <Box width='100%' mb={3}>
                             <FormControl fullWidth error={!!formErrors.status}>
                                 <InputLabel>Status</InputLabel>
                                 <Select
-                                    name="status"
+                                    name='status'
                                     value={EditData.status || ''}
                                     onChange={handleInputChange}
-                                    label="Status"
+                                    label='Status'
                                 >
-                                    <MenuItem value="ACTIVE">ACTIVE</MenuItem>
-                                    <MenuItem value="INACTIVE">INACTIVE</MenuItem>
+                                    <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                                    <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
                                 </Select>
                                 {formErrors.status && (
-                                    <Typography variant="caption" color="error">
+                                    <Typography variant='caption' color='error'>
                                         {formErrors.status}
                                     </Typography>
                                 )}
                             </FormControl>
                         </Box>
-
                     </Box>
-
-
                 </DialogContent>
+
                 <DialogActions>
                     {hasPermission('partner_packages:edit') && (
                         <Button onClick={handleSubmit} variant='contained'>
@@ -305,14 +368,11 @@ function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
                 </DialogActions>
             </Dialog>
 
-
-
-            {/* table */}
+            {/* ---------------------- Table ---------------------- */}
             <TableContainer className='shadow p-6'>
                 <div className='flex justify-between items-center mb-4'>
                     <h3 className='mb-4'>Partner Packages</h3>
                     <div className='flex items-center gap-2 mx-4'>
-                      
                         <FormControl size='small' variant='standard'>
                             <Select
                                 value={rowsPerPage}
@@ -327,23 +387,17 @@ function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        {hasPermission('partner_packages:add') && <Button variant='contained' onClick={handleClickOpen}>Add Package</Button>}
-                        {/* <Button variant='contained' onClick={handleClickOpen}>Add Package</Button> */}
+                        {hasPermission('partner_packages:add') && (
+                            <Button variant='contained' onClick={handleClickOpen}>
+                                Add Package
+                            </Button>
+                        )}
                     </div>
                 </div>
+
                 <Table className={tableStyles.table}>
                     <TableHead>
                         <TableRow>
-                            {/* <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === '_id'}
-                                    direction={orderBy === '_id' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('_id')}
-                                >
-                                    ID
-                                </TableSortLabel>
-                            </TableCell> */}
-
                             <TableCell className='p-2'>
                                 <TableSortLabel
                                     active={orderBy === 'title'}
@@ -364,15 +418,25 @@ function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
                                 </TableSortLabel>
                             </TableCell>
 
-                            {/* <TableCell className='p-2'>
+                            <TableCell className='p-2'>
                                 <TableSortLabel
-                                    active={orderBy === 'packageId'}
-                                    direction={orderBy === 'packageId' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('packageId')}
+                                    active={orderBy === 'discountPrice'}
+                                    direction={orderBy === 'discountPrice' ? order : 'asc'}
+                                    onClick={() => handleRequestSort('discountPrice')}
                                 >
-                                    Package ID
+                                    Discount Price
                                 </TableSortLabel>
-                            </TableCell> */}
+                            </TableCell>
+
+                            <TableCell className='p-2'>
+                                <TableSortLabel
+                                    active={orderBy === 'validity'}
+                                    direction={orderBy === 'validity' ? order : 'asc'}
+                                    onClick={() => handleRequestSort('validity')}
+                                >
+                                    Validity
+                                </TableSortLabel>
+                            </TableCell>
 
                             <TableCell className='p-2'>
                                 <TableSortLabel
@@ -397,21 +461,25 @@ function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
                             <TableCell className='p-2'>Action</TableCell>
                         </TableRow>
                     </TableHead>
-                    <TableBody>
-                        {paginatedData.map((row) => (
-                            <TableRow key={row._id} className='border-b'>
-                                {/* <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                    <div className='font-medium'>{row._id}</div>
-                                </TableCell> */}
 
-                                <TableCell className='p-2'>{row?.title}</TableCell>
-                                <TableCell className='p-2'>{row?.price}</TableCell>
-                                {/* <TableCell className='p-2'>{row?.packageId}</TableCell> */}
+                    <TableBody>
+                        {paginatedData.map(row => (
+                            <TableRow key={row._id} className='border-b'>
+                                <TableCell className='p-2'>{row.title}</TableCell>
+                                <TableCell className='p-2'>₹ {row.price}</TableCell>
+                                <TableCell className='p-2'>₹ {row.discountPrice}</TableCell>
+                                <TableCell className='p-2'>{row.validity} days</TableCell>
                                 <TableCell className='p-2'>
-                                    <Avatar src={row?.image} />
+                                    <Avatar src={row.image} />
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    <Chip label={row?.status} variant='tonal' color={statusStyle[row?.status]} size='small' /></TableCell>
+                                    <Chip
+                                        label={row.status}
+                                        variant='tonal'
+                                        color={statusStyle[row.status]}
+                                        size='small'
+                                    />
+                                </TableCell>
                                 <TableCell className='p-2'>
                                     {hasPermission('partner_packages:edit') && (
                                         <Pencil
@@ -423,7 +491,8 @@ function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
                                         <Trash2
                                             onClick={() => handleDelete(row._id)}
                                             className='text-red-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                        />)}
+                                        />
+                                    )}
                                 </TableCell>
                             </TableRow>
                         ))}
@@ -432,7 +501,8 @@ function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
 
                 <div className='flex flex-col sm:flex-row justify-between items-center m-4 gap-4'>
                     <Typography variant='body2' className='text-gray-600'>
-                        Showing {(currentPage - 1) * rowsPerPage + 1}–{Math.min(currentPage * rowsPerPage, packages.length)} of {packages.length} entries
+                        Showing {(currentPage - 1) * rowsPerPage + 1}–
+                        {Math.min(currentPage * rowsPerPage, packages.length)} of {packages.length} entries
                     </Typography>
                     <PaginationRounded
                         count={Math.ceil(packages.length / rowsPerPage)}
@@ -441,7 +511,7 @@ function PackageTable({ handleClickOpen, packages, GetPackageFun }) {
                     />
                 </div>
             </TableContainer>
-        </div >
+        </div>
     )
 }
 
