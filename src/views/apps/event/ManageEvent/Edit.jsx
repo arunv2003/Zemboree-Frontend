@@ -460,7 +460,7 @@ function Show() {
                         <Button
                             variant='outlined'
                             component='label'
-                            className='w-96'
+                            className='lg:w-96 sm:w-52 md:w-80 w-50'
                         >
                             Upload Thumbnail Image
                             <input
@@ -510,7 +510,7 @@ function Show() {
                         <Button
                             variant='outlined'
                             component='label'
-                            className='w-96'
+                            className='lg:w-96 sm:w-52 md:w-80 w-50'
                         >
                             Upload Gallery Images
                             <input
@@ -579,128 +579,117 @@ function Show() {
                     </FormControl>
 
                     <Grid container spacing={2} mt={2}>
-                        {formData.dateType === 'single' && (
-                            <div className='flex flex-col gap-2 border-2 border-gray-300 p-4  rounded-md '>
-                                {/* <FormControl fullWidth>
-                                    <FormLabel>Countdown Status</FormLabel>
-                                    <RadioGroup
-                                        row
-                                        value={formData.countdownStatus}
-                                        name="countdownStatus"
-                                        onChange={handleInputChange}
-                                    >
-                                        <FormControlLabel
-                                            value="ACTIVE"
-                                            control={<Radio />}
-                                            label="ACTIVE"
-                                        />
-                                        <FormControlLabel
-                                            value="INACTIVE"
-                                            control={<Radio />}
-                                            label="INACTIVE"
-                                        />
-                                    </RadioGroup>
-                                </FormControl> */}
+                        {/* --- Single Date Type --- */}
+                        {formData.dateType === "single" && (
+                            <Grid item xs={12} lg={10}>
+                                <div className="flex flex-col gap-4 border-2 border-gray-300 p-4 rounded-md">
+                                    <Grid container spacing={2}>
+                                        <Grid item xs={12} md={6}>
+                                            <AppReactDatepicker
+                                                showTimeSelect
+                                                timeFormat="HH:mm"
+                                                timeIntervals={15}
+                                                selected={formData?.startDateTime}
+                                                onChange={(date) =>
+                                                    setFormData((prev) => ({ ...prev, startDateTime: date }))
+                                                }
+                                                customInput={<CustomTextField label="Start Date & Time" fullWidth />}
+                                                dateFormat="dd/MM/yyyy h:mm aa"
+                                                minDate={new Date()}
+                                            />
+                                        </Grid>
 
-                                <div className='flex justify-between gap-2'>
-                                    <Grid item xs={12} lg={6}>
-                                        <AppReactDatepicker
-                                            showTimeSelect
-                                            className='w-96'
-                                            timeFormat="HH:mm"
-                                            timeIntervals={15}
-                                            selected={
-                                                formData.startDateTime && !isNaN(new Date(formData.startDateTime))
-                                                    ? new Date(formData.startDateTime)
-                                                    : null
-                                            }
-                                            onChange={(date) => setFormData(prev => ({ ...prev, startDateTime: date }))}
-                                            customInput={<CustomTextField label="Start Date & Time" fullWidth />}
-                                            dateFormat="MM/dd/yyyy h:mm aa"
-                                        />
-
-                                    </Grid>
-
-                                    <Grid item xs={12} lg={6}>
-                                        <AppReactDatepicker
-                                            showTimeSelect
-                                            className='w-96 mx-3'
-                                            timeFormat="HH:mm"
-                                            timeIntervals={15}
-                                            selected={
-                                                formData.endDateTime instanceof Date && !isNaN(formData.endDateTime)
-                                                    ? formData.endDateTime
-                                                    : null
-                                            }
-                                            onChange={(date) => setFormData(prev => ({ ...prev, endDateTime: date }))}
-                                            customInput={<CustomTextField label="End Date & Time" fullWidth />}
-                                            dateFormat="MM/dd/yyyy h:mm aa"
-                                        />
+                                        <Grid item xs={12} md={6}>
+                                            <AppReactDatepicker
+                                                showTimeSelect
+                                                timeFormat="HH:mm"
+                                                timeIntervals={15}
+                                                selected={formData.endDateTime}
+                                                onChange={(date) =>
+                                                    setFormData((prev) => ({ ...prev, endDateTime: date }))
+                                                }
+                                                customInput={<CustomTextField label="End Date & Time" fullWidth />}
+                                                dateFormat="dd/MM/yyyy h:mm aa"
+                                                minDate={new Date()}
+                                            />
+                                        </Grid>
                                     </Grid>
                                 </div>
-                            </div>
+                            </Grid>
                         )}
 
-                        {formData.dateType === 'multiple' && (
+                        {/* --- Multiple Date Type --- */}
+                        {formData.dateType === "multiple" && (
                             <>
                                 {formData.startDateTime.map((startDate, index) => (
-                                    <Grid container spacing={2} key={index} mb={2}>
-                                        <div className='flex flex-row mt-2 border-2 border-gray-300 p-4 rounded-md '>
-                                            {/* <AppReactDatepicker */}
-                                            <AppReactDatepicker
-                                                showTimeSelect
-                                                timeFormat="HH:mm"
-                                                className='w-96 mx-2'
-                                                timeIntervals={15}
-                                                selected={
-                                                    startDate && !isNaN(new Date(startDate))
-                                                        ? new Date(startDate)
-                                                        : null
-                                                }
-                                                onChange={(date) => {
-                                                    const updatedStart = [...formData.startDateTime];
-                                                    updatedStart[index] = date;
-                                                    setFormData(prev => ({ ...prev, startDateTime: updatedStart }));
-                                                }}
-                                                customInput={<CustomTextField label={`Start Date And Time ${index + 1}`} fullWidth />}
-                                                dateFormat="MM/dd/yyyy h:mm aa"
-                                            />
+                                    <Grid item xs={12} lg={10} key={index}>
+                                        <div className="flex flex-col gap-4 border-2 border-gray-300 p-4 rounded-md">
+                                            <Grid container spacing={2}>
+                                                <Grid item xs={12} md={6}>
+                                                    <AppReactDatepicker
+                                                        showTimeSelect
+                                                        timeFormat="HH:mm"
+                                                        timeIntervals={15}
+                                                        selected={startDate}
+                                                        onChange={(date) => {
+                                                            const updatedStart = [...formData.startDateTime];
+                                                            updatedStart[index] = date;
+                                                            setFormData((prev) => ({
+                                                                ...prev,
+                                                                startDateTime: updatedStart,
+                                                            }));
+                                                        }}
+                                                        customInput={
+                                                            <CustomTextField
+                                                                label={`Start Date & Time ${index + 1}`}
+                                                                fullWidth
+                                                            />
+                                                        }
+                                                        dateFormat="dd/MM/yyyy h:mm aa"
+                                                        minDate={new Date()}
+                                                    />
+                                                </Grid>
 
-
-
-                                            <AppReactDatepicker
-                                                showTimeSelect
-                                                timeFormat="HH:mm"
-                                                className='w-96 mx-6'
-                                                timeIntervals={15}
-                                                selected={
-                                                    formData.endDateTime[index] instanceof Date && !isNaN(formData.endDateTime[index])
-                                                        ? formData.endDateTime[index]
-                                                        : null
-                                                }
-                                                onChange={(date) => {
-                                                    const updatedEnd = [...formData.endDateTime];
-                                                    updatedEnd[index] = date;
-                                                    setFormData(prev => ({ ...prev, endDateTime: updatedEnd }));
-                                                }}
-                                                customInput={<CustomTextField label={`End Date And Time ${index + 1}`} fullWidth />}
-                                                dateFormat="MM/dd/yyyy h:mm aa"
-                                            />
-
+                                                <Grid item xs={12} md={6}>
+                                                    <AppReactDatepicker
+                                                        showTimeSelect
+                                                        timeFormat="HH:mm"
+                                                        timeIntervals={15}
+                                                        selected={formData.endDateTime[index]}
+                                                        onChange={(date) => {
+                                                            const updatedEnd = [...formData.endDateTime];
+                                                            updatedEnd[index] = date;
+                                                            setFormData((prev) => ({
+                                                                ...prev,
+                                                                endDateTime: updatedEnd,
+                                                            }));
+                                                        }}
+                                                        customInput={
+                                                            <CustomTextField
+                                                                label={`End Date & Time ${index + 1}`}
+                                                                fullWidth
+                                                            />
+                                                        }
+                                                        dateFormat="dd/MM/yyyy h:mm aa"
+                                                        minDate={new Date()}
+                                                    />
+                                                </Grid>
+                                            </Grid>
                                         </div>
                                     </Grid>
                                 ))}
-                                <div className='flex flex-col gap-2'>
-                                    <div className='flex gap-2'>
+
+                                {/* Add/Remove Buttons */}
+                                <Grid item xs={12}>
+                                    <div className="flex flex-wrap gap-3 mt-2">
                                         <Button
-                                            variant='outlined'
-                                            className='w-18 h-10'
+                                            variant="outlined"
                                             onClick={() => {
-                                                setFormData(prev => ({
+                                                setFormData((prev) => ({
                                                     ...prev,
                                                     startDateTime: [...prev.startDateTime, new Date()],
-                                                    endDateTime: [...prev.endDateTime, new Date()]
-                                                }))
+                                                    endDateTime: [...prev.endDateTime, new Date()],
+                                                }));
                                             }}
                                         >
                                             + Add Date Set
@@ -708,61 +697,63 @@ function Show() {
 
                                         {formData.startDateTime.length > 1 && (
                                             <Button
-                                                variant='outlined'
-                                                color='error'
-                                                className='w-18 h-10'
+                                                variant="outlined"
+                                                color="error"
                                                 onClick={() => {
-                                                    setFormData(prev => ({
+                                                    setFormData((prev) => ({
                                                         ...prev,
                                                         startDateTime: prev.startDateTime.slice(0, -1),
-                                                        endDateTime: prev.endDateTime.slice(0, -1)
-                                                    }))
+                                                        endDateTime: prev.endDateTime.slice(0, -1),
+                                                    }));
                                                 }}
                                             >
                                                 - Remove Last
                                             </Button>
                                         )}
                                     </div>
-                                </div>
+                                </Grid>
                             </>
                         )}
                     </Grid>
-                </Box>
 
-                <div className='flex flex-row gap-2 mx-2 '>
+
+                </Box>
+                <div className="flex flex-wrap gap-4 justify-between m-2 w-full sm:flex-nowrap">
+                    {/* Is Feature */}
                     <CustomTextField
                         select
-                        className='w-96'
-                        name='is_feature'
-                        label='Is Feature'
+                        className="w-full sm:w-[33%] lg:w-[33%] md:w-[33%]"
+                        name="is_feature"
+                        label="Is Feature"
                         value={formData.is_feature || ''}
                         onChange={handleInputChange}
                         error={!!formErrors.is_feature}
                         helperText={formErrors.is_feature}
                     >
-                        <MenuItem value='Yes'>Yes</MenuItem>
-                        <MenuItem value='No'>No</MenuItem>
+                        <MenuItem value="Yes">Yes</MenuItem>
+                        <MenuItem value="No">No</MenuItem>
                     </CustomTextField>
 
+                    {/* Show In Upcoming Event */}
                     <CustomTextField
                         select
-                        className='w-96'
-                        name='upcoming_event'
-                        label='Show In Upcoming Event'
+                        className="w-full sm:w-[33%] lg:w-[33%] md:w-[33%]"
+                        name="upcoming_event"
+                        label="Show In Upcoming Event"
                         value={formData.upcoming_event || ''}
                         onChange={handleInputChange}
                         error={!!formErrors.upcoming_event}
                         helperText={formErrors.upcoming_event}
                     >
-                        <MenuItem value='Yes'>Yes</MenuItem>
-                        <MenuItem value='No'>No</MenuItem>
+                        <MenuItem value="Yes">Yes</MenuItem>
+                        <MenuItem value="No">No</MenuItem>
                     </CustomTextField>
 
+                    {/* Organizer/Vendor Autocomplete */}
                     <Autocomplete
-                        className="w-96"
+                        className="w-full sm:w-[33%] lg:w-[33%] md:w-[33%]"
                         freeSolo
                         options={SearchData}
-                        value={formData.organizer || null}
                         filterOptions={(options, state) => {
                             const input = state.inputValue.toLowerCase();
                             return options.filter((option) => {
@@ -777,9 +768,9 @@ function Show() {
                             });
                         }}
                         getOptionLabel={(option) =>
-                            option?.companyInfo?.companyName ||
-                            option?.vendorId ||
-                            option?.contactInfo?.phoneNo ||
+                            option.companyInfo?.companyName ||
+                            option.vendorId ||
+                            option.contactInfo?.phoneNo ||
                             ''
                         }
                         onInputChange={(event, newInputValue) => {
@@ -787,23 +778,17 @@ function Show() {
                             handleSearch(newInputValue);
                         }}
                         onChange={(event, newValue) => {
-                            if (newValue) {
+                            if (newValue && newValue._id) {
                                 setFormData((prev) => ({
                                     ...prev,
-                                    organizer: newValue   // 👈 poora object store
+                                    organizer: newValue._id,
                                 }));
                                 setFormErrors((prev) => ({ ...prev, organizer: '' }));
-                            } else {
-                                setFormData((prev) => ({
-                                    ...prev,
-                                    organizer: null
-                                }));
                             }
                         }}
                         renderInput={(params) => (
                             <CustomTextField
                                 {...params}
-                                className="w-96 mx-4"
                                 label="Search Organizer/Vendor"
                                 variant="outlined"
                                 placeholder="Type at least 3 characters"
@@ -813,17 +798,18 @@ function Show() {
                         )}
                         renderOption={(props, option) => (
                             <li {...props} key={option._id}>
-                                {option.companyInfo?.companyName} - {option.vendorId} - {option.contactInfo?.phoneNo}
+                                {option.companyInfo?.companyName} - {option.vendorId} -{' '}
+                                {option.contactInfo?.phoneNo}
                             </li>
                         )}
                         noOptionsText={
                             inputValue.length < 3
-                                ? "Type at least 3 characters to search"
-                                : "No Organizer/Vendor found"
+                                ? 'Type at least 3 characters to search'
+                                : 'No Organizer/Vendor found'
                         }
                     />
-
                 </div>
+
 
                 {/* <FormControl className='w-96 mx-2'>
                     <FormLabel>Attendees</FormLabel>
@@ -847,11 +833,12 @@ function Show() {
                 </FormControl> */}
 
 
-                <div className='flex flex-row gap-2 flex-wrap '>
 
-                    <div className='border border-2-BackgroundPaper rounded p-2 w-96 mx-2'>
+                <div className='flex flex-row gap-2 flex-wrap sm:flex-nowrap '>
 
-                        <FormControl className='w-96  border-2'>
+                    <div className='border border-2-BackgroundPaper rounded p-2 w-full sm:w-[33%] lg:w-[33%] md:w-[33%]  mx-2'>
+
+                        <FormControl className="w-full sm:w-[33%] lg:w-[33%] md:w-[33%] mx-2 border-2">
                             <FormLabel>Attendees</FormLabel>
                             <RadioGroup
                                 row
@@ -875,7 +862,7 @@ function Show() {
 
                     {formData.dateType === 'single' && (
 
-                        <div className=' p-2 border border-2-BackgroundPaper rounded w-96'>
+                        <div className=' p-2 border border-2-BackgroundPaper rounded w-full sm:w-[33%] lg:w-[33%] md:w-[33%] '>
                             <FormControl fullWidth>
                                 <FormLabel>Countdown Status</FormLabel>
                                 <RadioGroup
@@ -899,6 +886,7 @@ function Show() {
                         </div>
                     )}
                 </div>
+
 
 
                 <Typography variant="h5" className='ml-2' mb={3} fontWeight="bold">
@@ -985,32 +973,34 @@ function Show() {
 
                         <Autocomplete
                             multiple
-                            options={artists.filter(artist => artist.status === 'ACTIVE')}
+                            options={artists.filter(lang => lang.status === 'ACTIVE')}
                             className="w-96 mx-2"
-                            value={formData.artists || []}
+                            value={artists.filter((artist) =>
+                                formData.artists.includes(artist._id)
+                            )}
                             inputValue={inputValueArtist}
                             onInputChange={(event, newInputValue, reason) => {
                                 if (reason !== 'reset') {
-                                    setInputValueArtist(newInputValue);
+                                    setInputValueArtist(newInputValue)
                                 }
                             }}
                             onChange={(e, newValue) =>
                                 setFormData((prev) => ({
                                     ...prev,
-                                    artists: newValue
+                                    artists: newValue.map((artist) => artist._id),
                                 }))
                             }
                             getOptionLabel={(option) => option.name}
                             isOptionEqualToValue={(option, value) => option._id === value._id}
                             filterOptions={(options, { inputValue }) => {
-                                if (inputValue.length < 3) return [];
-                                const searchValue = inputValue.toLowerCase();
+                                if (inputValue.length < 3) return []
+                                const searchValue = inputValue.toLowerCase()
                                 return options.filter((option) =>
                                     option.name.toLowerCase().includes(searchValue)
-                                );
+                                )
                             }}
                             noOptionsText={
-                                inputValueArtist.length < 3
+                                inputValue.length < 3
                                     ? 'Type at least 3 characters to search'
                                     : 'No options found'
                             }
@@ -1027,8 +1017,10 @@ function Show() {
                             )}
                             renderTags={(selected, getTagProps) =>
                                 selected.map((option, index) => {
-                                    const { key, ...tagProps } = getTagProps({ index });
-                                    return <Chip key={key} label={option.name} {...tagProps} />;
+                                    const { key, ...tagProps } = getTagProps({ index })
+                                    return (
+                                        <Chip key={key} label={option.name} {...tagProps} />
+                                    )
                                 })
                             }
                         />
@@ -1039,25 +1031,30 @@ function Show() {
                             multiple
                             options={languages.filter(lang => lang.status === 'ACTIVE')}
                             className="w-96"
-                            value={formData.languages || []}
+                            // value={formData.languages}
+                            value={languages.filter((language) =>
+                                formData.languages.includes(language._id)
+                            )}
                             inputValue={inputValueLanguage}
                             onInputChange={(event, newInputValue, reason) => {
-                                if (reason !== 'reset') setInputValueLanguage(newInputValue);
+                                // Prevent reset on selection
+                                if (reason !== 'reset') setInputValueLanguage(newInputValue)
                             }}
+
                             onChange={(e, newValue) =>
                                 setFormData((prev) => ({
                                     ...prev,
-                                    languages: newValue
+                                    languages: newValue.map((language) => language._id),
                                 }))
                             }
                             getOptionLabel={(option) => option.name}
-                            isOptionEqualToValue={(option, value) => option._id === value._id}
+                            isOptionEqualToValue={(option, value) => option.name === value.name}
                             filterOptions={(options, { inputValue }) => {
-                                if (inputValue.length < 3) return [];
-                                const search = inputValue.toLowerCase();
+                                if (inputValue.length < 3) return []
+                                const search = inputValue.toLowerCase()
                                 return options.filter((option) =>
                                     option.name.toLowerCase().includes(search)
-                                );
+                                )
                             }}
                             noOptionsText={
                                 inputValueLanguage.length < 3
@@ -1077,8 +1074,10 @@ function Show() {
                             )}
                             renderTags={(selected, getTagProps) =>
                                 selected.map((option, index) => {
-                                    const { key, ...tagProps } = getTagProps({ index });
-                                    return <Chip key={key} label={option.name} {...tagProps} />;
+                                    const { key, ...tagProps } = getTagProps({ index })
+                                    return (
+                                        <Chip key={key} label={option.name} {...tagProps} />
+                                    )
                                 })
                             }
                         />
@@ -1335,7 +1334,7 @@ function Show() {
                     </div>
                 </div>
             </div>
-        </div>
+        </div >
     )
 }
 

@@ -408,95 +408,99 @@ function CategoryTable({ handleClickOpen, GetCategoryFun, quizType }) {
                     <DragDropContext onDragEnd={handleDragEnd}>
                         <Droppable droppableId="zone-table-body">
                             {(provided) => (
-                                <Table className={tableStyles.table}>
-                                    <TableHead>
-                                        <TableRow>
-                                            <TableCell className='p-2'></TableCell>
-                                            <TableCell className='p-2'>
-                                                <TableSortLabel
-                                                    active={orderBy === 'sort_id'}
-                                                    direction={orderBy === 'sort_id' ? order : 'asc'}
-                                                    onClick={() => handleRequestSort('sort_id')}
-                                                >
-                                                    Sort ID
-                                                </TableSortLabel>
-                                            </TableCell>
-                                            <TableCell className='p-2'>
-                                                <TableSortLabel
-                                                    active={orderBy === 'name'}
-                                                    direction={orderBy === 'name' ? order : 'asc'}
-                                                    onClick={() => handleRequestSort('name')}
-                                                >
-                                                    Name
-                                                </TableSortLabel>
-                                            </TableCell>
-                                            <TableCell className='p-2'>
-                                                <TableSortLabel
-                                                    active={orderBy === 'eventCount'}
-                                                    direction={orderBy === 'eventCount' ? order : 'asc'}
-                                                    onClick={() => handleRequestSort('eventCount')}
-                                                >
-                                                    Event Count
-                                                </TableSortLabel>
-                                            </TableCell>
-                                            <TableCell className='p-2'>Icon</TableCell>
-                                            <TableCell className='p-2'>Image</TableCell>
+                                <div className='overflow-auto w-full'>
 
-                                            <TableCell className='p-2'>
-                                                <TableSortLabel
-                                                    active={orderBy === 'status'}
-                                                    direction={orderBy === 'status' ? order : 'asc'}
-                                                    onClick={() => handleRequestSort('status')}
-                                                >
-                                                    Status
-                                                </TableSortLabel>
-                                            </TableCell>
-                                            <TableCell className='p-2'>Action</TableCell>
-                                        </TableRow>
-                                    </TableHead>
-                                    <TableBody ref={provided.innerRef} {...provided.droppableProps}>
-                                        {paginatedData.map((row, index) => (
-                                            <Draggable key={row._id} draggableId={row._id.toString()} index={index}>
-                                                {(provided, snapshot) => (
-                                                    <TableRow
-                                                        ref={provided.innerRef}
-                                                        {...provided.draggableProps}
-                                                        {...provided.dragHandleProps}
-                                                        className={`border-b ${snapshot.isDragging ? 'bg-gray-100' : ''}`}
+
+                                    <Table className={tableStyles.table}>
+                                        <TableHead>
+                                            <TableRow>
+                                                <TableCell className='p-2'></TableCell>
+                                                <TableCell className='p-2'>
+                                                    <TableSortLabel
+                                                        active={orderBy === 'sort_id'}
+                                                        direction={orderBy === 'sort_id' ? order : 'asc'}
+                                                        onClick={() => handleRequestSort('sort_id')}
                                                     >
-                                                        <TableCell className='p-2 cursor-grab' {...provided.dragHandleProps}>
-                                                            <i className='tabler-grip-vertical text-gray-400 text-xl' />
-                                                        </TableCell>
-                                                        <TableCell className='p-2'>{row?.sort_id}</TableCell>
-                                                        <TableCell className='p-2'>{row?.categoryname}</TableCell>
-                                                        <TableCell className='p-2'>{row?.eventCount}</TableCell>
-                                                        <TableCell className='p-2'><Avatar src={row?.icon} alt='' /></TableCell>
-                                                        <TableCell className='p-2'><Avatar src={row?.image} alt='' /></TableCell>
-                                                        {/* <TableCell className='p-2'>{row?.serialNumber}</TableCell> */}
-                                                        <TableCell className='p-2'>
-                                                            <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
-                                                        </TableCell>
-                                                        <TableCell className='p-2'>
-                                                            {hasPermission('event_masters:edit') &&
-                                                                <Pencil
-                                                                    onClick={() => Editid(row)}
-                                                                    className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                                                />
-                                                            }
-                                                            {hasPermission('event_masters:delete') &&
-                                                                <Trash2
-                                                                    className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
-                                                                    onClick={() => deleteid(row._id)}
-                                                                />
-                                                            }
-                                                        </TableCell>
-                                                    </TableRow>
-                                                )}
-                                            </Draggable>
-                                        ))}
-                                        {provided.placeholder}
-                                    </TableBody>
-                                </Table>
+                                                        Sort ID
+                                                    </TableSortLabel>
+                                                </TableCell>
+                                                <TableCell className='p-2'>
+                                                    <TableSortLabel
+                                                        active={orderBy === 'name'}
+                                                        direction={orderBy === 'name' ? order : 'asc'}
+                                                        onClick={() => handleRequestSort('name')}
+                                                    >
+                                                        Name
+                                                    </TableSortLabel>
+                                                </TableCell>
+                                                <TableCell className='p-2'>
+                                                    <TableSortLabel
+                                                        active={orderBy === 'eventCount'}
+                                                        direction={orderBy === 'eventCount' ? order : 'asc'}
+                                                        onClick={() => handleRequestSort('eventCount')}
+                                                    >
+                                                        Event Count
+                                                    </TableSortLabel>
+                                                </TableCell>
+                                                <TableCell className='p-2'>Icon</TableCell>
+                                                <TableCell className='p-2'>Image</TableCell>
+
+                                                <TableCell className='p-2'>
+                                                    <TableSortLabel
+                                                        active={orderBy === 'status'}
+                                                        direction={orderBy === 'status' ? order : 'asc'}
+                                                        onClick={() => handleRequestSort('status')}
+                                                    >
+                                                        Status
+                                                    </TableSortLabel>
+                                                </TableCell>
+                                                <TableCell className='p-2'>Action</TableCell>
+                                            </TableRow>
+                                        </TableHead>
+                                        <TableBody ref={provided.innerRef} {...provided.droppableProps}>
+                                            {paginatedData.map((row, index) => (
+                                                <Draggable key={row._id} draggableId={row._id.toString()} index={index}>
+                                                    {(provided, snapshot) => (
+                                                        <TableRow
+                                                            ref={provided.innerRef}
+                                                            {...provided.draggableProps}
+                                                            {...provided.dragHandleProps}
+                                                            className={`border-b ${snapshot.isDragging ? 'bg-gray-100' : ''}`}
+                                                        >
+                                                            <TableCell className='p-2 cursor-grab' {...provided.dragHandleProps}>
+                                                                <i className='tabler-grip-vertical text-gray-400 text-xl' />
+                                                            </TableCell>
+                                                            <TableCell className='p-2'>{row?.sort_id}</TableCell>
+                                                            <TableCell className='p-2'>{row?.categoryname}</TableCell>
+                                                            <TableCell className='p-2'>{row?.eventCount}</TableCell>
+                                                            <TableCell className='p-2'><Avatar src={row?.icon} alt='' /></TableCell>
+                                                            <TableCell className='p-2'><Avatar src={row?.image} alt='' /></TableCell>
+                                                            {/* <TableCell className='p-2'>{row?.serialNumber}</TableCell> */}
+                                                            <TableCell className='p-2'>
+                                                                <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
+                                                            </TableCell>
+                                                            <TableCell className='p-2'>
+                                                                {hasPermission('event_masters:edit') &&
+                                                                    <Pencil
+                                                                        onClick={() => Editid(row)}
+                                                                        className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                                                    />
+                                                                }
+                                                                {hasPermission('event_masters:delete') &&
+                                                                    <Trash2
+                                                                        className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
+                                                                        onClick={() => deleteid(row._id)}
+                                                                    />
+                                                                }
+                                                            </TableCell>
+                                                        </TableRow>
+                                                    )}
+                                                </Draggable>
+                                            ))}
+                                            {provided.placeholder}
+                                        </TableBody>
+                                    </Table>
+                                </div>
                             )}
                         </Droppable>
                     </DragDropContext>

@@ -50,7 +50,7 @@ const statusStyles = {
   INACTIVE: 'error'
 }
 
-function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdata }) {
+function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdata, seticonloading, iconloading }) {
 
   const { hasPermission } = useAuth();
 
@@ -60,6 +60,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
   const validateFields = data => {
     let errors = {}
 
+    if (!data.icon) errors.icon = 'Icon is required'
     if (!data.vouchertype) errors.vouchertype = 'voucher Type is required'
     if (!data.status) errors.status = 'Status is required'
 
@@ -164,7 +165,8 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
   const [Editvoucher, setEditVoucher] = useState({
     vouchertype: '',
     status: '',
-    id: ''
+    id: '',
+    icon: ''
   });
 
 
@@ -183,7 +185,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
     // setEditVoucher(result.data)
     setEditVoucher({
       vouchertype: result.data.vouchertype,
-
+      icon: result.data.icon,
       status: result.data.status,
 
       id: result.data._id
@@ -409,29 +411,43 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
   // image upload handler
   const onchangeimage = async (e) => {
     const { name, files } = e.target;
-    if (name) {
+    if (name === 'webthumbnail' || name === 'mobthumbnail') {
       setIsloading(prev => ({
         ...prev,
         [name]: true
       }))
+    } else if (name === 'icon') {
+      seticonloading(true)
     }
+
     const image = {
       image: e.target.files[0]
     }
     const result = await Image.uploadImage(image)
     // console.log(result)
     if (result.data.url) {
-      setImage(prev => ({
-        ...prev,
-        [name]: result.data.url,
-      }));
-      setIsloading(prev => ({
-        ...prev,
-        [name]: false
-      }))
-      // Clear error when file is selected
-      if (formErrors[name]) {
-        setFormErrors(prev => ({ ...prev, [name]: '' }))
+      if (name === 'webthumbnail' || name === 'mobthumbnail') {
+
+        setImage(prev => ({
+          ...prev,
+          [name]: result.data.url,
+        }));
+        setIsloading(prev => ({
+          ...prev,
+          [name]: false
+        }))
+        // Clear error when file is selected
+        if (formErrors[name]) {
+          setFormErrors2(prev => ({ ...prev, [name]: '' }))
+        }
+      }
+      else {
+        setEditVoucher({ ...Editvoucher, [name]: result.data.url });
+        seticonloading(false)
+        // Clear error when file is selected
+        if (formErrors[name]) {
+          setFormErrors(prev => ({ ...prev, [name]: '' }))
+        }
       }
     }
   };
@@ -554,6 +570,30 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
               />
             </div>
           </div>
+
+
+
+          <div className='flex flex-col m-2'>
+            <label htmlFor='icon' className='mx-2'>Icon</label>
+            <div className='m-2'>
+              <Button variant='outlined' component='label' fullWidth>
+                Upload File
+                <input type='file' name='icon' hidden onChange={onchangeimage} id='icon' accept='image/*' />
+              </Button>
+              {iconloading ? (
+                <CircularProgress size={20} />
+              ) : (
+                <Avatar src={Editvoucher.icon} />
+              )}
+              <Typography variant="body2" className="mt-1 text-green-600 truncate inline-block w-96">
+                {Editvoucher.icon ? Editvoucher.icon : "No file selected"}
+              </Typography>
+
+              {formErrors.icon && <FormHelperText error>{formErrors.icon}</FormHelperText>}
+
+            </div>
+          </div>
+
 
           <div className='m-4'>
             <CustomTextField
@@ -889,6 +929,15 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
                     </TableCell>
                     <TableCell className='p-2'>
                       <TableSortLabel
+                        active={voucherSortConfig.key === 'icon'}
+                        direction={voucherSortConfig.key === 'icon' ? voucherSortConfig.direction : 'asc'}
+                        onClick={() => handleVoucherSort('vouchertype')}
+                      >
+                        Icon
+                      </TableSortLabel>
+                    </TableCell>
+                    <TableCell className='p-2'>
+                      <TableSortLabel
                         active={voucherSortConfig.key === 'status'}
                         direction={voucherSortConfig.key === 'status' ? voucherSortConfig.direction : 'asc'}
                         onClick={() => handleVoucherSort('status')}
@@ -913,6 +962,9 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
                       <TableRow key={index} className='border-b'>
                         <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
                           <div className='font-medium'>{item.vouchertype}</div>
+                        </TableCell>
+                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                          <Avatar src={item.icon} />
                         </TableCell>
 
                         <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
