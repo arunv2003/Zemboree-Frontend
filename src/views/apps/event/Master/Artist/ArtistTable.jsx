@@ -324,84 +324,84 @@ function ArtistTable({ handleClickOpen, GetCategoryFun, quizType }) {
                 </div>
 
 
+                <div className='overflow-auto w-full'>
+                    <Table className={tableStyles.table}>
+                        <TableHead>
+                            <TableRow>
 
-                <Table className={tableStyles.table}>
-                    <TableHead>
-                        <TableRow>
-
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'name'}
-                                    direction={orderBy === 'name' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('name')}
-                                >
-                                    Name
-                                </TableSortLabel>
-                            </TableCell>
-
-
-                            <TableCell className='p-2'>Image</TableCell>
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'profession'}
-                                    direction={orderBy === 'profession' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('profession')}
-                                >
-                                    Profession
-                                </TableSortLabel>
-                            </TableCell>
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'status'}
-                                    direction={orderBy === 'status' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('status')}
-                                >
-                                    Status
-                                </TableSortLabel>
-                            </TableCell>
-                            <TableCell className='p-2'>Action</TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {paginatedData.map((row, index) => (
-
-                            <TableRow key={row._id}>
-
-                                <TableCell className='p-2'>{row?.name}</TableCell>
-
-
-                                <TableCell className='p-2'><Avatar src={row?.image} alt='' /></TableCell>
-                                <TableCell className='p-2'>{row?.profession}</TableCell>
                                 <TableCell className='p-2'>
-                                    <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
+                                    <TableSortLabel
+                                        active={orderBy === 'name'}
+                                        direction={orderBy === 'name' ? order : 'asc'}
+                                        onClick={() => handleRequestSort('name')}
+                                    >
+                                        Name
+                                    </TableSortLabel>
+                                </TableCell>
+
+
+                                <TableCell className='p-2'>Image</TableCell>
+                                <TableCell className='p-2'>
+                                    <TableSortLabel
+                                        active={orderBy === 'profession'}
+                                        direction={orderBy === 'profession' ? order : 'asc'}
+                                        onClick={() => handleRequestSort('profession')}
+                                    >
+                                        Profession
+                                    </TableSortLabel>
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    {/* {hasPermission('event_masters:view') &&
+                                    <TableSortLabel
+                                        active={orderBy === 'status'}
+                                        direction={orderBy === 'status' ? order : 'asc'}
+                                        onClick={() => handleRequestSort('status')}
+                                    >
+                                        Status
+                                    </TableSortLabel>
+                                </TableCell>
+                                <TableCell className='p-2'>Action</TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {paginatedData.map((row, index) => (
+
+                                <TableRow key={row._id}>
+
+                                    <TableCell className='p-2'>{row?.name}</TableCell>
+
+
+                                    <TableCell className='p-2'><Avatar src={row?.image} alt='' /></TableCell>
+                                    <TableCell className='p-2'>{row?.profession}</TableCell>
+                                    <TableCell className='p-2'>
+                                        <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
+                                    </TableCell>
+                                    <TableCell className='p-2'>
+                                        {/* {hasPermission('event_masters:view') &&
                                         <Eye
                                             onClick={() => Editid(row)}
                                             className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
                                         />
                                     } */}
-                                    {hasPermission('event_masters:edit') &&
-                                        <Pencil
-                                            onClick={() => Editid(row)}
-                                            className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                        />
-                                    }
-                                    {hasPermission('event_masters:delete') &&
-                                        <Trash2
-                                            className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
-                                            onClick={() => deleteid(row._id)}
-                                        />
-                                    }
-                                </TableCell>
-                            </TableRow>
+                                        {hasPermission('event_masters:edit') &&
+                                            <Pencil
+                                                onClick={() => Editid(row)}
+                                                className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                            />
+                                        }
+                                        {hasPermission('event_masters:delete') &&
+                                            <Trash2
+                                                className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
+                                                onClick={() => deleteid(row._id)}
+                                            />
+                                        }
+                                    </TableCell>
+                                </TableRow>
 
-                        ))}
+                            ))}
 
-                    </TableBody>
-                </Table>
-
+                        </TableBody>
+                    </Table>
+                </div>
 
 
 
@@ -415,8 +415,8 @@ function ArtistTable({ handleClickOpen, GetCategoryFun, quizType }) {
                         onChange={(event, value) => setCurrentPage(value)}
                     />
                 </div>
-            </TableContainer>
-        </div>
+            </TableContainer >
+        </div >
     )
 }
 

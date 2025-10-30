@@ -520,44 +520,69 @@ const AddcouponModal = () => {
         </div>
 
 
-        <div>
-
-          <div className='mx-4 border-2 w-fit p-2 rounded flex items-center'>
-            <label htmlFor="thumbnail">Thumbnail Image</label>
-            <input className='ml-1' type="file" onChange={handleImageChange} name="thumbnailimage" id="thumbnail" />
-            {imageloading.thumbnailimage && <CircularProgress size={24} />}
-            {addcoupondata?.images && (addcoupondata?.images.map((image, index) => (
-              <Avatar key={index} src={image?.thumbnailimage} />
-            )))}
+        <div className="flex flex-col flex-wrap sm:flex-row sm:flex-nowrap justify-between gap-4">
+          {/* ---------- Thumbnail Image ---------- */}
+          <div className="w-full sm:w-[32%]">
+            <div className="border-2 w-full p-3 rounded flex flex-col sm:flex-row items-center gap-3">
+              <label htmlFor="thumbnail" className="font-medium whitespace-nowrap">Thumbnail Image</label>
+              <input
+                className="w-full sm:flex-1 text-sm"
+                type="file"
+                onChange={handleImageChange}
+                name="thumbnailimage"
+                id="thumbnail"
+              />
+              {imageloading.thumbnailimage && <CircularProgress size={24} />}
+              {addcoupondata?.images?.map((image, index) => (
+                <Avatar key={index} src={image?.thumbnailimage} alt="thumbnail" />
+              ))}
+            </div>
+            {formErrors.thumbnailimage && (
+              <span className="text-red-500 text-sm mt-1 block">{formErrors.thumbnailimage}</span>
+            )}
           </div>
-          {formErrors.thumbnailimage && <span className='text-red-500 mx-4 text-sm'>{formErrors.thumbnailimage}</span>}
 
-        </div>
-
-
-        <div className='mx-4 flex gap-3 items-center max-sm:flex-wrap'>
-          <div>
-            <div className='border-2 mt-4 w-fit p-2 rounded flex items-center h-fit'>
-              <label htmlFor="web">Web Image</label>
-              <input className='mx-2' type="file" onChange={handleImageChange} name="webimage" id="web" />
+          {/* ---------- Web Image ---------- */}
+          <div className="w-full sm:w-[32%]">
+            <div className="border-2 w-full p-3 rounded flex flex-col sm:flex-row items-center gap-3">
+              <label htmlFor="web" className="font-medium whitespace-nowrap">Web Image</label>
+              <input
+                className="w-full sm:flex-1 text-sm"
+                type="file"
+                onChange={handleImageChange}
+                name="webimage"
+                id="web"
+              />
               {imageloading.webimage && <CircularProgress size={24} />}
-              {addcoupondata?.images && (<Avatar src={addcoupondata?.images[0]?.webimage} />)}
+              {addcoupondata?.images && <Avatar src={addcoupondata?.images[0]?.webimage} alt="web" />}
             </div>
-            {formErrors.webimage && <span className='text-red-500 mx-2 text-sm'>{formErrors.webimage}</span>}
+            {formErrors.webimage && (
+              <span className="text-red-500 text-sm mt-1 block">{formErrors.webimage}</span>
+            )}
           </div>
 
-          <div>
-
-            <div className='mt-4 border-2 w-fit p-2 rounded flex items-center'>
-              <label htmlFor="mob">Mob Image</label>
-              <input className='mx-2' type="file" onChange={handleImageChange} name="mobimage" id="mob" />
+          {/* ---------- Mobile Image ---------- */}
+          <div className="w-full sm:w-[32%]">
+            <div className="border-2 w-full p-3 rounded flex flex-col sm:flex-row items-center gap-3">
+              <label htmlFor="mob" className="font-medium whitespace-nowrap">Mobile Image</label>
+              <input
+                className="w-full sm:flex-1 text-sm"
+                type="file"
+                onChange={handleImageChange}
+                name="mobimage"
+                id="mob"
+              />
               {imageloading.mobimage && <CircularProgress size={24} />}
-              {addcoupondata?.images && (<Avatar src={addcoupondata?.images[0]?.mobimage} />)}
+              {addcoupondata?.images && <Avatar src={addcoupondata?.images[0]?.mobimage} alt="mobile" />}
             </div>
-            {formErrors.mobimage && <span className='text-red-500 mx-2 text-sm'>{formErrors.mobimage}</span>}
+            {formErrors.mobimage && (
+              <span className="text-red-500 text-sm mt-1 block">{formErrors.mobimage}</span>
+            )}
           </div>
-
         </div>
+
+
+        {/* </div> */}
 
 
         {/* 
