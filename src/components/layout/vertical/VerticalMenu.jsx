@@ -59,6 +59,10 @@ import {
   Trophy
 } from 'lucide-react'
 import { FcShop } from "react-icons/fc"
+import { GoRocket } from "react-icons/go";
+import { BsShop } from "react-icons/bs";
+import { RiChatFollowUpLine } from "react-icons/ri";
+import { BsChatRightDots } from "react-icons/bs";
 
 const RenderExpandIcon = ({ open, transitionDuration }) => (
   <StyledVerticalNavExpandIcon open={open} transitionDuration={transitionDuration}>
@@ -104,7 +108,12 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         CheckCircle: <CheckCircle size={20} />,
         BarChart2: <BarChart2 size={20} />,
         SettingsIcon: <Settings size={20} />,
-        FcShop: <FcShop size={20} />
+        FcShop: <FcShop size={20} />,
+        GoRocket: <GoRocket size={20} />,
+        BsShop: <BsShop size={20} />,
+        RiChatFollowUpLine: <RiChatFollowUpLine size={20} />,
+        BsChatRightDots: <BsChatRightDots size={20} />
+
 
       }
       return map[item.iconComponent] || undefined

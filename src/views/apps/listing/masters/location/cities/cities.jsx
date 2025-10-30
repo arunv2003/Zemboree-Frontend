@@ -167,6 +167,10 @@ const CitiesListTable = () => {
         header: 'Name',
         cell: ({ row }) => <Typography>{row.original.name}</Typography>
       }),
+      columnHelper.accessor('state', {
+        header: 'State',
+        cell: ({ row }) => <Typography>{row.original.state}</Typography>
+      }),
       columnHelper.accessor('totalArea', {
         header: 'Total Area',
         cell: ({ row }) => <Typography>{row.original.areaCount}</Typography>
