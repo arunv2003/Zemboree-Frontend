@@ -83,7 +83,7 @@
                 "href": "/apps/listing/all-listing",
                 "permissions": [
                     "partner_all_partner:view",
-                     "partner_all_partner:global_view"
+                    "partner_all_partner:global_view"
                 ]
             },
             {
@@ -100,7 +100,6 @@
                 "href": "/apps/listing/update-listing",
                 "permissions": [
                     "partner_update_partner:view"
-                    
                 ]
             },
             {
@@ -1894,16 +1893,14 @@
                         "permissions": [
                             "attendance_master_config:view"
                         ]
-                        
                     },
-                     {
+                    {
                         "type": "item",
                         "label": "Office Policy",
                         "href": "/apps/attendance/office-policy",
                         "permissions": [
                             "attendance_master_office_policy:view"
                         ]
-                        
                     }
                 ]
             },
@@ -1944,7 +1941,6 @@
                 "permissions": [
                     "attendance_attendance_filter:view"
                 ]
-
             }
         ]
     },
@@ -1954,7 +1950,7 @@
         "icon": "tabler-package",
         "permissions": [
             "utsav_package_voucher_type_list:view",
-            "utsav_package_master:view",
+            "utsav_package_faqs:view",
             "utsav_package_utsav_packages_list:view",
             "utsav_package_discount_List:view",
             "utsav_package_All_orders:view",
@@ -1975,10 +1971,10 @@
             },
             {
                 "type": "item",
-                "label": "Master",
+                "label": "FAQs",
                 "href": "/apps/utsav-package/master",
                 "permissions": [
-                    "utsav_package_master:view"
+                    "utsav_package_faqs:view"
                 ]
             },
             {

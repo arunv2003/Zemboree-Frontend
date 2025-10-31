@@ -171,6 +171,11 @@ const FaqList = () => {
         header: 'Title',
         cell: info => <Typography variant='body2'>{info.getValue()}</Typography>
       }),
+      columnHelper.accessor('packageId.title', {
+        header: 'Package Name',
+        cell: info => <Typography variant='body2'>{info.getValue()}</Typography>
+      }),
+      
       columnHelper.accessor('description', {
         header: 'Description',
         cell: info => (
@@ -187,7 +192,7 @@ const FaqList = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <>
-           {hasPermission ('utsav_package_master:edit') && <Button
+            {hasPermission('utsav_package_faqs:edit') && <Button
               size='small'
               onClick={() => {
                 setSelectedFaq(row.original)
@@ -197,13 +202,13 @@ const FaqList = () => {
               <i className='tabler-edit' />
             </Button>}
 
-          {hasPermission('utsav_package_master:delete') && (
-            <DeleteConfirmationDialog
-              itemName='FAQ'
-              onConfirm={() => handleDelete(row.original._id)}
-              icon={<i className='tabler-trash text-2xl text-error' />}
-            />
-          )}
+            {hasPermission('utsav_package_faqs:delete') && (
+              <DeleteConfirmationDialog
+                itemName='FAQ'
+                onConfirm={() => handleDelete(row.original._id)}
+                icon={<i className='tabler-trash text-2xl text-error' />}
+              />
+            )}
           </>
         )
       })
@@ -261,7 +266,7 @@ const FaqList = () => {
                 className='max-sm:is-full'
               />
 
-              {hasPermission ('utsav_package_master:add') && <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={() => setOpen(true)}>
+              {hasPermission('utsav_package_faqs:add') && <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={() => setOpen(true)}>
                 Add FAQ
               </Button>}
             </div>

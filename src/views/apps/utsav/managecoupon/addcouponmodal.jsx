@@ -318,106 +318,104 @@ const AddcouponModal = () => {
 
 
   return (
-    <>
+    <div className='overflow-auto'>
       {/* coupon details */}
       <div className='text-center'>
         <h3>Add Utsav</h3>
       </div>
 
-      <div className='m-2 p-6 shadow'>
-        <div className='flex flex-row justify-between'>
-          <div>
-            <div className='flex justify-center items-center'>
-              <div className='m-3'>
-                <Autocomplete
-                  className="w-96"
-                  freeSolo
-                  options={SearchData}
-                  filterOptions={(options, state) => {
-                    const input = state.inputValue.toLowerCase()
-                    return options.filter((option) => {
-                      const companyName = option.companyInfo?.companyName?.toLowerCase() || ''
-                      const vendorId = option.vendorId?.toLowerCase() || ''
-                      const phoneNo = option.contactInfo?.phoneNo?.toLowerCase() || ''
-                      return (
-                        companyName.includes(input) ||
-                        vendorId.includes(input) ||
-                        phoneNo.includes(input)
-                      )
-                    })
-                  }}
-                  getOptionLabel={(option) =>
-                    option.companyInfo?.companyName ||
-                    option.vendorId ||
-                    option.contactInfo?.phoneNo ||
-                    ''
+      <div className="m-2 p-6 shadow  w-full">
+        {/* Top row: Search & Info */}
+        <div className="flex flex-col lg:flex-row justify-between gap-6">
+          {/* Left form */}
+          <div className="flex-1 space-y-4">
+            {/* Search Field */}
+            <div>
+              <Autocomplete
+                className="w-full"
+                freeSolo
+                options={SearchData}
+                filterOptions={(options, state) => {
+                  const input = state.inputValue.toLowerCase()
+                  return options.filter(option => {
+                    const companyName = option.companyInfo?.companyName?.toLowerCase() || ''
+                    const vendorId = option.vendorId?.toLowerCase() || ''
+                    const phoneNo = option.contactInfo?.phoneNo?.toLowerCase() || ''
+                    return (
+                      companyName.includes(input) ||
+                      vendorId.includes(input) ||
+                      phoneNo.includes(input)
+                    )
+                  })
+                }}
+                getOptionLabel={option =>
+                  option.companyInfo?.companyName ||
+                  option.vendorId ||
+                  option.contactInfo?.phoneNo ||
+                  ''
+                }
+                onInputChange={(event, newInputValue) => setInputValue(newInputValue)}
+                onChange={(event, newValue) => {
+                  if (newValue && newValue._id) {
+                    setaddcoupondata(prev => ({
+                      ...prev,
+                      BusinessId: newValue._id,
+                      BusinessName: newValue.companyInfo?.companyName
+                    }))
+                    setBusinessData(newValue)
+                    setFormErrors(prev => ({ ...prev, BusinessId: '' }))
                   }
-                  onInputChange={(event, newInputValue) => {
-                    setInputValue(newInputValue)
-                  }}
-                  onChange={(event, newValue) => {
-                    if (newValue && newValue._id) {
-                      setaddcoupondata(prev => ({
-                        ...prev,
-                        BusinessId: newValue._id,
-                        BusinessName: newValue.companyInfo?.companyName,
-                      }))
-                      setBusinessData(newValue)
-                      setFormErrors(prev => ({ ...prev, BusinessId: '' }))
-                    }
-                  }}
-                  renderInput={(params) => (
-                    <CustomTextField
-                      {...params}
-                      className='w-96'
-                      label="Search By Name, Mobile Number or ID"
-                      variant="outlined"
-                      placeholder="Type at least 3 characters"
-                      error={!!formErrors.BusinessId}
-                      helperText={formErrors.BusinessId}
-                    />
-                  )}
-                  renderOption={(props, option) => (
-                    <li {...props} key={option._id}>
-                      {option.companyInfo?.companyName} - {option.vendorId} - {option.contactInfo?.phoneNo}
-                    </li>
-                  )}
-                  noOptionsText={
-                    inputValue.length < 3
-                      ? "Type at least 3 characters to search"
-                      : "No businesses found"
-                  }
-                />
-              </div>
+                }}
+                renderInput={params => (
+                  <CustomTextField
+                    {...params}
+                    label="Search By Name, Mobile Number or ID"
+                    variant="outlined"
+                    placeholder="Type at least 3 characters"
+                    error={!!formErrors.BusinessId}
+                    helperText={formErrors.BusinessId}
+                  />
+                )}
+                renderOption={(props, option) => (
+                  <li {...props} key={option._id}>
+                    {option.companyInfo?.companyName} - {option.vendorId} - {option.contactInfo?.phoneNo}
+                  </li>
+                )}
+                noOptionsText={
+                  inputValue.length < 3
+                    ? 'Type at least 3 characters to search'
+                    : 'No businesses found'
+                }
+              />
             </div>
 
-
-            <CustomTextField
-              className='mx-4 w-96'
-              select
-              name='vouchertype'
-              label='Voucher Type'
-              value={addcoupondata.vouchertype || ''}
-              onChange={e => setaddcoupondata({ ...addcoupondata, vouchertype: e.target.value })}
-              error={!!formErrors.vouchertype}
-              helperText={formErrors.vouchertype}
-            >
-              <MenuItem value="" disabled>Select Voucher Type</MenuItem>
-              {voucherTypes
-                .filter(type => type.status === 'ACTIVE')
-                .map(type => (
-                  <MenuItem key={type._id} value={type._id}>
-                    {type.vouchertype}
-                  </MenuItem>
-                ))}
-            </CustomTextField>
-
-            <div className='m-2 mr-4'>
+            {/* Grid of input fields */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {/* Voucher Type */}
               <CustomTextField
-                className='m-2 w-96'
                 select
-                name='category'
-                label='Utsav Category'
+                name="vouchertype"
+                label="Voucher Type"
+                value={addcoupondata.vouchertype || ''}
+                onChange={e => setaddcoupondata({ ...addcoupondata, vouchertype: e.target.value })}
+                error={!!formErrors.vouchertype}
+                helperText={formErrors.vouchertype}
+              >
+                <MenuItem value="" disabled>Select Voucher Type</MenuItem>
+                {voucherTypes
+                  .filter(type => type.status === 'ACTIVE')
+                  .map(type => (
+                    <MenuItem key={type._id} value={type._id}>
+                      {type.vouchertype}
+                    </MenuItem>
+                  ))}
+              </CustomTextField>
+
+              {/* Category */}
+              <CustomTextField
+                select
+                name="category"
+                label="Utsav Category"
                 value={addcoupondata.category || ''}
                 onChange={e => setaddcoupondata({ ...addcoupondata, category: e.target.value })}
                 error={!!formErrors.category}
@@ -432,178 +430,102 @@ const AddcouponModal = () => {
                     </MenuItem>
                   ))}
               </CustomTextField>
-            </div>
 
-            <div className='flex flex-col m-2'>
-              <div className='m-2'>
-                <CustomTextField
-                  className='w-96'
-                  name='title'
-                  label='Utsav Voucher Name'
-                  onChange={onAddcoupon}
-                  multiline
-                  rows={1}
-                  variant='outlined'
-                  value={addcoupondata.title || ''}
-                  error={!!formErrors.title}
-                  helperText={formErrors.title}
-                />
-              </div>
-            </div>
+              {/* Voucher Name */}
+              <CustomTextField
+                name="title"
+                label="Utsav Voucher Name"
+                onChange={onAddcoupon}
+                value={addcoupondata.title || ''}
+                error={!!formErrors.title}
+                helperText={formErrors.title}
+              />
 
-            <div className='flex flex-col m-2'>
-              <div className='m-2'>
-                <CustomTextField
-                  className='w-96'
-                  name='subtitle'
-                  label='Utsav Voucher Subtitle'
-                  onChange={onAddcoupon}
-                  multiline
-                  rows={1}
-                  variant='outlined'
-                  value={addcoupondata.subtitle || ''}
-                  error={!!formErrors.subtitle}
-                  helperText={formErrors.subtitle}
-                />
-              </div>
-            </div>
+              {/* Subtitle */}
+              <CustomTextField
+                name="subtitle"
+                label="Utsav Voucher Subtitle"
+                onChange={onAddcoupon}
+                value={addcoupondata.subtitle || ''}
+                error={!!formErrors.subtitle}
+                helperText={formErrors.subtitle}
+              />
 
-
-            <div className='flex flex-col m-2'>
-              <div className='m-2'>
-                <CustomTextField
-                  className='w-96'
-                  name='original_price'
-                  label='Actual Price of Voucher'
-                  onChange={onAddcoupon}
-                  multiline
-                  rows={1}
-                  variant='outlined'
-                  value={addcoupondata.original_price || ''}
-                  error={!!formErrors.original_price}
-                  helperText={formErrors.original_price}
-                />
-              </div>
+              {/* Actual Price */}
+              <CustomTextField
+                name="original_price"
+                label="Actual Price of Voucher"
+                onChange={onAddcoupon}
+                value={addcoupondata.original_price || ''}
+                error={!!formErrors.original_price}
+                helperText={formErrors.original_price}
+              />
             </div>
           </div>
 
-          {/* display */}
-          <div className='p-6'>
-            <h4 className='text-center mt-2'>Display Info</h4>
-            <div className='border-2 rounded shadow border-gray-600 w-96 h-fit p-4'>
-              <div className='flex flex-row items-center'>
-                <p>Parent ID:</p>
-                <p className='mx-2'>{BusinessData?.vendorId || ''}</p>
-              </div>
-              <div className='flex flex-row items-center '>
-                <p>Business Name:</p>
-                <p className='mx-2'>{BusinessData?.companyInfo?.companyName || 'N/A'}</p>
-              </div>
-              <div className='flex flex-row items-center '>
-                <p>Country:</p>
-                <p className='mx-2'>{BusinessData?.locationInfo?.country || 'N/A'}</p>
-              </div>
-              <div className='flex flex-row items-center '>
-                <p>State:</p>
-                <p className='mx-2'>{BusinessData?.locationInfo?.state || 'N/A'}</p>
-              </div>
-              <div className='flex flex-row items-center '>
-                <p>City:</p>
-                <p className='mx-2'>{BusinessData?.locationInfo?.city || 'N/A'}</p>
-              </div>
-              <div className='flex flex-row items-center '>
-                <p>Area:</p>
-                <p className='mx-2'>{BusinessData?.locationInfo?.area || 'N/A'}</p>
-              </div>
+          {/* Right side Display Info */}
+          <div className="w-full lg:w-[30%]">
+            <h4 className="text-center mt-2 font-semibold">Display Info</h4>
+            <div className="border-2 rounded shadow border-gray-600 p-4 space-y-1 text-sm">
+              <div><strong>Parent ID:</strong> {BusinessData?.vendorId || 'N/A'}</div>
+              <div><strong>Business Name:</strong> {BusinessData?.companyInfo?.companyName || 'N/A'}</div>
+              <div><strong>Country:</strong> {BusinessData?.locationInfo?.country || 'N/A'}</div>
+              <div><strong>State:</strong> {BusinessData?.locationInfo?.state || 'N/A'}</div>
+              <div><strong>City:</strong> {BusinessData?.locationInfo?.city || 'N/A'}</div>
+              <div><strong>Area:</strong> {BusinessData?.locationInfo?.area || 'N/A'}</div>
             </div>
           </div>
         </div>
 
-
-        <div className="flex flex-col flex-wrap sm:flex-row sm:flex-nowrap justify-between gap-4">
-          {/* ---------- Thumbnail Image ---------- */}
-          <div className="w-full sm:w-[32%]">
-            <div className="border-2 w-full p-3 rounded flex flex-col sm:flex-row items-center gap-3">
-              <label htmlFor="thumbnail" className="font-medium whitespace-nowrap">Thumbnail Image</label>
-              <input
-                className="w-full sm:flex-1 text-sm"
-                type="file"
-                onChange={handleImageChange}
-                name="thumbnailimage"
-                id="thumbnail"
-              />
+        {/* File Uploads Section */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+          {/* Thumbnail */}
+          <div>
+            <label className="font-medium block mb-1">Thumbnail Image</label>
+            <div className="border-2 p-3 rounded flex items-center gap-3">
+              <input type="file" onChange={handleImageChange} name="thumbnailimage" />
               {imageloading.thumbnailimage && <CircularProgress size={24} />}
-              {addcoupondata?.images?.map((image, index) => (
-                <Avatar key={index} src={image?.thumbnailimage} alt="thumbnail" />
+              {addcoupondata?.images?.map((img, i) => (
+                <Avatar key={i} src={img.thumbnailimage} alt="thumb" />
               ))}
             </div>
             {formErrors.thumbnailimage && (
-              <span className="text-red-500 text-sm mt-1 block">{formErrors.thumbnailimage}</span>
+              <p className="text-red-500 text-sm mt-1">{formErrors.thumbnailimage}</p>
             )}
           </div>
 
-          {/* ---------- Web Image ---------- */}
-          <div className="w-full sm:w-[32%]">
-            <div className="border-2 w-full p-3 rounded flex flex-col sm:flex-row items-center gap-3">
-              <label htmlFor="web" className="font-medium whitespace-nowrap">Web Image</label>
-              <input
-                className="w-full sm:flex-1 text-sm"
-                type="file"
-                onChange={handleImageChange}
-                name="webimage"
-                id="web"
-              />
+          {/* Web Image */}
+          <div>
+            <label className="font-medium block mb-1">Web Image</label>
+            <div className="border-2 p-3 rounded flex items-center gap-3">
+              <input type="file" onChange={handleImageChange} name="webimage" />
               {imageloading.webimage && <CircularProgress size={24} />}
-              {addcoupondata?.images && <Avatar src={addcoupondata?.images[0]?.webimage} alt="web" />}
+              {addcoupondata?.images && (
+                <Avatar src={addcoupondata?.images[0]?.webimage} alt="web" />
+              )}
             </div>
             {formErrors.webimage && (
-              <span className="text-red-500 text-sm mt-1 block">{formErrors.webimage}</span>
+              <p className="text-red-500 text-sm mt-1">{formErrors.webimage}</p>
             )}
           </div>
 
-          {/* ---------- Mobile Image ---------- */}
-          <div className="w-full sm:w-[32%]">
-            <div className="border-2 w-full p-3 rounded flex flex-col sm:flex-row items-center gap-3">
-              <label htmlFor="mob" className="font-medium whitespace-nowrap">Mobile Image</label>
-              <input
-                className="w-full sm:flex-1 text-sm"
-                type="file"
-                onChange={handleImageChange}
-                name="mobimage"
-                id="mob"
-              />
+          {/* Mobile Image */}
+          <div>
+            <label className="font-medium block mb-1">Mobile Image</label>
+            <div className="border-2 p-3 rounded flex items-center gap-3">
+              <input type="file" onChange={handleImageChange} name="mobimage" />
               {imageloading.mobimage && <CircularProgress size={24} />}
-              {addcoupondata?.images && <Avatar src={addcoupondata?.images[0]?.mobimage} alt="mobile" />}
+              {addcoupondata?.images && (
+                <Avatar src={addcoupondata?.images[0]?.mobimage} alt="mobile" />
+              )}
             </div>
             {formErrors.mobimage && (
-              <span className="text-red-500 text-sm mt-1 block">{formErrors.mobimage}</span>
+              <p className="text-red-500 text-sm mt-1">{formErrors.mobimage}</p>
             )}
           </div>
         </div>
-
-
-        {/* </div> */}
-
-
-        {/* 
-        <div className='flex flex-col m-2'>
-          <div className='m-2'>
-            <TextField
-              fullWidth
-              name='description'
-              label='Coupon Description'
-              onChange={onAddcoupon}
-              value={addcoupondata.description || ''}
-              multiline
-              rows={5}
-              variant='outlined'
-              error={!!formErrors.description}
-              helperText={formErrors.description}
-            />
-          </div>
-        </div> */}
-
       </div>
+
 
       {/* description blocks */}
 
@@ -687,12 +609,12 @@ const AddcouponModal = () => {
       <div className='shadow p-6 m-2'>
         <h2 className='m-4'>Validity</h2>
 
-        <div className='flex flex-wrap'>
+        <div className='flex flex-wrap justify-between sm:w-[80%]'>
           <div className='m-4'>
             <Grid item xs={12} md={4}>
               <AppReactDatepicker
                 selected={date}
-                className='w-96'
+                className='w-full sm:w-[50%] lg:w-[50%]'
                 id='basic-input'
                 name='expiryDate'
                 minDate={new Date(new Date().setHours(0, 0, 0, 0))}
@@ -736,36 +658,36 @@ const AddcouponModal = () => {
         </div>
 
         <h2 className='my-2 mx-4'>Uses Limit</h2>
-        <div className='flex flex-row'>
-          <div className='flex flex-col m-2'>
-            <div className='m-2'>
-              <CustomTextField
-                name='totaluserAvail'
-                value={addcoupondata.totaluserAvail || ''}
-                type='number'
-                className='w-96'
-                label='Total Issue Utsav Voucher'
-                onChange={onAddcoupon}
-                inputProps={{ min: 0, inputMode: 'numeric', pattern: '[0-9]*' }}
-                error={!!formErrors.totaluserAvail}
-                helperText={formErrors.totaluserAvail}
-                onKeyDown={e => {
-                  if (e.key === 'e' || e.key === 'E' || e.key === '+' || e.key === '-') {
-                    e.preventDefault()
-                  }
-                }}
-                variant='outlined'
-              />
-            </div>
+        <div className='flex flex-col sm:flex-row justify-between'>
+          <div className='flex flex-col m-2 sm:w-screen'>
+            {/* <div > */}
+            <CustomTextField
+              name='totaluserAvail'
+              value={addcoupondata.totaluserAvail || ''}
+              type='number'
+              className='w-full sm:w-[50%]'
+              label='Total Issue Utsav Voucher'
+              onChange={onAddcoupon}
+              inputProps={{ min: 0, inputMode: 'numeric', pattern: '[0-9]*' }}
+              error={!!formErrors.totaluserAvail}
+              helperText={formErrors.totaluserAvail}
+              onKeyDown={e => {
+                if (e.key === 'e' || e.key === 'E' || e.key === '+' || e.key === '-') {
+                  e.preventDefault()
+                }
+              }}
+              variant='outlined'
+            />
           </div>
+          {/* </div> */}
 
-          <div className='flex flex-col m-2'>
+          <div className='flex flex-col mx-2 sm:w-screen'>
             <div className='m-2'>
               <CustomTextField
                 name='user_assigned'
                 value={addcoupondata.user_assigned || ''}
                 type='number'
-                className='w-96'
+                className='w-full sm:w-[50%]'
                 label='How Many Utsav Voucher Per User Assigned'
                 onChange={onAddcoupon}
                 inputProps={{ min: 0, inputMode: 'numeric', pattern: '[0-9]*' }}
@@ -789,22 +711,29 @@ const AddcouponModal = () => {
           <h2 className='m-4'>How To Redeem</h2>
         </div>
 
-        <div className='m-2 mr-4'>
+        <div className="m-4 w-full sm:w-[48%] lg:w-[32%]">
           <CustomTextField
-            className='m-2 w-96'
             select
-            name='redeem_on_single_bill'
-            label='Voucher can redeem on single bill'
+            fullWidth
+            name="redeem_on_single_bill"
+            label="Voucher can redeem on single bill"
             value={addcoupondata.redeem_on_single_bill || ''}
             onChange={onAddcoupon}
             error={!!formErrors.redeem_on_single_bill}
             helperText={formErrors.redeem_on_single_bill}
+            SelectProps={{
+              MenuProps: {
+                disablePortal: true,
+              },
+            }}
           >
             <MenuItem value="" disabled>Select Option</MenuItem>
-            <MenuItem value='Yes'>Yes</MenuItem>
-            <MenuItem value='No'>No</MenuItem>
+            <MenuItem value="Yes">Yes</MenuItem>
+            <MenuItem value="No">No</MenuItem>
           </CustomTextField>
+
         </div>
+
 
         <div className='m-4 flex-col'>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -1070,7 +999,7 @@ const AddcouponModal = () => {
 
         <div className='m-2 mr-4'>
           <CustomTextField
-            className='m-2 w-96'
+            className='m-2 w-full sm:w-[33%]'
             select
             name='status'
             label='Status'
@@ -1098,7 +1027,7 @@ const AddcouponModal = () => {
           </Button>
         </div>
       </div>
-    </>
+    </div>
   )
 }
 
