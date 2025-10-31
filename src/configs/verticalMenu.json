@@ -1541,10 +1541,12 @@
                     {
                         "type": "item",
                         "label": "Leave Type",
-                        "href": "/apps/leave-management/leavetype",
-                        "permissions": [
-                            "leave management_setup:view"
-                        ]
+                        "href": "/apps/leave-management/master"
+                    },
+                    {
+                        "type": "item",
+                        "label": "Leave Setup",
+                        "href": "/apps/leave-management/leave-setup"
                     },
                     {
                         "type": "item",

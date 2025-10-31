@@ -184,7 +184,7 @@ const LeaveOpeningDetailsTable = () => {
                     </CustomTextField>
                 </div>
             </div>
-
++
             <div className='overflow-x-auto'>
                 <table className={tableStyles.table}>
                     <thead>
