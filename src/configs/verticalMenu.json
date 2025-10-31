@@ -1539,10 +1539,12 @@
                     {
                         "type": "item",
                         "label": "Leave Type",
-                        "href": "/apps/leave-management/leavetype",
-                        "permissions": [
-                            "leave management_setup:view"
-                        ]
+                        "href": "/apps/leave-management/master"
+                    },
+                    {
+                        "type": "item",
+                        "label": "Leave Setup",
+                        "href": "/apps/leave-management/leave-setup"
                     },
                     {
                         "type": "item",
@@ -1891,16 +1893,14 @@
                         "permissions": [
                             "attendance_master_config:view"
                         ]
-                        
                     },
-                     {
+                    {
                         "type": "item",
                         "label": "Office Policy",
                         "href": "/apps/attendance/office-policy",
                         "permissions": [
                             "attendance_master_office_policy:view"
                         ]
-                        
                     }
                 ]
             },
@@ -1941,7 +1941,6 @@
                 "permissions": [
                     "attendance_attendance_filter:view"
                 ]
-
             }
         ]
     },

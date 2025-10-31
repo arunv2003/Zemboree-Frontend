@@ -24,6 +24,7 @@ const GenerateSalaryForm = ({ setModalOpen, getAllGenerateSalary }) => {
   const [employeeOptions, setEmployeeOptions] = useState([])
   const [selectedEmployees, setSelectedEmployees] = useState([])
   const [month, setMonth] = useState(new Date())
+  console.log(month, "monthMonth")
 
   const { control, handleSubmit, setValue, reset, formState: { errors } } = useForm({
     defaultValues: {
