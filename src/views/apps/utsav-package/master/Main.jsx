@@ -22,7 +22,7 @@ const Master = () => {
 
   return (
     <TabContext value={value}>
-      
+
 
       <TabList
         variant="fullWidth"
@@ -30,16 +30,16 @@ const Master = () => {
         aria-label="full width tabs example"
       >
         <Tab value="1" label="Faqs" />
-        <Tab value="2" label="Plan Benefits" />
+        {/* <Tab value="2" label="Plan Benefits" /> */}
       </TabList>
 
       <TabPanel value="1">
         <Faqs />
       </TabPanel>
-
+      {/* 
       <TabPanel value="2">
         <PlanBenefitsList />
-      </TabPanel>
+      </TabPanel> */}
 
       <TabPanel value="3">
         <Typography>
