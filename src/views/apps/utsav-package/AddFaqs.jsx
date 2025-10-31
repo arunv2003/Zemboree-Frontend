@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   Card,
   Grid,
@@ -8,33 +8,58 @@ import {
   Box,
   Button,
   Stack,
-  IconButton
+  IconButton,
+  MenuItem
 } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import CustomTextField from '@/@core/components/mui/TextField'
 import faqService from '@/services/utsav-packages/faqs.Service'
+import createUtsavPackage from '@/services/utsav-packages/utsavPackageService'
+import { useForm, Controller } from 'react-hook-form'
+import { toast } from 'react-toastify'
 
-const AddFaq = ({ onClose }) => {
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    sortingNumber: ''
-  })
-
+const AddFaq = ({ onClose, open }) => {
+  const [packageList, setPackageList] = useState([])
   const [loading, setLoading] = useState(false)
 
-  const handleInputChange = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }))
-  }
+  const { control, handleSubmit, reset, formState: { errors } } = useForm({
+    defaultValues: {
+      title: '',
+      description: '',
+      sortingNumber: '',
+      selectedPackage: ''
+    }
+  })
 
-  const handleSubmit = async (event) => {
-    event.preventDefault()
+  // Fetch packages once
+  useEffect(() => {
+    const fetchPackages = async () => {
+      try {
+        const res = await createUtsavPackage.getPackage()
+        setPackageList(Array.isArray(res?.data) ? res.data : [])
+      } catch (err) {
+        console.error('Error fetching packages:', err)
+      }
+    }
+    fetchPackages()
+  }, [open])
+
+  // Handle form submission
+  const onSubmit = async (data) => {
     try {
       setLoading(true)
-      await faqService.createFaqs(formData)
-      onClose?.() // Close modal after success
+      await faqService.createFaqs({
+        title: data.title,
+        description: data.description,
+        sortingNumber: data.sortingNumber,
+        packageId: data.selectedPackage
+      })
+      toast.success('FAQ created successfully')
+      onClose?.()
+      reset()
     } catch (error) {
       console.error('Error creating FAQ:', error)
+      toast.error('Failed to create FAQ')
     } finally {
       setLoading(false)
     }
@@ -55,38 +80,100 @@ const AddFaq = ({ onClose }) => {
           Add FAQ
         </Typography>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={2}>
+            {/* Title */}
             <Grid item xs={12} md={6}>
-              <CustomTextField
-                label='Title *'
-                fullWidth
+              <Controller
                 name='title'
-                value={formData.title}
-                onChange={(e) => handleInputChange('title', e.target.value)}
-                required
+                control={control}
+                rules={{ required: 'Title is required' }}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    label='Title *'
+                    fullWidth
+                    error={!!errors.title}
+                    helperText={errors.title?.message}
+                  />
+                )}
               />
             </Grid>
 
+            {/* Choose Package */}
+            <Grid item xs={12} md={6}>
+              <Controller
+                name='selectedPackage'
+                control={control}
+                rules={{ required: 'Package is required' }}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    select
+                    fullWidth
+                    label='Choose Package *'
+                    error={!!errors.selectedPackage}
+                    helperText={errors.selectedPackage?.message}
+                  >
+                    <MenuItem value='' disabled>
+                      Select a package
+                    </MenuItem>
+                    {packageList.map(pkg => (
+                      <MenuItem key={pkg._id} value={pkg._id}>
+                        {pkg.title}
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>
+                )}
+              />
+            </Grid>
+
+            {/* Description */}
             <Grid item xs={12}>
-              <CustomTextField
-                label='Description *'
-                fullWidth
-                multiline
-                rows={4}
+              <Controller
                 name='description'
-                value={formData.description}
-                onChange={(e) => handleInputChange('description', e.target.value)}
-                required
+                control={control}
+                rules={{ required: 'Description is required' }}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    label='Description *'
+                    fullWidth
+                    multiline
+                    rows={4}
+                    error={!!errors.description}
+                    helperText={errors.description?.message}
+                  />
+                )}
               />
             </Grid>
 
+            {/* Sorting Number (optional) */}
+            {/* <Grid item xs={12} md={6}>
+              <Controller
+                name='sortingNumber'
+                control={control}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    label='Sorting Number'
+                    type='number'
+                    fullWidth
+                  />
+                )}
+              />
+            </Grid> */}
+
+            {/* Buttons */}
             <Grid item xs={12} textAlign='right'>
               <Stack direction='row' spacing={2} justifyContent='flex-end'>
+                <Button variant='outlined' onClick={onClose}>
+                  Cancel
+                </Button>
                 <Button
                   variant='contained'
                   type='submit'
-                  disabled={loading || !formData.title || !formData.description}
+                  disabled={loading}
                 >
                   {loading ? 'Saving...' : 'Create'}
                 </Button>

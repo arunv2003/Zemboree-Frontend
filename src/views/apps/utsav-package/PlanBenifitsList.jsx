@@ -147,12 +147,12 @@ const PlanBenefitsList = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center gap-2'>
-            {hasPermission('utsav_package_master:edit') && (
+            {hasPermission('utsav_package_faqs:edit') && (
               <Button size='small' onClick={() => handleEdit(row.original._id)}>
                 <i className='tabler-edit' />
               </Button>
             )}
-            {hasPermission('utsav_package_master:delete') && (
+            {hasPermission('utsav_package_faqs:delete') && (
               <DeleteConfirmationDialog
                 itemName='Benefit'
                 onConfirm={() => handleDelete(row.original._id)}
@@ -209,7 +209,7 @@ const PlanBenefitsList = () => {
               placeholder='Search benefits...'
               sx={{ minWidth: { xs: '100%', sm: 200 }, maxWidth: { xs: '100%', sm: 300 } }}
             />
-            {hasPermission('utsav_package_master:add') && (
+            {hasPermission('utsav_package_faqs:add') && (
               <Button
                 variant='contained'
                 onClick={() => setOpenAdd(true)}

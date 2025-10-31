@@ -31,8 +31,6 @@ export default function GenerateSalaryView({ salaryData, getAllGenerateSalary, s
   const earningsList = snapshot.earnings || []
   const deductionsList = snapshot.deductions || []
 
-  console.log(salaryData, "salaryDatadscscsdc")
-
   // Initialize editable earnings & deductions
   const [earningValues, setEarningValues] = useState(() =>
     Object.fromEntries(
@@ -105,7 +103,6 @@ export default function GenerateSalaryView({ salaryData, getAllGenerateSalary, s
       getAllGenerateSalary?.()
     } catch (error) {
       console.error(error)
-      toast.error('Failed to lock salary')
     }
   }
 
@@ -130,8 +127,6 @@ export default function GenerateSalaryView({ salaryData, getAllGenerateSalary, s
       totalDeductions: Number(totalDeductions),
       netSalary: Number(netSalary)
     }
-
-    console.log(" Sending payload to backend:", updatedPayload)
 
     await generateSalaryServices.updateGenerateSalary(salaryData._id, updatedPayload)
     await getAllGenerateSalary?.()
