@@ -116,7 +116,7 @@ const serviceCategoryService = {
     },
     getEmploryeeSagestedCat: async (categories) => {
         // console.log(categories,"categoriescategoriescategories");
-        
+
         const token = sessionStorage.getItem('user_token'); // Get token from session storage
 
         try {
@@ -124,7 +124,7 @@ const serviceCategoryService = {
                 Authorization: `Bearer ${token}`
             };
 
-            const response = await axios.post(`${BASE_URL}/admin/service-category/get-emp-sugested-cat`,categories, {
+            const response = await axios.post(`${BASE_URL}/admin/service-category/get-emp-sugested-cat`, categories, {
                 headers,
             });
 

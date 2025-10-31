@@ -161,7 +161,7 @@ const ViewProductTable = () => {
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col items-start'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.name}
+                                {row.original.productName}
                             </Typography>
                         </div>
                     </div>
