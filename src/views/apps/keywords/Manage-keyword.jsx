@@ -207,7 +207,7 @@ const ManageKeyword = () => {
       <CardContent>
        
       </CardContent>
-      <ManageKeywordTable datas={getkeyword} onSuccess={getKeywords} />
+      <ManageKeywordTable datas={getkeyword} onSuccess={getKeywords} getKeywords={getKeywords} />
     </Card>
   );
 };

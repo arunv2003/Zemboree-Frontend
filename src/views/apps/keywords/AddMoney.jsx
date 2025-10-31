@@ -1,165 +1,173 @@
 'use client'
-import { useEffect, useState } from 'react';
-import Grid from '@mui/material/Grid2';
+
+import { useEffect, useState, useMemo } from 'react'
+import Grid from '@mui/material/Grid2'
 import {
   Button, MenuItem, Table, TableBody, TableCell,
   TableContainer, TableHead, TableRow, Typography,
-  Paper, TextField, CardHeader, TablePagination, Divider
-} from '@mui/material';
-import CustomTextField from '@/@core/components/mui/TextField';
+  Paper, TextField, CardHeader, TablePagination, Divider, Checkbox
+} from '@mui/material'
+import CustomTextField from '@/@core/components/mui/TextField'
+import { toast } from 'react-toastify'
 
-import CountryService from '@/services/location/country.services';
-import stateService from '@/services/location/state.services';
-import CityService from '@/services/location/city.service';
-import areaService from '@/services/customers/countryService';
-import { toast } from 'react-toastify';
+import CountryService from '@/services/location/country.services'
+import stateService from '@/services/location/state.services'
+import CityService from '@/services/location/city.service'
+import areaService from '@/services/customers/countryService'
 import Keyword from "@/services/keywords/createKeywordService"
 
-const positionList = [1, 2, 3, 4, 5];  // 👈 Used globally
+const positionList = [1, 2, 3, 4, 5]
 
-const KeywordPricingForms = ({ selectedKeyword, setModalOpen }) => {
-  const [selectedCountry, setSelectedCountry] = useState('');
-  const [selectedState, setSelectedState] = useState('');
-  const [city, setCity] = useState('');
-  const [globalFilter, setGlobalFilter] = useState('');
-  const [errors, setErrors] = useState({});
-  const [areaOpen, setAreaOpen] = useState(false);
+const KeywordPricingForms = ({ selectedKeyword, setModalOpen ,getKeywords}) => {
 
-  const [countryList, setCountryList] = useState([]);
-  const [statesList, setStatesList] = useState([]);
-  const [CityList, setStatesCityList] = useState([]);
-  const [AreaList, setAreatList] = useState([]);
-  const [pricingData, setPricingData] = useState([]);
+  console.log(selectedKeyword,"selectedKeywordselectedKeyword");
+  
+  const [selectedCountry, setSelectedCountry] = useState('')
+  const [selectedState, setSelectedState] = useState('')
+  const [city, setCity] = useState('')
+  const [errors, setErrors] = useState({})
+  const [areaOpen, setAreaOpen] = useState(false)
 
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [countryList, setCountryList] = useState([])
+  const [statesList, setStatesList] = useState([])
+  const [CityList, setCityList] = useState([])
+  const [AreaList, setAreaList] = useState([])
+  const [pricingData, setPricingData] = useState([])
+
+  const [selectedAreaIds, setSelectedAreaIds] = useState([])
+
+  // Bulk price inputs
+  const [bulkListingPrice, setBulkListingPrice] = useState('')
+  const [bulkPositionPrices, setBulkPositionPrices] = useState(positionList.map(() => ''))
+
+  const [globalFilter, setGlobalFilter] = useState('')
+  const [page, setPage] = useState(0)
+  const [rowsPerPage, setRowsPerPage] = useState(5)
 
   // ---------------- FETCHERS ----------------
   const fetchCountries = async () => {
-    const response = await CountryService.getCountries();
-    setCountryList(response.data || []);
-    return response.data || [];
-  };
+    const response = await CountryService.getCountries()
+    setCountryList(response.data || [])
+  }
 
   const fetchStates = async (countryId) => {
-    const response = await stateService.getStateById(countryId);
-    setStatesList(response.data || []);
-    return response.data || [];
-  };
+    const response = await stateService.getStateById(countryId)
+    setStatesList(response.data || [])
+  }
 
   const fetchCity = async (stateId) => {
-    const response = await CityService.getCityById(stateId);
-    setStatesCityList(response.data || []);
-    return response.data || [];
-  };
+    const response = await CityService.getCityById(stateId)
+    setCityList(response.data || [])
+  }
 
   const fetchArea = async (cityId) => {
-    const response = await areaService.getArea(cityId);
-    setAreatList(response.data || []);
-    return response.data || [];
-  };
+    const response = await areaService.getArea(cityId)
+    setAreaList(response.data || [])
+  }
 
-  // ---------------- AUTO FILL FROM KEYWORD ----------------
   useEffect(() => {
-    const loadKeywordData = async () => {
-      if (!selectedKeyword?.prices?.length) return;
+    fetchCountries()
+  }, [])
+useEffect(() => {
+  if (!selectedKeyword?._id) return;
 
-      const firstPrice = selectedKeyword.prices[0];
+  const prices = selectedKeyword?.prices || [];
+  if (prices.length === 0) return;
 
-      // 1. Country → load states
-      setSelectedCountry(firstPrice.country);
-      await fetchStates(firstPrice.country);
+  // Auto-set first item’s location (assuming same for all)
+  const first = prices[0];
 
-      // 2. State → load cities
-      setSelectedState(firstPrice.state);
-      await fetchCity(firstPrice.state);
+  setSelectedCountry(first.country);
+  setSelectedState(first.state);
+  setCity(first.city);
+  setAreaOpen(true);
 
-      // 3. City → load areas
-      setCity(firstPrice.city);
-      const areas = await fetchArea(firstPrice.city);
+  // Pre-fill pricing data
+  const formatted = prices.map(p => ({
+    areaId: p.area,
+    area: p.areaName || '', // optional if areaName exists
+    latitude: p.latitude,
+    longitude: p.longitude,
+    listingPrice: p.listingPrice || '00.00',
+    positionPrices: p.positionPrices || ['00.00', '00.00', '00.00', '00.00', '00.00']
+  }));
 
-      // 4. Map backend prices to areas
-      const generatedPricingData = areas.map((area) => {
-        const match = selectedKeyword.prices.find((p) => p.area === area._id);
-        return {
-          areaId: area._id,
-          area: area.name,
-          latitude: area.latitude,
-          longitude: area.longitude,
-          listingPrice: match?.listingPrice || '00.00',
-          positionPrices: match?.positionPrices || positionList.map(() => '00.00'),
-        };
-      });
+  setPricingData(formatted);
 
-      setPricingData(generatedPricingData);
-      setAreaOpen(true); // auto-open table
-    };
-
-    loadKeywordData();
-  }, [selectedKeyword]);
+  // fetch dependencies to display names in dropdowns
+  fetchStates(first.country);
+  fetchCity(first.state);
+  fetchArea(first.city);
+}, [selectedKeyword]);
 
   // ---------------- HANDLERS ----------------
-  const handleInputChange = (idx, field, value) => {
-    const newData = [...pricingData];
-    newData[idx][field] = value;
-    setPricingData(newData);
-  };
-
-  const handlePositionPriceChange = (idx, posIdx, value) => {
-    const newData = [...pricingData];
-    newData[idx].positionPrices[posIdx] = value;
-    setPricingData(newData);
-  };
-
-  const handleSearch = (event) => {
-    setGlobalFilter(event.target.value);
-  };
-
-  const filteredData = pricingData.filter((row) =>
-    row.area.toLowerCase().includes(globalFilter.toLowerCase())
-  );
-
-  const handleChangePage = (event, newPage) => {
-    setPage(newPage);
-  };
-
-  const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(parseInt(event.target.value, 10));
-    setPage(0);
-  };
-
   const handleShow = async () => {
-    const newErrors = {};
-    if (!selectedState) newErrors.state = 'State is required';
-    if (!selectedCountry) newErrors.country = 'Country is required';
-    if (!city) newErrors.city = 'City is required';
-    setErrors(newErrors);
+    const newErrors = {}
+    if (!selectedCountry) newErrors.country = 'Country is required'
+    if (!selectedState) newErrors.state = 'State is required'
+    if (!city) newErrors.city = 'City is required'
+    setErrors(newErrors)
 
     if (Object.keys(newErrors).length === 0) {
-      // fetch areas for selected city
-      const areas = await fetchArea(city);
-
-      // if no existing pricing, generate default
-      if (pricingData.length === 0) {
-        const generatedPricingData = areas.map(area => ({
-          areaId: area._id,
-          area: area.name,
-          latitude: area.latitude,
-          longitude: area.longitude,
-          listingPrice: '00.00',
-          positionPrices: positionList.map(() => '00.00'),
-        }));
-        setPricingData(generatedPricingData);
-      }
-
-      setAreaOpen(true);
+      const areas = await areaService.getArea(city)
+      const generatedPricingData = (areas.data || []).map(area => ({
+        areaId: area._id,
+        area: area.name,
+        latitude: area.latitude,
+        longitude: area.longitude,
+        listingPrice: '00.00',
+        positionPrices: positionList.map(() => '00.00')
+      }))
+      setPricingData(generatedPricingData)
+      setAreaOpen(true)
     } else {
-      toast.error('Validation failed');
+      toast.error('Validation failed')
     }
-  };
+  }
+
+  const handleSelectArea = (areaId) => {
+    setSelectedAreaIds(prev =>
+      prev.includes(areaId) ? prev.filter(id => id !== areaId) : [...prev, areaId]
+    )
+  }
+
+  const handleSelectAll = (event) => {
+    if (event.target.checked) {
+      setSelectedAreaIds(filteredData.map(a => a.areaId))
+    } else {
+      setSelectedAreaIds([])
+    }
+  }
+
+  const handleBulkApply = () => {
+    if (selectedAreaIds.length === 0) {
+      toast.error('Please select at least one area')
+      return
+    }
+
+    setPricingData(prev =>
+      prev.map(area => {
+        if (selectedAreaIds.includes(area.areaId)) {
+          return {
+            ...area,
+            listingPrice: bulkListingPrice || area.listingPrice,
+            positionPrices: bulkPositionPrices.map((val, idx) => val || area.positionPrices[idx])
+          }
+        }
+        return area
+      })
+    )
+
+    toast.success('Prices applied successfully to selected areas')
+  }
 
   const handleSave = async () => {
-    const keywordId = selectedKeyword?._id;
+    if (pricingData.length === 0) {
+      toast.error('No areas to save')
+      return
+    }
+
+    const keywordId = selectedKeyword?._id
     const formData = pricingData.map(row => ({
       country: selectedCountry,
       state: selectedState,
@@ -169,138 +177,147 @@ const KeywordPricingForms = ({ selectedKeyword, setModalOpen }) => {
       longitude: row.longitude,
       areaName: row.area,
       positionPrices: row.positionPrices
-    }));
-  
-    const result = await Keyword.updatePrice(keywordId, formData);
-    toast.success(result?.message);
-    setModalOpen(false);
-  };
+    }))
+console.log(formData,"formDataformData");
 
-  // ---------------- INIT ----------------
-  useEffect(() => {
-    fetchCountries();
-  }, []);
+    const result = await Keyword.updatePrice(keywordId, formData)
+    toast.success(result?.message || 'Price saved successfully')
+    setModalOpen(false)
+    getKeywords()
+  }
 
-  // ---------------- RENDER ----------------
+  // ---------------- FILTER + PAGINATION ----------------
+  const handleSearch = (event) => setGlobalFilter(event.target.value)
+
+  const filteredData = useMemo(() =>
+    pricingData.filter((row) =>
+      row.area.toLowerCase().includes(globalFilter.toLowerCase())
+    ), [pricingData, globalFilter]
+  )
+
+  const paginatedData = useMemo(() =>
+    filteredData.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
+    [filteredData, page, rowsPerPage]
+  )
+
+  const handleInputChange = (idx, field, value) => {
+    setPricingData(prev => {
+      const updated = [...prev]
+      updated[idx][field] = value
+      return updated
+    })
+  }
+
+  const handlePositionPriceChange = (idx, posIdx, value) => {
+    setPricingData(prev => {
+      const updated = [...prev]
+      updated[idx].positionPrices[posIdx] = value
+      return updated
+    })
+  }
+
   return (
     <Grid container spacing={7} sx={{ maxWidth: '1200px' }}>
       <Grid size={{ xs: 12, md: 12 }}>
-        <CardHeader title='Add Price on keyword' />
+        <CardHeader title='Add Price on Keyword' />
       </Grid>
 
-      <Grid size={{ xs: 12, md: 12 }} className='flex items-start'>
-        <Typography>
-          <strong>Keyword Name :</strong>{' '}
-          <span style={{ color: 'orange' }}>{selectedKeyword?.name}</span>
-        </Typography>
+      <Grid size={{ xs: 12 }}>
+        <Typography><strong>Keyword:</strong> <span style={{ color: 'orange' }}>{selectedKeyword?.name}</span></Typography>
       </Grid>
 
       {/* Country */}
       <Grid size={{ xs: 12, md: 3 }}>
         <CustomTextField
-          select
-          fullWidth
-          label="Country"
+          select fullWidth label="Country"
           value={selectedCountry}
-          onChange={(e) => {
-            const countryId = e.target.value;
-            setSelectedCountry(countryId);
-            fetchStates(countryId);
+          onChange={e => {
+            setSelectedCountry(e.target.value)
+            fetchStates(e.target.value)
+            setSelectedState('')
+            setCity('')
+            setAreaList([])
           }}
-          error={!!errors.country}
-          helperText={errors.country}
-          SelectProps={{
-            displayEmpty: true,
-            renderValue: (selected) => {
-              if (!selected) return <span style={{ color: '#aaa' }}>Select Country</span>;
-              const selectedItem = countryList.find(item => item._id === selected);
-              return selectedItem ? selectedItem.name : '';
-            }
-          }}
+          error={!!errors.country} helperText={errors.country}
         >
-          <MenuItem value="" disabled>Select Country</MenuItem>
-          {countryList.map((country) => (
-            <MenuItem key={country._id} value={country._id}>
-              {country.name}
-            </MenuItem>
-          ))}
+          <MenuItem value="">Select Country</MenuItem>
+          {countryList.map(c => <MenuItem key={c._id} value={c._id}>{c.name}</MenuItem>)}
         </CustomTextField>
       </Grid>
 
       {/* State */}
       <Grid size={{ xs: 12, md: 3 }}>
         <CustomTextField
-          select
-          fullWidth
-          label='State'
+          select fullWidth label="State"
           value={selectedState}
           onChange={e => {
-            const StateId = e.target.value;
-            setSelectedState(StateId);
-            fetchCity(StateId);
+            setSelectedState(e.target.value)
+            fetchCity(e.target.value)
+            setCity('')
+            setAreaList([])
           }}
-          error={!!errors.state}
-          helperText={errors.state}
-          SelectProps={{
-            displayEmpty: true,
-            renderValue: (selected) => {
-              if (!selected) return <span style={{ color: '#aaa' }}>Select State</span>;
-              const selectedItem = statesList.find(item => item._id === selected);
-              return selectedItem ? selectedItem.name : '';
-            }
-          }}
+          error={!!errors.state} helperText={errors.state}
         >
-          <MenuItem value='' disabled>Select State</MenuItem>
-          {statesList.map(state => (
-            <MenuItem key={state._id} value={state._id}>
-              {state.name}
-            </MenuItem>
-          ))}
+          <MenuItem value="">Select State</MenuItem>
+          {statesList.map(s => <MenuItem key={s._id} value={s._id}>{s.name}</MenuItem>)}
         </CustomTextField>
       </Grid>
 
       {/* City */}
       <Grid size={{ xs: 12, md: 3 }}>
         <CustomTextField
-          select
-          fullWidth
-          label='City'
+          select fullWidth label="City"
           value={city}
           onChange={e => {
-            const CityId = e.target.value;
-            setCity(CityId);
-            fetchArea(CityId);
+            setCity(e.target.value)
           }}
-          error={!!errors.city}
-          helperText={errors.city}
-          SelectProps={{
-            displayEmpty: true,
-            renderValue: (selected) => {
-              if (!selected) return <span style={{ color: '#aaa' }}>Select City</span>;
-              const selectedItem = CityList.find(item => item._id === selected);
-              return selectedItem ? selectedItem.name : '';
-            }
-          }}
+          error={!!errors.city} helperText={errors.city}
         >
-          <MenuItem value='' disabled>Select City</MenuItem>
-          {CityList.map(city => (
-            <MenuItem key={city._id} value={city._id}>{city.name}</MenuItem>
-          ))}
+          <MenuItem value="">Select City</MenuItem>
+          {CityList.map(c => <MenuItem key={c._id} value={c._id}>{c.name}</MenuItem>)}
         </CustomTextField>
       </Grid>
 
-      {/* Show Button */}
+      {/* Show */}
       <Grid size={{ xs: 12, md: 3 }} className='mt-4'>
-        <Button variant="contained" color="primary" fullWidth onClick={handleShow}>
-          Show
-        </Button>
+        <Button fullWidth variant='contained' onClick={handleShow}>Show Areas</Button>
       </Grid>
 
-      <Grid xs={12}><Divider /></Grid>
-
       {areaOpen && (
-        <Grid item xs={12} className='mt-2 border flex p-4 flex-col gap-4 rounded-md'>
-          <Grid xs={4}>
+        <>
+          <Grid xs={12}><Divider /></Grid>
+
+          {/* Bulk Price Section */}
+          <Grid size={{ xs: 12, md: 12 }} className='flex flex-wrap gap-4 items-end border p-3 rounded-md mt-3'>
+            <Grid size={{ xs: 12, md: 12 }}>
+              <Typography variant='subtitle1'><strong>Apply Bulk Price:</strong></Typography>
+            </Grid>
+            <TextField
+              label='Listing Price'
+              size='small'
+              value={bulkListingPrice}
+              onChange={(e) => setBulkListingPrice(e.target.value)}
+            />
+            {positionList.map((pos, idx) => (
+              <TextField
+                key={idx}
+                label={`Pos ${pos}`}
+                size='small'
+                value={bulkPositionPrices[idx]}
+                onChange={e => {
+                  const newPrices = [...bulkPositionPrices]
+                  newPrices[idx] = e.target.value
+                  setBulkPositionPrices(newPrices)
+                }}
+              />
+            ))}
+            <Button variant='contained' color='success' onClick={handleBulkApply}>
+              Apply to Selected Areas
+            </Button>
+          </Grid>
+
+          {/* Search */}
+          <Grid size={{ xs: 12, md: 12 }} className='mt-3'>
             <TextField
               value={globalFilter}
               onChange={handleSearch}
@@ -310,66 +327,81 @@ const KeywordPricingForms = ({ selectedKeyword, setModalOpen }) => {
             />
           </Grid>
 
-          <TableContainer component={Paper} sx={{ overflowX: 'auto' }}>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Area Name</TableCell>
-                  <TableCell>Listing Price (per day)</TableCell>
-                  {positionList.map(pos => (
-                    <TableCell key={pos}>{`${pos} Position Price (per day)`}</TableCell>
-                  ))}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {filteredData
-                  .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                  .map((row, idx) => (
-                    <TableRow key={idx}>
+          {/* Price Table */}
+          <Grid xs={12}>
+            <TableContainer component={Paper} sx={{ mt: 2 }}>
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell padding='checkbox'>
+                      <Checkbox
+                        checked={selectedAreaIds.length === filteredData.length && filteredData.length > 0}
+                        indeterminate={selectedAreaIds.length > 0 && selectedAreaIds.length < filteredData.length}
+                        onChange={handleSelectAll}
+                      />
+                    </TableCell>
+                    <TableCell>Area</TableCell>
+                    <TableCell>Listing Price</TableCell>
+                    {positionList.map(pos => (
+                      <TableCell key={pos}>{pos} Position</TableCell>
+                    ))}
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {paginatedData.map((row, i) => (
+                    <TableRow key={row.areaId}>
+                      <TableCell padding='checkbox'>
+                        <Checkbox
+                          checked={selectedAreaIds.includes(row.areaId)}
+                          onChange={() => handleSelectArea(row.areaId)}
+                        />
+                      </TableCell>
                       <TableCell>{row.area}</TableCell>
                       <TableCell>
                         <TextField
-                          size="small"
-                          fullWidth
+                          size='small' fullWidth
                           value={row.listingPrice}
-                          onChange={e => handleInputChange(idx, 'listingPrice', e.target.value)}
+                          onChange={e => handleInputChange(i, 'listingPrice', e.target.value)}
                         />
                       </TableCell>
                       {positionList.map((_, posIdx) => (
                         <TableCell key={posIdx}>
                           <TextField
-                            size="small"
-                            fullWidth
+                            size='small' fullWidth
                             value={row.positionPrices[posIdx]}
-                            onChange={e => handlePositionPriceChange(idx, posIdx, e.target.value)}
+                            onChange={e => handlePositionPriceChange(i, posIdx, e.target.value)}
                           />
                         </TableCell>
                       ))}
                     </TableRow>
                   ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
+                </TableBody>
+              </Table>
+            </TableContainer>
 
-          <Grid xs={12}>
-            <Button onClick={handleSave} variant="contained" color="primary" size="large">
-              SAVE
-            </Button>
+            <TablePagination
+              rowsPerPageOptions={[5, 10, 15]}
+              component='div'
+              count={filteredData.length}
+              rowsPerPage={rowsPerPage}
+              page={page}
+              onPageChange={(e, newPage) => setPage(newPage)}
+              onRowsPerPageChange={e => {
+                setRowsPerPage(parseInt(e.target.value, 10))
+                setPage(0)
+              }}
+            />
           </Grid>
 
-          <TablePagination
-            rowsPerPageOptions={[5, 10, 15]}
-            component="div"
-            count={filteredData.length}
-            rowsPerPage={rowsPerPage}
-            page={page}
-            onPageChange={handleChangePage}
-            onRowsPerPageChange={handleChangeRowsPerPage}
-          />
-        </Grid>
+          <Grid xs={12}>
+            <Button variant='contained' color='primary' size='large' onClick={handleSave}>
+              Save All Prices
+            </Button>
+          </Grid>
+        </>
       )}
     </Grid>
-  );
-};
+  )
+}
 
-export default KeywordPricingForms;
+export default KeywordPricingForms

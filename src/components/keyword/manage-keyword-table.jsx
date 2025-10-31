@@ -79,7 +79,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-const Managekeyword = ({ datas, onSuccess }) => {
+const Managekeyword = ({ datas, onSuccess ,getKeywords }) => {
   const { hasPermission } = useAuth()
   const router = useRouter()
 
@@ -87,12 +87,6 @@ const Managekeyword = ({ datas, onSuccess }) => {
     setData(datas || [])
   }, [datas])
 
-  const handleDelete = async (KeywordId) => {
-    const id = KeywordId?._id
-    const result = await keyword.deleteKeyword(id)
-    onSuccess()
-    toast.success(result.message)
-  }
 
   const [keywordId, setkeywordId] = useState()
 
@@ -107,21 +101,16 @@ const Managekeyword = ({ datas, onSuccess }) => {
   const [rowSelection, setRowSelection] = useState({})
 
   const [globalFilter, setGlobalFilter] = useState('')
-
-
   const [modalOpen, setModalOpen] = useState(false)
   const [singleOpen, setSingleOpen] = useState(false)
   const [category, setCategory] = useState()
   const [subCategory, setSubCategory] = useState()
   const [modalMode, setModalMode] = useState('view')
-  const [selectedUser, setSelectedUser] = useState(null)
+ 
   const [selectedKeyword, setSelectedKeyword] = useState()
 
   const [data, setData] = useState(datas || [])
   const [EditModalOpen, setEditModalOpen] = useState(false)
-
-  const [EditModalMode, setEditModalMode] = useState('edit')
-
   const [EditSelectedUser, setEditSelectedUser] = useState(null)
 
   // Initialize formData with empty values
@@ -131,8 +120,6 @@ const Managekeyword = ({ datas, onSuccess }) => {
     name: ''
   })
 
-
-  // Update formData when EditSelectedUser changes
   useEffect(() => {
     if (EditSelectedUser) {
 
@@ -211,11 +198,13 @@ const Managekeyword = ({ datas, onSuccess }) => {
           </Typography>
         )
       }),
-      columnHelper.accessor('parent', {
-        header: 'Parent',
-        cell: ({ row }) => (
+      columnHelper.accessor('category', {
+        header: 'Category',
+        cell: ({ row }) =>
+        
+          (
           <Typography className='font-medium' color='text.primary'>
-            {row.original?.parent !== null ? row.original?.parent?.name : 'None'}
+            {row.original?.category !== null ? row.original?.category?.name : 'None'}
           </Typography>
         )
       }),
@@ -252,22 +241,7 @@ const Managekeyword = ({ datas, onSuccess }) => {
                 <i className='tabler-currency-rupee text-green-500 text-2xl cursor-pointer' />
               </Tooltip>
             </IconButton>}
-            {/* {hasPermission("keywords_manage:edit") && <IconButton
-              onClick={() => {
-                setEditModalMode('edit')
-                setEditSelectedUser(row.original)
-                setEditModalOpen(true)
-              }}
-            >
-              <Tooltip title='Update' placement='top-end'>
-                <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
-              </Tooltip>
-            </IconButton>} */}
-            {/* {hasPermission("keywords_manage:delete") && <IconButton onClick={() => handleDelete(row.original)}>
-              <Tooltip title='Delete' placement='top-end'>
-                <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
-              </Tooltip>
-            </IconButton>} */}
+      
           </div>
         ),
         enableSorting: false
@@ -383,7 +357,7 @@ const Managekeyword = ({ datas, onSuccess }) => {
         </DialogCloseButton>
 
         <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
-          <AddMoney selectedKeyword={selectedKeyword} setModalOpen={setModalOpen} />
+          <AddMoney selectedKeyword={selectedKeyword} setModalOpen={setModalOpen} getKeywords={getKeywords} />
         </DialogTitle>
       </Dialog>
 
