@@ -159,9 +159,9 @@ export const SettingsProvider = props => {
         if (isMounted) {
           // ✅ Handle different API response shapes
           const parsedData =
-            result?.data?.[0] || // if { data: [ { ... } ] }
-            result?.[0] || // if [ { ... } ]
-            result?.data || // if { data: { ... } }
+            result?.data?.[0] || 
+            result?.[0] || 
+            result?.data || 
             null
 
           // console.log('✅ Parsed Company Data:', parsedData)

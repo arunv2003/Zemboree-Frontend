@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react'
-import { Button, Card, Box, Typography, Grid, MenuItem } from '@mui/material'
+import { Button, Card, Box, Typography, Grid, MenuItem, CircularProgress, TextField, Autocomplete, ListItemText, Paper, Checkbox } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
 import officePolicyService from '@/services/attendance/officePolicy.service'
+import ServiceCategory from "@/services/business/service/serviceCategory.service"
 
 const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
 
@@ -22,16 +23,20 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
         getStatesbyId,
         getCityByStateId,
         validate,
+        categories,
+        setCategories,
         roleList,
         isEditMode,
         resetForm,
         reportingToList,
         setTabManagement,
         workingShiftList,
-        officePolicy
+        officePolicy,
+        setSearchQuery,
+        loadingCategories
     } = useEmployeeFormContext();
 
-    
+
 
 
     const officePolicys = async () => {
@@ -45,14 +50,14 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
 
 
 
- 
-    
-    
 
 
- 
-    
-    
+
+
+
+
+
+
 
     const handleNextButtonClick = (e) => {
 
@@ -68,6 +73,10 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
         }))
         nextHandle()
     }
+
+
+
+
 
     return (
         <Card sx={{ p: 4 }}>
@@ -364,35 +373,6 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                             select
                             required
                             fullWidth
-                            label="Designation"
-                            value={formData.designation}
-                            onChange={e => { handleChange('designation')(e) }}
-                            error={!!errors.designation}
-                            helperText={errors.designation}
-                            slotProps={{
-                                select: {
-                                    displayEmpty: true,
-                                    renderValue: selected => {
-                                        if (selected === '') {
-                                            return <p>Select Designation</p>
-                                        }
-                                        const selectedItem = designationList.find(item => item._id === selected)
-                                        return selectedItem ? selectedItem.name : ''
-                                    }
-                                }
-                            }}
-                        >
-                            {Array.isArray(designationList) &&
-                                designationList.map((item) => (
-                                    <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                                ))}
-                        </CustomTextField>
-                    </Grid>
-                    <Grid item xs={12} sm={4}>
-                        <CustomTextField
-                            select
-                            required
-                            fullWidth
                             label="Department"
                             value={formData.department}
                             onChange={e => { handleChange('department')(e) }}
@@ -417,6 +397,36 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                                 ))}
                         </CustomTextField>
                     </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            select
+                            required
+                            fullWidth
+                            label="Designation"
+                            value={formData.designation}
+                            onChange={e => { handleChange('designation')(e) }}
+                            error={!!errors.designation}
+                            helperText={errors.designation}
+                            slotProps={{
+                                select: {
+                                    displayEmpty: true,
+                                    renderValue: selected => {
+                                        if (selected === '') {
+                                            return <p>Select Designation</p>
+                                        }
+                                        const selectedItem = designationList.find(item => item._id === selected)
+                                        return selectedItem ? selectedItem.name : ''
+                                    }
+                                }
+                            }}
+                        >
+                            {Array.isArray(designationList) &&
+                                designationList.map((item) => (
+                                    <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                                ))}
+                        </CustomTextField>
+                    </Grid>
+
                     <Grid item xs={12} sm={4}>
                         <CustomTextField
                             select
@@ -561,8 +571,101 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                             helperText={errors.joiningDate}
                         />
                     </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <Autocomplete
+                            multiple
+                            options={categories}
+                            disableCloseOnSelect
+                            getOptionLabel={(option) => option.name || ''}
+                            value={categories.filter(cat => formData.categories?.includes(cat._id))}
+                            onChange={(event, newValues) => {
+                                handleChange('categories')({
+                                    target: { value: newValues.map(val => val._id) }
+                                });
+                            }}
+                            onInputChange={(event, newInputValue) => {
+                                setSearchQuery(newInputValue);
+                            }}
+                            isOptionEqualToValue={(option, value) => option._id === value._id}  // <--- ADD THIS
+                            renderInput={(params) => (
+                                <CustomTextField
+                                    {...params}
+                                    margin="dense"
+                                    label="Search Categories"
+                                    fullWidth
+                                    placeholder="Type to search categories..."
+                                    error={!!errors.categories}
+                                    helperText={errors.categories}
+                                    sx={{ mt: 2 }}
+                                />
+                            )}
+                            renderOption={(props, option, { selected }) => (
+                                <MenuItem {...props}>
+                                    <Checkbox
+                                        checked={selected}
+                                        style={{ marginRight: 8 }}
+                                    />
+                                    <ListItemText primary={option.name} />
+                                </MenuItem>
+                            )}
+                            PaperComponent={({ children }) => <Paper>{children}</Paper>}
+                        />
+                        {/* <Autocomplete
+                            multiple
+                            freeSolo
+                            disableCloseOnSelect
+                            options={categories}
+                            open={open}
+                            onOpen={() => setOpen(true)}
+                            onClose={() => setOpen(false)}
+                            getOptionLabel={(option) => {
+                                if (typeof option === "string") return option;
+                                return option.name || "";
+                            }}
+                            value={(formData.categories || []).map((catIdOrName) => {
+                                const found = categories.find((c) => c._id === catIdOrName);
+                                return found || catIdOrName;
+                            })}
+                            onChange={(event, newValues) => {
+                                handleChange("categories")({
+                                    target: {
+                                        value: newValues.map((val) =>
+                                            typeof val === "string" ? val : val._id
+                                        ),
+                                    },
+                                });
+                            }}
+                            onInputChange={(event, newInputValue) => {
+                                setSearchQuery(newInputValue);
+                                if (newInputValue.trim() !== "") setOpen(true); // 👈 force dropdown open when typing
+                            }}
+                            isOptionEqualToValue={(option, value) =>
+                                option._id === value._id ||
+                                option.name === value ||
+                                option.name === value.name
+                            }
+                            renderInput={(params) => (
+                                <CustomTextField
+                                    {...params}
+                                    margin="dense"
+                                    label="Search or Add Categories"
+                                    fullWidth
+                                    placeholder="Type to search or add..."
+                                    error={!!errors.categories}
+                                    helperText={errors.categories}
+                                    sx={{ mt: 2 }}
+                                />
+                            )}
+                            renderOption={(props, option, { selected }) => (
+                                <MenuItem {...props}>
+                                    <Checkbox checked={selected} style={{ marginRight: 8 }} />
+                                    <ListItemText primary={option.name || option} />
+                                </MenuItem>
+                            )}
+                            PaperComponent={({ children }) => <Paper>{children}</Paper>}
+                        /> */}
 
-
+                    </Grid>
                 </Grid>
 
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>

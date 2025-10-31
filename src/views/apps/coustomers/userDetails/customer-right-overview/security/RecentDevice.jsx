@@ -8,43 +8,31 @@ import Typography from '@mui/material/Typography'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 
-// Vars
-const recentDeviceData = [
-  {
-    device: 'Dell XPS 15',
-    loginIp: 'Dell XPS 15',
-    location: 'United States',
-    browser: 'Chrome on Windows',
-    recentActivity: '10, Jan 2020 20:07',
-    browserIcon: <i className='tabler-brand-windows text-[22px] text-info' />
-  },
-  {
-    location: 'Ghana',
-    loginIp: 'Dell XPS 15',
-    device: 'Google Pixel 3a',
-    browser: 'Chrome on Android',
-    recentActivity: '11, Jan 2020 10:16',
-    browserIcon: <i className='tabler-brand-android text-[22px] text-success' />
-  },
-  {
-    location: 'Mayotte',
-    loginIp: 'Dell XPS 15',
-    device: 'Apple iMac',
-    browser: 'Chrome on MacOS',
-    recentActivity: '11, Jan 2020 12:10',
-    browserIcon: <i className='tabler-brand-apple text-[22px] text-secondary' />
-  },
-  {
-    location: 'Mauritania',
-    loginIp: 'Dell XPS 15',
-    device: 'Apple iPhone XR',
-    browser: 'Chrome on iPhone',
-    recentActivity: '12, Jan 2020 8:29',
-    browserIcon: <i className='tabler-device-mobile text-[22px] text-error' />
-  }
-]
+// Helper: format date
+const formatDate = dateStr => {
+  try {
+    if (!dateStr) return '-'
+    const date = new Date(dateStr)
 
-const RecentDevice = () => {
+    return date.toLocaleString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    })
+  } catch {
+    return '-'
+  }
+}
+
+const RecentDevice = ({ selectedUser }) => {
+  // Sort by latest LoginAt first, then take last 5
+  const devices = (selectedUser?.loginDevices || [])
+    .sort((a, b) => new Date(b.LoginAt) - new Date(a.LoginAt)) // sort descending
+    .slice(0, 5) // only top 5
+
   return (
     <Card>
       <CardHeader title='Recent Devices' />
@@ -56,32 +44,41 @@ const RecentDevice = () => {
               <th>Device Model</th>
               <th>Location</th>
               <th>Login At</th>
-              <th>Login Ip</th>
+              <th>Login IP</th>
             </tr>
           </thead>
           <tbody>
-            {recentDeviceData.map((device, index) => (
-              <tr key={index}>
-                <td>
-                  <div className='flex items-center gap-4'>
-                    {device.browserIcon}
-                    <Typography color='text.primary'>{device.browser}</Typography>
-                  </div>
-                </td>
-                <td>
-                  <Typography>{device.device}</Typography>
-                </td>
-                <td>
-                  <Typography>{device.location}</Typography>
-                </td>
-                <td>
-                  <Typography>{device.recentActivity}</Typography>
-                </td>
-                <td>
-                  <Typography>{device.loginIp}</Typography>
+            {devices.length > 0 ? (
+              devices.map((device, index) => (
+                <tr key={device._id || index}>
+                  <td>
+                    <Typography color='text.primary'>
+                      {device.DeviceType || '-'}
+                    </Typography>
+                  </td>
+                  <td>
+                    <Typography>{device.DeviceModel || '-'}</Typography>
+                  </td>
+                  <td>
+                    <Typography>{device.Location || '-'}</Typography>
+                  </td>
+                  <td>
+                    <Typography>{formatDate(device.LoginAt)}</Typography>
+                  </td>
+                  <td>
+                    <Typography>{device.LoginIp || '-'}</Typography>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={5}>
+                  <Typography align='center' className='py-4'>
+                    No device activity found.
+                  </Typography>
                 </td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>

@@ -10,7 +10,7 @@ import BranchService from '@/services/employee/Master/BranchService';
 import DepartmentService from '@/services/employee/Master/DepartmentService';
 import EmployeeService from '@/services/employee/EmployeeService';
 import RoleService from '@/services/role/roleService';
-
+import ServiceCategory from "@/services/business/service/serviceCategory.service"
 // --- Initial State Definitions ---
 const initialFormData = {
     firstName: '',
@@ -33,6 +33,7 @@ const initialFormData = {
     branch: '',
     reportingto: '',
     working_shift: '',
+    categories: ''
 
 };
 
@@ -105,7 +106,9 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
     const [documentList, setDocumentList] = useState([])
     const [bankFormData, setBankFormData] = useState(initBankFormData)
     const [bankErrors, setBankErrors] = useState(getInitialErrors(initBankFormData))
-
+    const [loadingCategories, setLoadingCategories] = useState(false)
+    const [searchQuery, setSearchQuery] = useState('')
+    const [categories, setCategories] = useState([])
     const [countryList, setCountryList] = useState([])
     const [stateList, setStateList] = useState([])
     const [cityList, setCityList] = useState([])
@@ -116,7 +119,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
     const [branchList, setBranchList] = useState([])
     const [officePolicy, setOfficePolicy] = useState([])
     const [workingShiftList, setWorkingShiftList] = useState([]) // Added working shift list
-  
+
     const [reportingToList, setReportingToList] = useState([]) // Added reporting to list
 
     const [roleList, setRoleList] = useState([])
@@ -315,16 +318,32 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
             newErrors.address = 'Address is required'
             valid = false
         }
+        if (formData.categories.length <= 0) {
+            newErrors.categories = 'categories is required'
+            valid = false
+        }
 
-       
 
-        const requiredFields = ['country', 'state', 'city', 'pincode', 'dob', 'designation', 'department', 'maritalStatus', 'joiningDate', 'role', 'branch', 'reportingto','gender', 'working_shift']
+        const requiredFields = [
+            'country', 'state', 'city', 'categories', 'pincode', 'dob',
+            'designation', 'department', 'maritalStatus', 'joiningDate',
+            'role', 'branch', 'reportingto', 'gender', 'working_shift'
+        ];
+
         requiredFields.forEach((field) => {
-            if (!formData[field].trim()) {
-                newErrors[field] = `${field} is required`
-                valid = false
+            const value = formData[field];
+
+            if (typeof value === 'string' && !value.trim()) {
+                newErrors[field] = `${field} is required`;
+                valid = false;
+            } else if (Array.isArray(value) && value.length === 0) {
+                newErrors[field] = `${field} is required`;
+                valid = false;
+            } else if (value == null) { // catches null or undefined
+                newErrors[field] = `${field} is required`;
+                valid = false;
             }
-        })
+        });
 
         setErrors(newErrors)
         if (valid) {
@@ -481,6 +500,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         setLeaveFormData(
             data.leave
         )
+
         setFormData({
             firstName: data.name.split(' ')[0] || '',
             lastName: data.name.split(' ')[1] || '',
@@ -502,7 +522,8 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
             reportingto: data.reportingto[0]?._id || '', // Added reportingto field
             branch: data.branch?._id || '',
             working_shift: data.working_shift?._id || '',
-            officePolicy:data.weeklyOff
+            officePolicy: data.weeklyOff,
+            categories: data?.categories || '',
         })
         setSecurityFormData({
             username: data.email || '',
@@ -619,7 +640,44 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         }
     }
 
-    console.log(leaveFormData, "leaveFormDataleaveFormData");
+
+    const fetchCategories = async (query = '') => {
+
+
+        setLoadingCategories(true)
+        const result = await ServiceCategory.searchParentCategory(query)
+        console.log(result, "resultresultresult");
+
+        if (result.data && Array.isArray(result.data)) {
+            setCategories(result.data)
+        } else if (result.success && result.data) {
+            setCategories([result.data])
+        } else {
+            setCategories([])
+        }
+
+    }
+
+    useEffect(() => {
+        fetchCategories()
+    }, [])
+
+    // Debounced search for categories
+    useEffect(() => {
+        const timeoutId = setTimeout(() => {
+            if (searchQuery.trim() !== '') {
+                fetchCategories(searchQuery)
+            } else {
+                fetchCategories()
+            }
+        }, 500)
+
+        return () => clearTimeout(timeoutId)
+    }, [searchQuery])
+
+
+
+
 
     // --- Context Value ---
     const value = {
@@ -670,7 +728,11 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         validateEmailConfig,
         workingShiftList,
         leaveFormData,
-        setLeaveFormData
+        setLeaveFormData,
+        categories,
+        setCategories,
+        setSearchQuery,
+        loadingCategories
     };
 
     return (

@@ -360,63 +360,60 @@ const ApprovalEdit = () => {
 
 
     return (
-        <>
+        <div className='overflow-auto'>
             {/* coupon details */}
             <div className='text-center'>
-                <h3>Edit Coupon</h3>
+                <h3>Edit Utsav</h3>
             </div>
 
-            <div className='m-2 p-6 shadow'>
-                <div className='flex flex-row justify-between'>
-                    <div>
-                        <div className='flex justify-center items-center'>
-                            <div className='m-4'>
-                                <CustomTextField
-                                    name='business_id'
-                                    className='w-96'
-                                    label='Business ID'
+            <div className="m-2 p-6 shadow  w-full">
+                {/* Top row: Search & Info */}
+                <div className="flex flex-col lg:flex-row justify-between gap-6">
+                    {/* Left form */}
+                    <div className="flex-1 space-y-4">
+                        {/* Search Field */}
 
-                                    value={addcoupondata?.BusinessId?.vendorId || ''}
-                                    //   fullWidth
-                                    multiline
-                                    rows={1} // Increase this for more height
-                                    variant='outlined'
-                                    disabled
-                                />
-                            </div>
-
-
-                        </div>
-
-
-                        {/* Fix for voucher type */}
-                        <CustomTextField
-                            className='mx-4 w-96'
-                            select
-                            name='vouchertype'
-                            label='Voucher Type'
-                            id='controlled-select'
-                            value={addcoupondata.vouchertype?._id || addcoupondata.vouchertype || ''}
-                            onChange={e => setaddcoupondata({ ...addcoupondata, vouchertype: e.target.value })}
-                            error={!!formErrors.vouchertype}
-                            helperText={formErrors.vouchertype}
-                        >
-                            {[...new Map(voucherTypes.map(item => [item.vouchertype, item])).values()]
-                                .filter(type => type.status === 'ACTIVE')
-                                .map(type => (
-                                    <MenuItem key={type._id} value={type._id}>
-                                        {type.vouchertype}
-                                    </MenuItem>
-                                ))}
-                        </CustomTextField>
-
-                        {/* Fix for category */}
-                        <div className='m-2 mr-4'>
+                        <div >
                             <CustomTextField
-                                className='m-2 w-96'
+                                name='business_id'
+                                className='w-full'
+                                label='Business ID'
+                                value={addcoupondata?.BusinessId?.vendorId || ''}
+                                multiline
+                                rows={1} // Increase this for more height
+                                variant='outlined'
+                                disabled
+                            />
+                        </div>
+                        {/* Grid of input fields */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {/* Voucher Type */}
+                            <CustomTextField
+                                // className='mx-4 w-96'
+                                select
+                                name='vouchertype'
+                                label='Voucher Type'
+                                id='controlled-select'
+                                value={addcoupondata.vouchertype?._id || addcoupondata.vouchertype || ''}
+                                onChange={e => setaddcoupondata({ ...addcoupondata, vouchertype: e.target.value })}
+                                error={!!formErrors.vouchertype}
+                                helperText={formErrors.vouchertype}
+                            >
+                                {[...new Map(voucherTypes.map(item => [item.vouchertype, item])).values()]
+                                    .filter(type => type.status === 'ACTIVE')
+                                    .map(type => (
+                                        <MenuItem key={type._id} value={type._id}>
+                                            {type.vouchertype}
+                                        </MenuItem>
+                                    ))}
+                            </CustomTextField>
+
+                            {/* Category */}
+                            <CustomTextField
+                                // className='m-2 w-96'
                                 select
                                 name='category'
-                                label='Coupon Category'
+                                label='Utsav Category'
                                 id='controlled-select'
                                 value={addcoupondata.category?._id || addcoupondata.category || ''}
                                 onChange={e => setaddcoupondata({ ...addcoupondata, category: e.target.value })}
@@ -431,165 +428,104 @@ const ApprovalEdit = () => {
                                         </MenuItem>
                                     ))}
                             </CustomTextField>
-                        </div>
 
+                            {/* Voucher Name */}
+                            <CustomTextField
+                                name="title"
+                                label="Utsav Voucher Name"
+                                onChange={onAddcoupon}
+                                value={addcoupondata.title || ''}
+                                error={!!formErrors.title}
+                                helperText={formErrors.title}
+                            />
 
-                        <div className='flex flex-col m-2'>
-                            <div className='m-2'>
-                                <CustomTextField
-                                    className='w-96'
-                                    name='title'
-                                    label='Title'
-                                    onChange={onAddcoupon}
-                                    // fullWidth
-                                    multiline
-                                    rows={1} // Increase this for more height
-                                    variant='outlined'
-                                    value={addcoupondata.title || ''}
-                                    error={!!formErrors.title}
-                                    helperText={formErrors.title}
-                                />
-                            </div>
-                        </div>
+                            {/* Subtitle */}
+                            <CustomTextField
+                                name="subtitle"
+                                label="Utsav Voucher Subtitle"
+                                onChange={onAddcoupon}
+                                value={addcoupondata.subtitle || ''}
+                                error={!!formErrors.subtitle}
+                                helperText={formErrors.subtitle}
+                            />
 
-                        <div className='flex flex-col m-2'>
-                            <div className='m-2'>
-                                <CustomTextField
-                                    className='w-96'
-                                    name='subtitle'
-                                    label='Utsav Voucher Subtitle'
-                                    onChange={onAddcoupon}
-                                    multiline
-                                    rows={1}
-                                    variant='outlined'
-                                    value={addcoupondata.subtitle || ''}
-                                    error={!!formErrors.subtitle}
-                                    helperText={formErrors.subtitle}
-                                />
-                            </div>
-                        </div>
-
-
-                        <div className='flex flex-col m-2'>
-                            <div className='m-2'>
-                                <CustomTextField
-                                    className='w-96'
-                                    name='original_price'
-                                    label='Actual Price of Voucher'
-                                    onChange={onAddcoupon}
-                                    multiline
-                                    rows={1}
-                                    variant='outlined'
-                                    value={addcoupondata.original_price || ''}
-                                    error={!!formErrors.original_price}
-                                    helperText={formErrors.original_price}
-                                />
-                            </div>
+                            {/* Actual Price */}
+                            <CustomTextField
+                                name="original_price"
+                                label="Actual Price of Voucher"
+                                onChange={onAddcoupon}
+                                value={addcoupondata.original_price || ''}
+                                error={!!formErrors.original_price}
+                                helperText={formErrors.original_price}
+                            />
                         </div>
                     </div>
 
-
-
-
-
-
-                    {/* display */}
-                    <div className='p-6'>
-                        <h4 className='text-center mt-2'>Display Info</h4>
-                        <div className='border-2 rounded shadow border-gray-600 w-96 h-fit p-4'>
-                            <div className='flex flex-row items-center '>
-                                <p>Business Name:</p>
-                                <p className='mx-2'>
-                                    {addcoupondata.BusinessId?.companyInfo?.companyName || 'N/A'}
-                                </p>
-                            </div>
-                            <div className='flex flex-row items-center '>
-                                <p>Country:</p>
-                                <p className='mx-2'>
-                                    {addcoupondata.BusinessId?.locationInfo?.country || 'N/A'}
-                                </p>
-                            </div>
-                            <div className='flex flex-row items-center '>
-                                <p>State:</p>
-                                <p className='mx-2'>
-                                    {addcoupondata.BusinessId?.locationInfo?.state || 'N/A'}
-                                </p>
-                            </div>
-                            <div className='flex flex-row items-center '>
-                                <p>City:</p>
-                                <p className='mx-2'>
-                                    {addcoupondata.BusinessId?.locationInfo?.city || 'N/A'}
-                                </p>
-                            </div>
-                            <div className='flex flex-row items-center '>
-                                <p>Area:</p>
-                                <p className='mx-2'>
-                                    {addcoupondata.BusinessId?.locationInfo?.area || 'N/A'}
-                                </p>
-                            </div>
+                    {/* Right side Display Info */}
+                    <div className="w-full lg:w-[30%]">
+                        <h4 className="text-center mt-2 font-semibold">Display Info</h4>
+                        <div className="border-2 rounded shadow border-gray-600 p-4 space-y-1 text-sm">
+                            <div><strong>Parent ID:</strong> {addcoupondata.BusinessId?.vendorId || 'N/A'}</div>
+                            <div><strong>Business Name:</strong> {addcoupondata.BusinessId?.companyInfo?.companyName || 'N/A'}</div>
+                            <div><strong>Country:</strong>{addcoupondata.BusinessId?.locationInfo?.country || 'N/A'}</div>
+                            <div><strong>State:</strong> {addcoupondata.BusinessId?.locationInfo?.state || 'N/A'}</div>
+                            <div><strong>City:</strong> {addcoupondata.BusinessId?.locationInfo?.city || 'N/A'}</div>
+                            <div><strong>Area:</strong> {addcoupondata.BusinessId?.locationInfo?.area || 'N/A'}</div>
                         </div>
                     </div>
-
-
-                </div>
-                <div>
-
-                    <div className='mx-4 border-2 w-fit p-2 rounded flex items-center'>
-                        <label htmlFor="thumbnail">Thumbnail Image</label>
-                        <input className='ml-1' type="file" onChange={handleImageChange} name="thumbnailimage" id="thumbnail" />
-                        {imageloading.thumbnailimage && <CircularProgress size={24} />}
-                        {addcoupondata?.images && (addcoupondata?.images.map((image, index) => (
-                            <Avatar key={index} src={image?.thumbnailimage} />
-                        )))}
-                    </div>
-                    {formErrors.thumbnailimage && <span className='text-red-500 mx-4 text-sm'>{formErrors.thumbnailimage}</span>}
                 </div>
 
-
-                <div className='mx-4 flex gap-3 items-center max-sm:flex-wrap'>
+                {/* File Uploads Section */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+                    {/* Thumbnail */}
                     <div>
-                        <div className='border-2 mt-4 w-fit p-2 rounded flex items-center h-fit'>
-                            <label htmlFor="web">Web Image</label>
-                            <input className='mx-2' type="file" onChange={handleImageChange} name="webimage" id="web" />
+                        <label className="font-medium block mb-1">Thumbnail Image</label>
+                        <div className="border-2 p-3 rounded flex items-center gap-3">
+                            <input type="file" onChange={handleImageChange} name="thumbnailimage" />
+                            {imageloading.thumbnailimage && <CircularProgress size={24} />}
+                            {addcoupondata?.images?.map((img, i) => (
+                                <Avatar key={i} src={img.thumbnailimage} alt="thumb" />
+                            ))}
+                        </div>
+                        {formErrors.thumbnailimage && (
+                            <p className="text-red-500 text-sm mt-1">{formErrors.thumbnailimage}</p>
+                        )}
+                    </div>
+
+                    {/* Web Image */}
+                    <div>
+                        <label className="font-medium block mb-1">Web Image</label>
+                        <div className="border-2 p-3 rounded flex items-center gap-3">
+                            <input type="file" onChange={handleImageChange} name="webimage" />
                             {imageloading.webimage && <CircularProgress size={24} />}
-                            {addcoupondata?.images && (<Avatar src={addcoupondata?.images[0]?.webimage} />)}
+                            {addcoupondata?.images && (
+                                <Avatar src={addcoupondata?.images[0]?.webimage} alt="web" />
+                            )}
                         </div>
-                        {formErrors.webimage && <span className='text-red-500 mx-2 text-sm'>{formErrors.webimage}</span>}
+                        {formErrors.webimage && (
+                            <p className="text-red-500 text-sm mt-1">{formErrors.webimage}</p>
+                        )}
                     </div>
 
+                    {/* Mobile Image */}
                     <div>
-
-                        <div className='mt-4 border-2 w-fit p-2 rounded flex items-center'>
-                            <label htmlFor="mob">Mob Image</label>
-                            <input className='mx-2' type="file" onChange={handleImageChange} name="mobimage" id="mob" />
+                        <label className="font-medium block mb-1">Mobile Image</label>
+                        <div className="border-2 p-3 rounded flex items-center gap-3">
+                            <input type="file" onChange={handleImageChange} name="mobimage" />
                             {imageloading.mobimage && <CircularProgress size={24} />}
-                            {addcoupondata?.images && (<Avatar src={addcoupondata?.images[0]?.mobimage} />)}
+                            {addcoupondata?.images && (
+                                <Avatar src={addcoupondata?.images[0]?.mobimage} alt="mobile" />
+                            )}
                         </div>
-                        {formErrors.mobimage && <span className='text-red-500 mx-2 text-sm'>{formErrors.mobimage}</span>}
+                        {formErrors.mobimage && (
+                            <p className="text-red-500 text-sm mt-1">{formErrors.mobimage}</p>
+                        )}
                     </div>
-
                 </div>
-
-
-
-                {/* 
-                <div className='flex flex-col m-2'>
-                    <div className='m-2'>
-                        <TextField
-                            fullWidth
-                            name='description'
-                            label='Utsav Description'
-                            onChange={onAddcoupon}
-                            value={addcoupondata.description || ''}
-                            multiline
-                            rows={5} // Increase this for more height
-                            variant='outlined'
-                            error={!!formErrors.description}
-                            helperText={formErrors.description}
-                        />
-                    </div>
-                </div> */}
             </div>
+
+
+            {/* description blocks */}
 
             <div className='my-4 mx-2 flex-col '>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -666,40 +602,35 @@ const ApprovalEdit = () => {
 
 
 
+
             {/* validity */}
             <div className='shadow p-6 m-2'>
                 <h2 className='m-4'>Validity</h2>
 
-                <div className='flex'>
-
-
-                    {/* expiry date */}
+                <div className='flex flex-wrap justify-between sm:w-[80%]'>
                     <div className='m-4'>
-                        <Grid size={{ xs: 12, md: 4 }}>
+                        <Grid item xs={12} md={4}>
                             <AppReactDatepicker
-                                className='w-96'
-                                selected={addcoupondata.expiryDate ? new Date(addcoupondata.expiryDate) : null}
-                                onChange={date =>
+                                selected={date}
+                                className='w-full sm:w-[50%] lg:w-[50%]'
+                                id='basic-input'
+                                name='expiryDate'
+                                minDate={new Date(new Date().setHours(0, 0, 0, 0))}
+                                dateFormat="dd-MM-yyyy"
+                                onChange={date => {
+                                    setDate(date)
                                     setaddcoupondata(prev => ({
                                         ...prev,
                                         expiryDate: date
                                     }))
-                                }
+                                }}
                                 placeholderText='Click to select a date'
-                                minDate={new Date()} // Disables past dates
-                                customInput={
-                                    <CustomTextField
-                                        label='Expiry Date'
-                                        //   fullWidth
-                                        error={!!formErrors.expiryDate}
-                                        helperText={formErrors.expiryDate}
-                                    />
-                                }
+                                customInput={<CustomTextField label='Expiry Date' error={!!formErrors.expiryDate}
+                                    helperText={formErrors.expiryDate} fullWidth />}
                             />
                         </Grid>
                     </div>
 
-                    {/* redeem Days */}
                     <div className='m-4'>
                         <label htmlFor='redeemdays'>Redeem Days</label>
                         <FormGroup row>
@@ -717,46 +648,45 @@ const ApprovalEdit = () => {
                                             }}
                                         />
                                     }
-                                    label={day.slice(0, 1).toUpperCase()} // Show S, M, T, etc.
+                                    label={day.slice(0, 1).toUpperCase()}
                                 />
                             ))}
                         </FormGroup>
                     </div>
                 </div>
-                {/* total no of user */}
 
-                <div className='flex flex-row'>
-                    <div className='flex flex-col m-2'>
-                        <div className='m-2'>
-                            <TextField
-                                name='totaluserAvail'
-                                value={addcoupondata.totaluserAvail || ''}
-                                type='number'
-                                className='w-96'
-                                label='Total Number of Users Can Avail This Coupon'
-                                onChange={onAddcoupon}
-                                inputProps={{ min: 0, inputMode: 'numeric', pattern: '[0-9]*' }}
-                                error={!!formErrors.totaluserAvail}
-                                helperText={formErrors.totaluserAvail}
-                                onKeyDown={e => {
-                                    // Prevent typing non-numeric characters
-                                    if (e.key === 'e' || e.key === 'E' || e.key === '+' || e.key === '-') {
-                                        e.preventDefault()
-                                    }
-                                }}
-                                variant='outlined'
-                            />
-                        </div>
+                <h2 className='my-2 mx-4'>Uses Limit</h2>
+                <div className='flex flex-col sm:flex-row justify-between'>
+                    <div className='flex flex-col m-2 sm:w-screen'>
+                        {/* <div > */}
+                        <CustomTextField
+                            name='totaluserAvail'
+                            value={addcoupondata.totaluserAvail || ''}
+                            type='number'
+                            className='w-full sm:w-[50%]'
+                            label='Total Issue Utsav Voucher'
+                            onChange={onAddcoupon}
+                            inputProps={{ min: 0, inputMode: 'numeric', pattern: '[0-9]*' }}
+                            error={!!formErrors.totaluserAvail}
+                            helperText={formErrors.totaluserAvail}
+                            onKeyDown={e => {
+                                if (e.key === 'e' || e.key === 'E' || e.key === '+' || e.key === '-') {
+                                    e.preventDefault()
+                                }
+                            }}
+                            variant='outlined'
+                        />
                     </div>
+                    {/* </div> */}
 
-                    <div className='flex flex-col m-2'>
+                    <div className='flex flex-col mx-2 sm:w-screen'>
                         <div className='m-2'>
-                            <TextField
+                            <CustomTextField
                                 name='user_assigned'
                                 value={addcoupondata.user_assigned || ''}
                                 type='number'
-                                className='w-96'
-                                label='How Many Coupon Per User Assigned'
+                                className='w-full sm:w-[50%]'
+                                label='How Many Utsav Voucher Per User Assigned'
                                 onChange={onAddcoupon}
                                 inputProps={{ min: 0, inputMode: 'numeric', pattern: '[0-9]*' }}
                                 error={!!formErrors.user_assigned}
@@ -773,92 +703,63 @@ const ApprovalEdit = () => {
                 </div>
             </div>
 
-            {/*Redeem  */}
-
+            {/* Redeem */}
             <div className='shadow p-6 m-2'>
                 <div>
-                    <h2 className='m-4'>Redeem</h2>
+                    <h2 className='m-4'>How To Redeem</h2>
+                </div>
+
+                <div className="m-4 w-full sm:w-[48%] lg:w-[32%]">
+                    <CustomTextField
+                        select
+                        fullWidth
+                        name="redeem_on_single_bill"
+                        label="Voucher can redeem on single bill"
+                        value={addcoupondata.redeem_on_single_bill || ''}
+                        onChange={onAddcoupon}
+                        error={!!formErrors.redeem_on_single_bill}
+                        helperText={formErrors.redeem_on_single_bill}
+                        SelectProps={{
+                            MenuProps: {
+                                disablePortal: true,
+                            },
+                        }}
+                    >
+                        <MenuItem value="" disabled>Select Option</MenuItem>
+                        <MenuItem value="Yes">Yes</MenuItem>
+                        <MenuItem value="No">No</MenuItem>
+                    </CustomTextField>
+
                 </div>
 
 
-                <div className='flex '>
-
-
-                    <div className='m-2 mr-4'>
-                        <CustomTextField
-                            className='m-2 w-96'
-                            select
-                            name='redeem_on_single_bill'
-                            label='Voucher can redeem on single bill'
-                            id='controlled-select'
-                            onChange={onAddcoupon}
-                            value={addcoupondata.redeem_on_single_bill || ''}
-                            error={!!formErrors.redeem_on_single_bill}
-                            helperText={formErrors.redeem_on_single_bill}
-                        >
-                            <MenuItem value='Yes'>Yes</MenuItem>
-                            <MenuItem value='No'>No</MenuItem>
-                        </CustomTextField>
-                    </div>
-
-                    {/*  */}
-
-                    <div className='m-4 flex-col'>
-                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            {fields.map((value, index) => (
-                                <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                    <CustomTextField
-                                        className='w-96'
-                                        label={`How to Redeem ${index + 1}`}
-                                        value={value}
-                                        onChange={e => handleChange(index, e)}
-                                    />
-                                    <IconButton
-                                        onClick={() => handleRemoveField(index)}
-                                        aria-label='delete'
-                                        color='error'
-                                        disabled={fields.length === 1}
-                                    >
-                                        <Trash2 size={20} />
-                                    </IconButton>
-                                </Box>
-                            ))}
-
-                            {/* Show single error below all fields */}
-                            {formErrors.how_to_redeem && (
-                                <p className='text-red-600 text-sm mt-1 ml-1'>{formErrors.how_to_redeem}</p>
-                            )}
-
-                            <IconButton onClick={handleAddField} aria-label='add' color='primary' sx={{ alignSelf: 'flex-start' }}>
-                                <Plus size={20} />
-                            </IconButton>
-                        </Box>
-
-                    </div>
+                <div className='m-4 flex-col'>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        {fields.map((value, index) => (
+                            <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <TextField
+                                    fullWidth
+                                    label={`How to Redeem ${index + 1}`}
+                                    value={value}
+                                    onChange={e => handleChange(index, e)}
+                                    error={!!formErrors.how_to_redeem}
+                                    helperText={formErrors.how_to_redeem}
+                                />
+                                <IconButton
+                                    onClick={() => handleRemoveField(index)}
+                                    aria-label='delete'
+                                    color='error'
+                                    disabled={fields.length === 1}
+                                >
+                                    <Trash2 size={20} />
+                                </IconButton>
+                            </Box>
+                        ))}
+                        <IconButton onClick={handleAddField} aria-label='add' color='primary' sx={{ alignSelf: 'flex-start' }}>
+                            <Plus size={20} />
+                        </IconButton>
+                    </Box>
                 </div>
-                {/* terms and condition */}
-
-                {/* <div className='flex flex-col m-2'>
-                    <div className='m-2'>
-                        <TextField
-                            fullWidth
-                            name='terms'
-                            value={addcoupondata.terms || ''}
-                            label='Terms and conditions of this Utsav Coupon'
-                            onChange={onAddcoupon}
-                            multiline
-                            rows={5} // Increase this for more height
-                            variant='outlined'
-                            error={!!formErrors.terms}
-                            helperText={formErrors.terms}
-                        />
-                    </div>
-                </div> */}
-            </div>
-
-
-
-            <div className='shadow p-2 m-2'>
 
                 <h2 className='m-3'>Terms and Condition</h2>
                 <div className='m-4 flex-col'>
@@ -889,145 +790,245 @@ const ApprovalEdit = () => {
                     </Box>
                 </div>
 
+                {/* <div className='flex flex-col m-2'>
+                 <div className='m-2'>
+                   <TextField
+                     fullWidth
+                     name='terms'
+                     value={addcoupondata.terms || ''}
+                     label='Terms and conditions of this Utsav Voucher'
+                     onChange={onAddcoupon}
+                     multiline
+                     rows={5}
+                     variant='outlined'
+                     error={!!formErrors.terms}
+                     helperText={formErrors.terms}
+                   />
+                 </div>
+               </div> */}
             </div>
-
 
             {/* Discount Information */}
 
             {/* <div className='shadow p-6 m-2'>
-                <div className='m-4'>
-                    <h2>Discount Information</h2>
-                </div>
+               <div className='m-4'>
+                 <h2>Discount Information</h2>
+               </div>
+       
+               <FormControl component='fieldset' fullWidth>
+                 <RadioGroup
+                   row
+                   value={discountType}
+                   onChange={e => {
+                     const selectedType = e.target.value
+                     setDiscountType(selectedType)
+                     setaddcoupondata(prev => ({
+                       ...prev,
+                       discountType: selectedType,
+                       fixedvalue: selectedType === 'fixed' ? prev.fixedvalue : '',
+                       percentage: selectedType === 'percentage' ? prev.percentage : ''
+                     }))
+                   }}
+                 >
+                   <FormControlLabel value='fixed' control={<Radio />} label='Fixed Value Discount' />
+                   <FormControlLabel value='percentage' control={<Radio />} label='Percentage Discount' />
+                 </RadioGroup>
+       
+                 <Grid container spacing={2} mt={1}>
+                   <Grid item >
+                     <TextField
+                       fullWidth
+                       className='m-2 w-52 '
+                       type='number'
+                       label='Enter Fixed Value'
+                       variant='outlined'
+                       name='fixedvalue'
+                       error={!!formErrors.fixedvalue}
+                       helperText={formErrors.fixedvalue}
+                       value={addcoupondata.fixedvalue || ''}
+                       onChange={e =>
+                         setaddcoupondata(prev => ({
+                           ...prev,
+                           fixedvalue: e.target.value
+                         }))
+                       }
+                       disabled={discountType !== 'fixed'}
+                       onKeyDown={e => {
+                         if (['e', 'E', '+', '-'].includes(e.key)) {
+                           e.preventDefault();
+                         }
+                       }}
+                       inputProps={{ min: 0 }}
+                       InputProps={{
+                         startAdornment: (
+                           <InputAdornment position="start">
+                             ₹&nbsp;
+                           </InputAdornment>
+                         )
+                       }}
+                     />
+                   </Grid>
+       
+                   <Grid item xs={6}>
+                     <TextField
+                       fullWidth
+                       className='m-2 w-52'
+                       type='number'
+                       label='Enter Percentage'
+                       variant='outlined'
+                       name='percentage'
+                       error={!!formErrors.percentage}
+                       helperText={formErrors.percentage}
+                       value={addcoupondata.percentage || ''}
+                       onChange={e =>
+                         setaddcoupondata(prev => ({
+                           ...prev,
+                           percentage: e.target.value
+                         }))
+                       }
+                       disabled={discountType !== 'percentage'}
+                       onKeyDown={e => {
+                         if (['e', 'E', '+', '-'].includes(e.key)) {
+                           e.preventDefault()
+                         }
+                       }}
+                       inputProps={{ min: 0 }}
+                       InputProps={{
+                         endAdornment: '%'
+                       }}
+                     />
+                   </Grid>
+                 </Grid>
+               </FormControl>
+             </div> */}
 
-                <FormControl component='fieldset' fullWidth>
-                    <RadioGroup
-                        row
-                        value={discountType}
-                        onChange={e => {
-                            const selectedType = e.target.value;
-                            setDiscountType(selectedType);
-                            setaddcoupondata(prev => ({
-                                ...prev,
-                                discountType: selectedType,
-                                fixedvalue: selectedType === 'fixed' ? prev.fixedvalue : '',
-                                percentage: selectedType === 'percentage' ? prev.percentage : '',
-                            }));
-                        }}
-                    >
-                        <FormControlLabel value="fixed" control={<Radio />} label="Fixed Value Discount" />
-                        <FormControlLabel value="percentage" control={<Radio />} label="Percentage Discount" />
-                    </RadioGroup>
-
-
-                    <Grid container spacing={2} mt={1}>
-                        <Grid item xs={6}>
-                            <TextField
-                                fullWidth
-                                className='m-2'
-                                type='number'
-                                label='Enter Fixed Value'
-                                variant='outlined'
-                                name='fixedvalue'
-                                error={!!formErrors.fixedvalue}
-                                helperText={formErrors.fixedvalue}
-                                value={addcoupondata.fixedvalue || ''}
-                                onChange={e =>
-                                    setaddcoupondata(prev => ({
-                                        ...prev,
-                                        fixedvalue: e.target.value
-                                    }))
-                                }
-                                disabled={discountType !== 'fixed'}
-                                onKeyDown={e => {
-                                    if (['e', 'E', '+', '-'].includes(e.key)) {
-                                        e.preventDefault();
-                                    }
-                                }}
-                                inputProps={{ min: 0 }}
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-
-                                            ₹&nbsp;
-                                        </InputAdornment>
-                                    )
-                                }}
-                            />
-                        </Grid>
-
-                        <Grid item xs={6}>
-                            <TextField
-                                fullWidth
-                                className='m-2'
-                                type='number'
-                                label='Enter Percentage'
-                                variant='outlined'
-                                name='percentage'
-                                error={!!formErrors.percentage}
-                                helperText={formErrors.percentage}
-                                value={addcoupondata.percentage || ''}
-                                onChange={e =>
-                                    setaddcoupondata(prev => ({
-                                        ...prev,
-                                        percentage: e.target.value
-                                    }))
-                                }
-                                disabled={discountType !== 'percentage'}
-                                onKeyDown={e => {
-                                    if (['e', 'E', '+', '-'].includes(e.key)) {
-                                        e.preventDefault()
-                                    }
-                                }}
-                                inputProps={{ min: 0 }}
-                                InputProps={{
-                                    endAdornment: '%'
-                                }}
-                            />
-                        </Grid>
-                    </Grid>
-                </FormControl>
-            </div> */}
-
-            {/*  */}
-
+            {/* location */}
             <div className='shadow p-6 m-2'>
+                {/* <div>
+                 <h2 className='m-4'>Location</h2>
+               </div>
+       
+               <div className='flex justify-between m-4'>
+                 <Grid item xs={3}>
+                   <CustomTextField
+                     select
+                     className='w-96'
+                     label="Country"
+                     value={addcoupondata.country || ''}
+                     onChange={e => {
+                       const selectedCountryId = e.target.value
+                       setaddcoupondata({ ...addcoupondata, country: selectedCountryId, state: '', city: '', area: '' })
+                       states(selectedCountryId)
+                     }}
+                     error={!!formErrors.country}
+                     helperText={formErrors.country}
+                   >
+                     <MenuItem value="" disabled>Select Country</MenuItem>
+                     {country.map((item) => (
+                       <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                     ))}
+                   </CustomTextField>
+                 </Grid>
+       
+                 <Grid item xs={3}>
+                   <CustomTextField
+                     select
+                     className='w-96'
+                     label="State"
+                     value={addcoupondata.state || ''}
+                     onChange={e => {
+                       const selectedStateId = e.target.value
+                       setaddcoupondata({ ...addcoupondata, state: selectedStateId, city: '', area: '' })
+                       citys(selectedStateId)
+                     }}
+                     error={!!formErrors.state}
+                     helperText={formErrors.state}
+                     disabled={!addcoupondata.country}
+                   >
+                     <MenuItem value="" disabled>Select State</MenuItem>
+                     {state.map((item) => (
+                       <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                     ))}
+                   </CustomTextField>
+                 </Grid>
+               </div>
+       
+               <div className='flex justify-between m-4'>
+                 <Grid item xs={3}>
+                   <CustomTextField
+                     select
+                     className='w-96'
+                     label="City"
+                     value={addcoupondata.city || ''}
+                     onChange={e => {
+                       const selectedCityId = e.target.value
+                       setaddcoupondata({ ...addcoupondata, city: selectedCityId, area: '' })
+                       area(selectedCityId)
+                     }}
+                     error={!!formErrors.city}
+                     helperText={formErrors.city}
+                     disabled={!addcoupondata.state}
+                   >
+                     <MenuItem value="" disabled>Select City</MenuItem>
+                     {allCitys.map((city) => (
+                       <MenuItem key={city._id} value={city._id}>{city.name}</MenuItem>
+                     ))}
+                   </CustomTextField>
+                 </Grid>
+       
+                 <Grid item xs={3}>
+                   <CustomTextField
+                     select
+                     className='w-96'
+                     label='Area'
+                     value={addcoupondata.area || ''}
+                     onChange={e => setaddcoupondata({ ...addcoupondata, area: e.target.value })}
+                     error={!!formErrors.area}
+                     helperText={formErrors.area}
+                     disabled={!addcoupondata.city}
+                   >
+                     <MenuItem value="" disabled>Select Area</MenuItem>
+                     {allArea.map((area) => (
+                       <MenuItem key={area._id} value={area._id}>{area.name}</MenuItem>
+                     ))}
+                   </CustomTextField>
+                 </Grid>
+               </div> */}
 
                 <div className='m-2 mr-4'>
                     <CustomTextField
-                        className='m-2 w-96'
+                        className='m-2 w-full sm:w-[33%]'
                         select
                         name='status'
                         label='Status'
-                        id='controlled-select'
+                        value={addcoupondata.status || 'PENDING'}
                         onChange={onAddcoupon}
-                        value={addcoupondata.status || ''}
                         error={!!formErrors.status}
                         helperText={formErrors.status}
-
+                    // disabled
                     >
-                        <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
                         <MenuItem value='PENDING'>PENDING</MenuItem>
+                        <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                        <MenuItem value='EXPIRED'>EXPIRED</MenuItem>
                         <MenuItem value='REJECTED'>REJECTED</MenuItem>
                     </CustomTextField>
                 </div>
             </div>
-            {/* button */}
 
+            {/* button */}
             <div className='flex justify-end'>
                 <div>
-                    {hasPermission('utsav_approval:edit') &&
+                    {hasPermission("utsav_manage_utsav:add") &&
                         <Button onClick={SubmitCoupon} className='m-2' variant='contained'>
-                            Update Coupon
+                            Edit Coupon
                         </Button>
                     }
-                    <Link href={'/en/apps/utsav/approval'}>
-                        <Button className='m-2' variant='tonal' color='secondary'>
-                            Cancel
-                        </Button>
-                    </Link>
+                    <Button onClick={() => redirect('/apps/utsav/managecoupon')} className='m-2' variant='tonal' color='secondary'>
+                        Cancel
+                    </Button>
                 </div>
             </div>
-        </>
+        </div>
     )
 }
 

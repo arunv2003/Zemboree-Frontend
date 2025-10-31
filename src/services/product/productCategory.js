@@ -87,7 +87,7 @@ const productCategoryService = {
                 }
             });
 
-            console.log(response.data, 'response service searchCategory');
+            // console.log(response.data, 'response service searchCategory');
             return response.data; // This will return { data: [...categories], message: "..." }
         } catch (error) {
             console.error('Error searching categories:', error);

@@ -65,9 +65,10 @@
     {
         "type": "submenu",
         "label": "Partner",
-        "iconComponent": "FcShop",
+        "iconComponent": "BsShop",
         "permissions": [
             "partner_all_partner:view",
+            "partner_all_partner:global_view",
             "partner_update_partner:view",
             "partner_all_partner:add",
             "listing_listing_approval:view",
@@ -81,7 +82,8 @@
                 "label": "All Partner",
                 "href": "/apps/listing/all-listing",
                 "permissions": [
-                    "partner_all_partner:view"
+                    "partner_all_partner:view",
+                    "partner_all_partner:global_view"
                 ]
             },
             {
@@ -223,7 +225,7 @@
     {
         "type": "submenu",
         "label": "Partner Products",
-        "icon": "tabler-box",
+        "icon": "tabler-shopping-cart",
         "permissions": [
             "product_add_update:view",
             "product_master:view"
@@ -1371,7 +1373,7 @@
     {
         "type": "submenu",
         "label": "Premium Listing",
-        "icon": "tabler-currency-rupee",
+        "iconComponent": "GoRocket",
         "permissions": [
             "premium_paid_master:view",
             "premium_paid_listing:view",
@@ -1703,7 +1705,7 @@
     {
         "type": "submenu",
         "label": "Business Enquiry",
-        "icon": "tabler-businessplan",
+        "iconComponent": "BsChatRightDots",
         "permissions": [
             "enquiry_all_enquiry:view",
             "enquiry_enq_distribution:view",
@@ -1751,7 +1753,7 @@
     {
         "type": "submenu",
         "label": "Follow Up",
-        "icon": "tabler-user-check",
+        "iconComponent": "RiChatFollowUpLine",
         "permissions": [
             "follow_up_master:view",
             "follow_up_team:view",
@@ -1950,7 +1952,7 @@
         "icon": "tabler-package",
         "permissions": [
             "utsav_package_voucher_type_list:view",
-            "utsav_package_master:view",
+            "utsav_package_faqs:view",
             "utsav_package_utsav_packages_list:view",
             "utsav_package_discount_List:view",
             "utsav_package_All_orders:view",
@@ -1971,10 +1973,10 @@
             },
             {
                 "type": "item",
-                "label": "Master",
+                "label": "FAQs",
                 "href": "/apps/utsav-package/master",
                 "permissions": [
-                    "utsav_package_master:view"
+                    "utsav_package_faqs:view"
                 ]
             },
             {

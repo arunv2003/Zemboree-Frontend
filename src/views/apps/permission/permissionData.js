@@ -17,7 +17,7 @@ export const MODULES = [
   {
     name: 'partner',
     submodules: [
-      { name: 'all_partner', permissions: ['view', 'add', 'delete', 'edit'] },
+      { name: 'all_partner', permissions: ['view', 'add', 'delete', 'edit','global_view'] },
       { name: 'update_partner', permissions: ['view', 'edit', 'delete'] },
       // { name: 'add_listing', permissions: ['view', 'add'] },
       { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },

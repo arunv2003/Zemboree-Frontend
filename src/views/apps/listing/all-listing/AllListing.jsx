@@ -129,7 +129,7 @@ const ListingApprovalTable = () => {
   const columns = useMemo(
     () => [
       columnHelper.accessor('vendorId', {
-        header: 'Vendor Id',
+        header: 'Partner Id',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* <CustomAvatar src={row.original.avatar} size={34} />  */}
@@ -170,7 +170,7 @@ const ListingApprovalTable = () => {
         )
       }),
       columnHelper.accessor('listingHits', {
-        header: 'Listing Hits',
+        header: 'Views',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col items-start'>
