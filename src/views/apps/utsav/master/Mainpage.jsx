@@ -7,6 +7,7 @@ import { handleClickNode } from '@formkit/drag-and-drop'
 import voucherRoute from '@/services/utsav/voucher'
 import { toast } from 'react-toastify'
 
+import Image from '@/services/imageService';
 
 function Utsavmaster() {
 
@@ -14,7 +15,7 @@ function Utsavmaster() {
   const [formErrors, setFormErrors] = useState({})
   const validateFields = data => {
     let errors = {}
-
+    if (!data.icon) errors.icon = 'Icon is required'
     if (!data.vouchertype) errors.vouchertype = 'voucher Type is required'
     if (!data.status) errors.status = 'Status is required'
 
@@ -76,6 +77,36 @@ function Utsavmaster() {
 
 
 
+  const [isloading, setIsLoading] = useState(false)
+  const onchangeimage = async (e) => {
+    const name = e.target.name;
+    const file = e.target.files[0];
+    if (!file) return;
+    setIsLoading(true);
+    try {
+      const result = await Image.uploadImage({ image: file });
+
+      if (result.data.url) {
+        setvoucher(prev => ({
+          ...prev,
+          [name]: result.data.url
+        }));
+
+        setFormErrors(prev => ({ ...prev, [name]: '' }));
+      }
+    } catch (error) {
+      console.log(error);
+      toast.error("Image upload failed");
+      setImageData(prev => ({
+        ...prev,
+        [name]: { ...prev[name], loading: false }
+      }));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+
 
   const fetchData = async () => {
     let response = await voucherRoute.getVoucher()
@@ -103,7 +134,7 @@ function Utsavmaster() {
 
 
       {/* Voucher modal */}
-      <AddvoucherModal open={open} SubmitVoucher={SubmitVoucher} handleClickOpen={handleClickOpen} voucher={voucher} OnchangeVoucher={OnchangeVoucher} formErrors={formErrors} handleClose={handleClose} />
+      <AddvoucherModal open={open} SubmitVoucher={SubmitVoucher} handleClickOpen={handleClickOpen} voucher={voucher} OnchangeVoucher={OnchangeVoucher} onchangeimage={onchangeimage} isloading={isloading} formErrors={formErrors} handleClose={handleClose} />
 
 
 
@@ -112,7 +143,7 @@ function Utsavmaster() {
 
       {/* master tab */}
       <div>
-        <Tabtable getVoucherdata={getVoucherdata} handleClickOpen={handleClickOpen} fetchData={fetchData} SetgetVoucherdata={SetgetVoucherdata} />
+        <Tabtable getVoucherdata={getVoucherdata} handleClickOpen={handleClickOpen} fetchData={fetchData} SetgetVoucherdata={SetgetVoucherdata} seticonloading={setIsLoading} iconloading={isloading} />
 
       </div>
 

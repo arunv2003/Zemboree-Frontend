@@ -11,14 +11,16 @@ import DialogActions from '@mui/material/DialogActions'
 
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import { BoxIcon } from 'lucide-react'
-import { Box, MenuItem, TextField } from '@mui/material'
+import { Avatar, Box, CircularProgress, FormHelperText, MenuItem, TextField } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { use, useState } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 
-const AddvoucherModal = ({ open, SubmitVoucher, handleClose, OnchangeVoucher, voucher, formErrors }) => {
+const AddvoucherModal = ({ open, SubmitVoucher, handleClose, OnchangeVoucher, voucher, formErrors, onchangeimage, isloading }) => {
 
   const { hasPermission } = useAuth();
+
+
 
   return (
 
@@ -62,6 +64,28 @@ const AddvoucherModal = ({ open, SubmitVoucher, handleClose, OnchangeVoucher, vo
                 helperText={formErrors.vouchertype}
 
               />
+            </div>
+          </div>
+
+
+          <div className='flex flex-col m-2'>
+            <label htmlFor='icon' className='mx-2'>Icon</label>
+            <div className='m-2'>
+              <Button variant='outlined' component='label' fullWidth>
+                Upload File
+                <input type='file' name='icon' hidden onChange={onchangeimage} id='icon' accept='image/*' />
+              </Button>
+              {isloading ? (
+                <CircularProgress size={20} />
+              ) : (
+                <Avatar src={voucher.icon} />
+              )}
+              <Typography variant="body2" className="mt-1 text-green-600 truncate inline-block w-96">
+                {voucher.icon ? voucher.icon : "No file selected"}
+              </Typography>
+
+              {formErrors.icon && <FormHelperText error>{formErrors.icon}</FormHelperText>}
+
             </div>
           </div>
 

@@ -145,7 +145,7 @@ export default function GoogleMapLocation({ onSelect, latitude, longitude, Editl
                 <Autocomplete onLoad={handleLoad} onPlaceChanged={handlePlaceChanged}>
                     <TextField
                         label="Search Location"
-                        className='w-96'
+                        className='w-full sm:w-[100%] md:w-[100%] lg:w-[100%]"  border-2'
                         variant="outlined"
                         fullWidth
                         value={input}
