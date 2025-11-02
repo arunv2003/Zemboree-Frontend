@@ -48,11 +48,12 @@ const FormLayoutsSeparator = () => {
     attributes,
     handleAttributeChange,
     categoryTree,
-    setUrlFormData
+    setUrlFormData,
+    businessBrand
   } = useUpdateListingFormContext()
 
-  console.log(gstNumbers,"gstNumbersgstNumbers");
-  console.log(companyFormData,"companyFormDatacompanyFormData");
+
+  
   
 
 
@@ -63,7 +64,7 @@ const FormLayoutsSeparator = () => {
     if (!isValid) return
   }
 
-console.log(companyFormData,"companyFormDatacompanyFormData");
+console.log(businessBrand,"companyFormDatacompanyFormData");
 
 
 

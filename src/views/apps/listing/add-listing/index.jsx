@@ -131,6 +131,7 @@ const AddListing = ({ tabContentList }) => {
         coverImage: allData.coverImage,
         businessImages: allData.businessImages,
         attributes: allData.attributes,
+        BusinessBrand: allData.businessBrand,
       }
       console.log(payload, "payload");
 

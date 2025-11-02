@@ -198,6 +198,9 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   const [errors, setErrors] = useState(getInitialErrors(initialFormData))
 
   const [companyFormData, setCompanyFormData] = useState(initCompanyFormData)
+  const [businessBrand,setBusinessBrand]=useState({
+    BusinessBrandName:""
+  })
   const [companyErrors, setCompanyErrors] = useState(getInitialErrors(initCompanyFormData))
   const [turnover, setTurnover] = useState([])
   const [contactFormData, setContactFormData] = useState(initContactFormData)
@@ -246,8 +249,11 @@ export const AddListingProvider = ({ onSuccess, children }) => {
 
 
 
+// console.log(businessBrand,"businessBrandbusinessBrand");
+
   const allData = {
     companyFormData,
+    businessBrand,
     contactFormData,
     url: urlFormData.url,
     locationFormData,
@@ -265,7 +271,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     attributes: companyFormData.attributes
   }
 
-  // console.log(allData, "allDataallDataallData");
+  console.log(allData, "allDataallDataallData");
   // console.log(urlFormData, "keywordsFormDatakeywordsFormDatakeywordsFormData");
 
   useEffect(() => {
@@ -310,7 +316,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     // setCategory(res.data)
   }
   const { data: sessionData, status } = useSession()
-  console.log(sessionData, "sessionDatasessionData");
+  // console.log(sessionData, "sessionDatasessionData");
 
   // service category
   const getServiceCategory = async () => {
@@ -320,11 +326,11 @@ export const AddListingProvider = ({ onSuccess, children }) => {
       categories: sessionData?.user?.categories
     }
 
-    console.log(sessionData, 'payload (categories from session)')
+    // console.log(sessionData, 'payload (categories from session)')
 
     try {
       const res = await serviceCategoryService.getEmploryeeSagestedCat(payload)
-      console.log(res, 'response from getEmploryeeSagestedCat')
+      // console.log(res, 'response from getEmploryeeSagestedCat')
 
       setCategoryTree(res.data)
     } catch (err) {
@@ -988,6 +994,8 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     bankerName,
     categoryTree,
     allData,
+    setBusinessBrand,
+    businessBrand,
     handleSecurityChange,
     validate, // Expose validation functions
     onSuccess

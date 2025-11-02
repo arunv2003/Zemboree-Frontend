@@ -143,6 +143,8 @@ const EditListing = ({ tabContentList }) => {
       if (businessId) {
         res = await manageBusinessService.updateBusiness(businessId, payload);
       } else {
+        console.log(payload,"payloadpayload");
+        
         res = await manageBusinessService.addBusiness(payload);
       }
 

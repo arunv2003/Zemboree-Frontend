@@ -51,8 +51,10 @@ const EditListingPage = ({ params }) => {
             try {
                 setLoading(true)
                 const response = await manageBusinessService.getBusinessById(id)
-                const data = response.data
 
+
+                const data = response.data
+                // console.log(data, "responseresponse");
                 // Transform the API response to match your form structure
                 const transformedData = {
                     companyFormData: {
@@ -102,7 +104,8 @@ const EditListingPage = ({ params }) => {
                     businessImageList: data.businessImages || [],
                     logoImage: data.logo || '',
                     coverImage: data.coverImage || '',
-                    attributes: data.attributes || {}
+                    attributes: data.attributes || {},
+                    businessBrand: data.BusinessBrand
                 }
 
                 setInitialData(transformedData)

@@ -223,6 +223,12 @@
         "href": "/apps/category-banner"
     },
     {
+        "type": "item",
+        "label": "Business Brand",
+        "icon": "tabler-brand-amazon",
+        "href": "/apps/business-brand"
+    },
+    {
         "type": "submenu",
         "label": "Partner Products",
         "icon": "tabler-shopping-cart",

@@ -215,7 +215,9 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
 
     const [companyFormData, setCompanyFormData] = useState(initialData.companyFormData || initCompanyFormData)
     const [companyErrors, setCompanyErrors] = useState(getInitialErrors(initialData || initCompanyFormData))
-
+    const [businessBrand, setBusinessBrand] = useState({
+        BusinessBrandName: ""
+    })
     const [contactFormData, setContactFormData] = useState(initialData.contactFormData || initContactFormData)
     const [contactErrors, setContactErrors] = useState(getInitialErrors(initialData || initContactFormData))
 
@@ -281,6 +283,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
             setLogoImage(initialData.logoImage || null);
             setCoverImage(initialData.coverImage || null);
             setBusinessImageList(initialData.businessImageList || []);
+            setBusinessBrand(initialData.businessBrand)
         }
     }, [initialData]);
 
@@ -310,7 +313,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
             : { url: '', status: '' }
 
 
-  
+
     const getCoverImage = () =>
         coverImage
             ? { url: coverImage.url ?? '', status: coverImage.status ?? '' }
@@ -326,6 +329,9 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         setCategoryTree(res.data)
     }
 
+    console.log(initialData,"initialDatainitialDatainitialData");
+    
+
     useEffect(() => {
         if (initialData?.attributes) {
             // Ensure attributes is an object with proper key-value pairs
@@ -340,6 +346,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     const allData = {
         companyFormData,
         gstNumbers,
+        businessBrand,
         contactFormData,
         url: urlFormData.url,
         locationFormData,
@@ -1074,7 +1081,8 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         getStates,
         getAreas,
         getCities,
-
+        setBusinessBrand,
+        businessBrand,
         attributes,
         setAttributes,
         categoryTree,

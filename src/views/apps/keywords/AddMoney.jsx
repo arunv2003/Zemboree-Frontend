@@ -178,8 +178,6 @@ useEffect(() => {
       areaName: row.area,
       positionPrices: row.positionPrices
     }))
-console.log(formData,"formDataformData");
-
     const result = await Keyword.updatePrice(keywordId, formData)
     toast.success(result?.message || 'Price saved successfully')
     setModalOpen(false)

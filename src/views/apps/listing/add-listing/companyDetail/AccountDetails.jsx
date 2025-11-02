@@ -14,7 +14,7 @@ import CardActions from '@mui/material/CardActions'
 // Components Imports
 import CustomTextField from '@core/components/mui/TextField'
 import OtpVerification from './OtpVerification'
-// import subCategoryService from '@/services/category/subCategory.service'
+import BusinessBrand from "@/services/business/service/business-brand.service"
 import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined'
 import { useAddListingFormContext } from '@/hooks/useAddListingForm'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
@@ -30,6 +30,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
   const [EditModalOpen, setEditModalOpen] = useState(false)
   const [isAttributesLoading, setIsAttributesLoading] = useState(false)
   const [attributes, setAttributes] = useState([]);
+  const [businessBrands, setBusinessBrands] = useState([]);
   const [loadingAI, setLoadingAI] = useState(false);
   // const [category, setCategory] = useState()
 
@@ -46,10 +47,17 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
     turnover,
     setUrlFormData,
     employeeNumber,
-    // category,
     categoryTree,
-    setContactVerified
+    setContactVerified,
+    setBusinessBrand,
+    businessBrand
   } = useAddListingFormContext()
+
+
+
+
+
+
 
   const handleSubmit = e => {
     e.preventDefault()
@@ -100,6 +108,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
   useEffect(() => {
     if (companyFormData.businessCategory) {
       fetchServiceAttributes(companyFormData.businessCategory);
+      fetchBrandService(companyFormData.businessCategory);
     } else {
       setAttributes([]);
       handleCompanyChange('attributes')({ target: { value: {} } });
@@ -162,6 +171,12 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
     }
   };
 
+  const fetchBrandService = async (categoryId) => {
+    const result = await BusinessBrand.getBussinessBrandUsingCat(categoryId)
+    setBusinessBrands(result?.data)
+  }
+
+
   const handleAttributeChange = (attributeId) => (event) => {
     const newAttributes = {
       ...companyFormData.attributes,
@@ -220,7 +235,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
     }
 
   }
-//getEmploryeeSagestedCat
+  //getEmploryeeSagestedCat
 
   return (
     <Card>
@@ -438,7 +453,8 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 ))}
               </CustomTextField>
             </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
+
+            <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 fullWidth
                 label={
@@ -460,6 +476,22 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 error={!!companyErrors.gstNumber}
                 helperText={companyErrors.gstNumber || "Only letters and numbers are allowed"}
               />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <CustomTextField
+                select
+                fullWidth
+                label='Brand Name'
+                value={businessBrand}
+                onChange={(e) => setBusinessBrand(e.target.value)}
+              >
+                <MenuItem value='' disabled>Select Business Brand</MenuItem>
+                {businessBrands?.map((item) => (
+                  <MenuItem key={item._id} value={item._id}>
+                    {item.name}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
             </Grid>
 
             <Grid size={{ xs: 12 }}>
@@ -501,7 +533,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                   >
                     Write Prompts
                   </Button>
-                 
+
                 </Box>
               </Box>
             </Grid>
